@@ -854,3 +854,115 @@ setInterval(() => {
     }
   }, 400);
 })();
+// === FIND FRIENDS (+ PAGE) REAL LIVE SEARCH & +FOLLOW SENDER ===
+(function () {
+  function initRealFindFriends() {
+    if (!(document.body.innerText || "").includes("Find Friends & IDs")) return;
+    if (typeof io === "undefined") return;
+
+    const sock = window.socket || (window.socket = io());
+    const myName = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || localStorage.getItem("name") || "User";
+    const raw = localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || localStorage.getItem("username") || myName;
+    const myUser = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
+
+    const inp = document.querySelector("input");
+    if (!inp) return;
+
+    // 1. पुराने नकली Fi / Fir / Firo कार्ड्स को हमेशा के लिए छिपाना
+    const parentBox = inp.parentElement ? inp.parentElement.parentElement : null;
+    if (parentBox) {
+      Array.from(parentBox.children).forEach((child) => {
+        if (
+          child !== inp.parentElement &&
+          child.id !== "realFindFriendsList" &&
+          !(child.innerText || "").includes("Sync Phone Contacts")
+        ) {
+          child.style.display = "none";
+        }
+      });
+    }
+
+    // 2. सर्च टाइप करते ही लाइव सर्वर से यूज़र मंगाना
+    if (!inp.dataset.realFindV3) {
+      inp.dataset.realFindV3 = "1";
+      inp.addEventListener("input", () => {
+        const q = inp.value.trim();
+        sock.emit("register_live_user", { name: myName, username: myUser });
+        if (q) sock.emit("search_live_users", q);
+        else {
+          const h = document.getElementById("realFindFriendsList");
+          if (h) h.innerHTML = "";
+        }
+      });
+    }
+
+    // 3. सर्वर से रिजल्ट आते ही असली + Follow कार्ड बनाना
+    if (!sock._realFindV3Rx) {
+      sock._realFindV3Rx = true;
+      sock.on("search_live_results", (list) => {
+        if (!(document.body.innerText || "").includes("Find Friends & IDs")) return;
+        const fInp = document.querySelector("input");
+        if (!fInp) return;
+
+        let host = document.getElementById("realFindFriendsList");
+        if (!host) {
+          host = document.createElement("div");
+          host.id = "realFindFriendsList";
+          host.style.cssText = "display:flex;flex-direction:column;gap:12px;margin:14px 0;";
+          fInp.parentElement.insertAdjacentElement("afterend", host);
+        }
+
+        const q = fInp.value.trim();
+        if (!q) { host.innerHTML = ""; return; }
+
+        const others = (list || []).filter((u) => u.username && u.username !== myUser);
+        if (!others.length) {
+          host.innerHTML = `<div style="background:#fff;padding:14px;border-radius:16px;text-align:center;color:#64748b;font-size:13.5px;">No user found for "${q}"</div>`;
+          return;
+        }
+
+        const accepted = JSON.parse(localStorage.getItem("cb_accepted_" + myUser) || "[]");
+        const pending = JSON.parse(localStorage.getItem("cb_pending_" + myUser) || "[]");
+
+        host.innerHTML = others.map((u) => {
+          const isAcc = accepted.includes(u.username);
+          const isPen = pending.includes(u.username);
+          let btn = `<button type="button" onclick="window.triggerRealFollow('${u.username}','${u.name}')" style="background:#1d9bf0;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;">+ Follow</button>`;
+          if (isAcc) {
+            btn = `<button type="button" onclick="localStorage.setItem('active_chat_user','@${u.username}');localStorage.setItem('active_chat_name','${u.name}');location.href='for.html';" style="background:#008069;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;">Message</button>`;
+          } else if (isPen) {
+            btn = `<button type="button" disabled style="background:#e2e8f0;color:#475569;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;">Requested ⏳</button>`;
+          }
+          return `
+            <div style="background:#ffffff;padding:14px 16px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:44px;height:44px;border-radius:12px;background:#e0f2fe;color:#0284c7;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;">${(u.name || "U").charAt(0).toUpperCase()}</div>
+                <div>
+                  <div style="font-weight:700;font-size:15px;color:#0f172a;">${u.name}</div>
+                  <div style="font-size:12.5px;color:#64748b;">@${u.username}</div>
+                </div>
+              </div>
+              ${btn}
+            </div>`;
+        }).join("");
+      });
+    }
+
+    // 4. + Follow दबाते ही सीधे सर्वर पर रिक्वेस्ट भेजना
+    window.triggerRealFollow = function (toUser, toName) {
+      const pen = JSON.parse(localStorage.getItem("cb_pending_" + myUser) || "[]");
+      if (!pen.includes(toUser)) {
+        pen.push(toUser);
+        localStorage.setItem("cb_pending_" + myUser, JSON.stringify(pen));
+      }
+      sock.emit("register_live_user", { name: myName, username: myUser });
+      sock.emit("send_follow_request", { from: myUser, fromName: myName, to: toUser });
+      const fInp = document.querySelector("input");
+      if (fInp && fInp.value.trim()) sock.emit("search_live_users", fInp.value.trim());
+    };
+  }
+
+  // पेज लोड होने के 2 सेकंड बाद भी चालू रखना ताकि clearInterval इसे बंद न कर सके
+  setTimeout(() => setInterval(initRealFindFriends, 500), 2000);
+})();
+            
