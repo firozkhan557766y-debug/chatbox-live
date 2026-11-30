@@ -965,4 +965,111 @@ setInterval(() => {
   // पेज लोड होने के 2 सेकंड बाद भी चालू रखना ताकि clearInterval इसे बंद न कर सके
   setTimeout(() => setInterval(initRealFindFriends, 500), 2000);
 })();
-            
+ // === PERMANENT HOME SCREEN CHAT SAVE (AFTER ACCEPT & AFTER EVERY MESSAGE) ===
+(function () {
+  function getMeClean() {
+    const name = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || localStorage.getItem("name") || "User";
+    const raw = localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || localStorage.getItem("username") || name;
+    return { name, user: raw.toLowerCase().replace(/[^a-z0-9_]/g, "") };
+  }
+
+  function upsertFriendToHome(peerUser, peerName, lastMsg, timeStr) {
+    const { user: myUser } = getMeClean();
+    const cleanPeer = (peerUser || "").toLowerCase().replace("@", "").trim();
+    if (!myUser || !cleanPeer || myUser === cleanPeer) return;
+
+    const key = "cb_home_cards_" + myUser;
+    const cards = JSON.parse(localStorage.getItem(key) || "{}");
+    const prev = cards[cleanPeer] || {};
+    cards[cleanPeer] = {
+      username: cleanPeer,
+      name: peerName || prev.name || cleanPeer,
+      lastText: lastMsg || prev.lastText || "Tap to chat",
+      timeStr: timeStr || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      ts: Date.now()
+    };
+    localStorage.setItem(key, JSON.stringify(cards));
+  }
+
+  // 1. Accept दबाते ही दोस्त को होम स्क्रीन लिस्ट में पक्का सेव करना
+  const wrapAccept = setInterval(() => {
+    if (typeof window.acceptSavedNotif === "function" && !window.acceptSavedNotif._homeSaved) {
+      const origAcc = window.acceptSavedNotif;
+      window.acceptSavedNotif = function (fromUser, fromName) {
+        upsertFriendToHome(fromUser, fromName, "Tap to chat", "Now");
+        return origAcc.apply(this, arguments);
+      };
+      window.acceptSavedNotif._homeSaved = true;
+      clearInterval(wrapAccept);
+    }
+  }, 300);
+
+  // 2. चैट स्क्रीन (for.html) में हर भेजे व आए हुए मैसेज को तुरंत होम स्क्रीन कार्ड में सेव करना
+  setTimeout(() => {
+    setInterval(() => {
+      const { user: myUser } = getMeClean();
+      if (!myUser) return;
+
+      if (window.location.pathname.includes("for.html")) {
+        const peer = (localStorage.getItem("active_chat_user") || "").toLowerCase().replace("@", "").trim();
+        const peerName = localStorage.getItem("active_chat_name") || peer;
+        const savedMsgs = JSON.parse(localStorage.getItem("cb_real_chat_" + peer) || "[]");
+        if (peer && savedMsgs.length > 0) {
+          const lastItem = savedMsgs[savedMsgs.length - 1];
+          const tmp = document.createElement("div");
+          tmp.innerHTML = lastItem.html || "";
+          const cleanTxt = (tmp.innerText || "").replace(/\d{1,2}:\d{2}\s*(AM|PM)?\s*✓*/gi, "").trim();
+          if (cleanTxt) upsertFriendToHome(peer, peerName, cleanTxt);
+        }
+        return;
+      }
+
+      // 3. होम स्क्रीन पर सभी सेव किए गए दोस्तों के कार्ड्स को हमेशा दिखाए रखना (Neha Sharma के ऊपर)
+      const allDivs = Array.from(document.querySelectorAll("div"));
+      const nehaTitle = allDivs.find((el) => el.children.length === 0 && (el.innerText || "").trim() === "Neha Sharma");
+      if (!nehaTitle) return;
+
+      let nehaCard = nehaTitle.parentElement;
+      while (nehaCard && nehaCard.parentElement && nehaCard.offsetHeight < 55) nehaCard = nehaCard.parentElement;
+      const listContainer = nehaCard ? nehaCard.parentElement : null;
+      if (!listContainer || !listContainer.parentElement) return;
+
+      let safeWrap = document.getElementById("cbLockedFriendsWrap");
+      if (!safeWrap) {
+        safeWrap = document.createElement("div");
+        safeWrap.id = "cbLockedFriendsWrap";
+        safeWrap.style.cssText = "width:100%;display:flex;flex-direction:column;";
+        listContainer.parentElement.insertBefore(safeWrap, listContainer);
+      }
+
+      const cards = JSON.parse(localStorage.getItem("cb_home_cards_" + myUser) || "{}");
+      const list = Object.values(cards).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const sig = JSON.stringify(list);
+      if (safeWrap.dataset.sig === sig) return;
+      safeWrap.dataset.sig = sig;
+
+      safeWrap.innerHTML = "";
+      list.forEach((c) => {
+        if (!c || !c.username) return;
+        const card = document.createElement("div");
+        card.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#ffffff;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;";
+        card.onclick = () => {
+          localStorage.setItem("active_chat_user", "@" + c.username);
+          localStorage.setItem("active_chat_name", c.name);
+          location.href = "for.html";
+        };
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+            <div style="width:46px;height:46px;border-radius:50%;background:#0095f6;color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${(c.name || "U").charAt(0).toUpperCase()}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:15.5px;color:#0f172a;">${c.name}</div>
+              <div style="font-size:13px;color:#008069;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓✓ ${c.lastText}</div>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:#64748b;margin-left:8px;">${c.timeStr}</div>`;
+        safeWrap.appendChild(card);
+      });
+    }, 600);
+  }, 1800);
+})();
+
