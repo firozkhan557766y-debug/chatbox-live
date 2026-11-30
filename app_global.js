@@ -65,6 +65,8 @@
   // A. third.html (मुख्य चैट लिस्ट स्क्रीन) में बाहर सभी चैट्स सेव रखना
   function renderSavedChatsOnThirdHtml() {
     if (window.location.pathname.includes("for.html")) return;
+    if (document.getElementById("savedFriendsContainer")) return;
+
     const allDivs = Array.from(document.querySelectorAll("div"));
     const nehaTitle = allDivs.find(
       (el) => el.children.length === 0 && (el.innerText || "").trim() === "Neha Sharma"
@@ -152,78 +154,4 @@
       if (inp.value.trim()) sock.emit("search_live_users", inp.value.trim());
     };
   }
-
-  // C. Notifications पेज में असली Accept / Decline कार्ड्स
-  function handleNotificationsPage(sock, myName, myUser) {
-    const txt = document.body.innerText || "";
-    const savedReqs = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]");
-
-    // घंटी (🔔) पर लाल डॉट दिखाना
-    const bell = Array.from(document.querySelectorAll("button, a, div")).find(
-      (el) => (el.innerText || "").trim() === "🔔"
-    );
-    if (bell) {
-      const oldDot = bell.querySelector(".cb-bell-dot");
-      if (savedReqs.length > 0 && !oldDot) {
-        bell.style.position = "relative";
-        const dot = document.createElement("span");
-        dot.className = "cb-bell-dot";
-        dot.style.cssText =
-          "position:absolute;top:2px;right:2px;width:9px;height:9px;background:#ef4444;border-radius:50%;";
-        bell.appendChild(dot);
-      } else if (savedReqs.length === 0 && oldDot) {
-        oldDot.remove();
-      }
-    }
-
-    if (!txt.includes("Notifications") || !txt.includes("CHAT REQUESTS")) return;
-    const label = Array.from(document.querySelectorAll("*")).find(
-      (el) => el.children.length === 0 && (el.innerText || "").trim() === "CHAT REQUESTS"
-    );
-    if (!label) return;
-
-    let box = document.getElementById("realChatReqList");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "realChatReqList";
-      box.style.cssText = "display:flex;flex-direction:column;gap:12px;margin:12px 0;";
-      label.insertAdjacentElement("afterend", box);
-    }
-
-    const sig = JSON.stringify(savedReqs);
-    if (box.dataset.sig === sig) return;
-    box.dataset.sig = sig;
-
-    box.innerHTML = savedReqs
-      .map(
-        (r) => `
-      <div style="background:#ffffff;padding:16px;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,0.06);">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-          <div style="width:44px;height:44px;border-radius:50%;background:#e0f2fe;color:#0284c7;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;">${(r.fromName || r.from || "U").charAt(0).toUpperCase()}</div>
-          <div>
-            <div style="font-weight:800;font-size:15px;color:#0f172a;">@${r.from}</div>
-            <div style="font-size:13px;color:#64748b;">${r.fromName || r.from} wants to chat with you.</div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button onclick="window.acceptSavedNotif('${r.from}','${r.fromName || r.from}')" style="background:linear-gradient(90deg,#10b981,#2563eb);color:#fff;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">✓ Accept</button>
-          <button onclick="window.declineSavedNotif('${r.from}')" style="background:#fef2f2;color:#ef4444;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">✕ Decline</button>
-        </div>
-      </div>`
-      )
-      .join("");
-
-    window.acceptSavedNotif = function (fromUser, fromName) {
-      const left = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]").filter(
-        (x) => x.from !== fromUser
-      );
-      localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(left));
-      const acc = JSON.parse(localStorage.getItem("cb_accepted_" + myUser) || "[]");
-      if (!acc.includes(fromUser)) {
-        acc.push(fromUser);
-        localStorage.setItem("cb_accepted_" + myUser, JSON.stringify(acc));
-      }
-      saveFriendCard(fromUser, fromName, "Tap to chat", "Now");
-      sock.emit("accept_follow_request", { from: myUser, fromName: myName, to: fromUser });
-      localStorage.setItem("active_chat_user", "@" + fromUser);
-      
+  
