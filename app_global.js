@@ -565,3 +565,186 @@ setInterval(() => {
     }, 1500);
   });
 })();
+// === NATIVE PAGES INTEGRATION (FIND FRIENDS + NOTIFICATIONS, NO POPUPS) ===
+(function () {
+  // 1. पुराने फ्लोटिंग पॉप-अप्स को हमेशा के लिए बंद करना
+  const hidePopupsCss = document.createElement("style");
+  hidePopupsCss.innerHTML = `
+    #liveSearchDrop, #cbFollowReqCard { display: none !important; }
+  `;
+  document.head.appendChild(hidePopupsCss);
+
+  function getMeInfo() {
+    const name = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || localStorage.getItem("name") || "User";
+    const raw = localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || localStorage.getItem("username") || name;
+    return { name, user: raw.toLowerCase().replace(/[^a-z0-9_]/g, "") };
+  }
+
+  function connectNativePages() {
+    if (typeof io === "undefined") return;
+    const sock = window.socket || (window.socket = io());
+    const { name: myName, user: myUser } = getMeInfo();
+    if (!myUser) return;
+
+    const pageText = document.body.innerText || "";
+
+    // =========================================================
+    // A. "Find Friends & IDs" (+ वाले पेज) में असली लाइव सर्च जोड़ना
+    // =========================================================
+    if (pageText.includes("Find Friends & IDs")) {
+      const inp = document.querySelector("input");
+      if (inp && !inp.dataset.nativeFindBound) {
+        inp.dataset.nativeFindBound = "1";
+        inp.addEventListener("input", () => {
+          const q = inp.value.trim();
+          if (q) sock.emit("search_live_users", q);
+        });
+      }
+
+      if (!sock._nativeFindRx) {
+        sock._nativeFindRx = true;
+        sock.on("search_live_results", (list) => {
+          const fInp = document.querySelector("input");
+          if (!fInp) return;
+
+          // नकली Fi/Fir/Firo कार्ड्स की जगह असली यूज़र कार्ड्स दिखाना
+          let host = document.getElementById("realFindFriendsList");
+          if (!host) {
+            host = document.createElement("div");
+            host.id = "realFindFriendsList";
+            host.style.cssText = "display:flex;flex-direction:column;gap:12px;margin-top:14px;";
+            fInp.parentElement.insertAdjacentElement("afterend", host);
+
+            // पुराने नकली कार्ड्स (Fi, Fir, Firo) को छिपाना
+            Array.from(host.parentElement.children).forEach((el) => {
+              if (el !== fInp.parentElement && el !== host && !el.innerText.includes("Sync Phone Contacts")) {
+                el.style.display = "none";
+              }
+            });
+          }
+
+          const others = (list || []).filter((u) => u.username !== myUser);
+          const accepted = JSON.parse(localStorage.getItem("cb_accepted_" + myUser) || "[]");
+          const pending = JSON.parse(localStorage.getItem("cb_pending_" + myUser) || "[]");
+
+          if (!fInp.value.trim()) {
+            host.innerHTML = "";
+            return;
+          }
+
+          if (!others.length) {
+            host.innerHTML = `<div style="background:#fff;padding:16px;border-radius:16px;text-align:center;color:#64748b;font-size:14px;">No real user found for "${fInp.value.trim()}"</div>`;
+            return;
+          }
+
+          host.innerHTML = others.map((u) => {
+            const isAcc = accepted.includes(u.username);
+            const isPen = pending.includes(u.username);
+            let btnHtml = `<button onclick="window.sendNativeFollow('${u.username}','${u.name}')" style="background:#1d9bf0;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;">+ Follow</button>`;
+            if (isAcc) {
+              btnHtml = `<button onclick="localStorage.setItem('active_chat_user','@${u.username}');localStorage.setItem('active_chat_name','${u.name}');location.href='for.html';" style="background:#008069;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;">Message</button>`;
+            } else if (isPen) {
+              btnHtml = `<button disabled style="background:#e2e8f0;color:#475569;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;">Requested ⏳</button>`;
+            }
+
+            return `
+              <div style="background:#ffffff;padding:14px 16px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(0,0,0,0.05);">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="width:44px;height:44px;border-radius:12px;background:#e0f2fe;color:#0284c7;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;">${(u.name || "U").charAt(0).toUpperCase()}</div>
+                  <div>
+                    <div style="font-weight:700;font-size:15px;color:#0f172a;">${u.name}</div>
+                    <div style="font-size:12.5px;color:#64748b;">@${u.username}</div>
+                  </div>
+                </div>
+                ${btnHtml}
+              </div>`;
+          }).join("");
+        });
+      }
+
+      window.sendNativeFollow = function (toUser, toName) {
+        const pen = JSON.parse(localStorage.getItem("cb_pending_" + myUser) || "[]");
+        if (!pen.includes(toUser)) {
+          pen.push(toUser);
+          localStorage.setItem("cb_pending_" + myUser, JSON.stringify(pen));
+        }
+        sock.emit("send_follow_request", { from: myUser, fromName: myName, to: toUser });
+        const fInp = document.querySelector("input");
+        if (fInp) sock.emit("search_live_users", fInp.value.trim());
+      };
+    }
+
+    // =========================================================
+    // B. "Notifications" पेज में असली CHAT REQUESTS कार्ड दिखाना
+    // =========================================================
+    if (pageText.includes("Notifications") && pageText.includes("CHAT REQUESTS")) {
+      sock.emit("check_pending_requests", myUser);
+
+      if (!sock._nativeNotifRx) {
+        sock._nativeNotifRx = true;
+        sock.on("incoming_follow_request", (req) => {
+          if (!req || !req.from || req.from === myUser) return;
+          const savedReqs = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]");
+          if (!savedReqs.some((r) => r.from === req.from)) {
+            savedReqs.push(req);
+            localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(savedReqs));
+          }
+          renderNativeNotifCards();
+        });
+      }
+
+      function renderNativeNotifCards() {
+        const savedReqs = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]");
+        const label = Array.from(document.querySelectorAll("*")).find((el) => el.children.length === 0 && (el.innerText || "").trim() === "CHAT REQUESTS");
+        if (!label) return;
+
+        let box = document.getElementById("realChatReqList");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "realChatReqList";
+          box.style.cssText = "display:flex;flex-direction:column;gap:12px;margin-top:12px;";
+          label.insertAdjacentElement("afterend", box);
+        }
+
+        box.innerHTML = savedReqs.map((r) => `
+          <div id="notif_req_${r.from}" style="background:#ffffff;padding:16px;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,0.06);">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:44px;height:44px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:20px;">💬</div>
+              <div>
+                <div style="font-weight:800;font-size:15px;color:#0f172a;">@${r.from}</div>
+                <div style="font-size:13px;color:#64748b;">${r.fromName || r.from} wants to chat with you.</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button onclick="window.acceptNativeReq('${r.from}','${r.fromName || r.from}')" style="background:linear-gradient(90deg,#10b981,#2563eb);color:#fff;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">✓ Accept</button>
+              <button onclick="window.declineNativeReq('${r.from}')" style="background:#fef2f2;color:#ef4444;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">✕ Decline</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      renderNativeNotifCards();
+
+      window.acceptNativeReq = function (fromUser, fromName) {
+        const left = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]").filter((r) => r.from !== fromUser);
+        localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(left));
+
+        const acc = JSON.parse(localStorage.getItem("cb_accepted_" + myUser) || "[]");
+        if (!acc.includes(fromUser)) { acc.push(fromUser); localStorage.setItem("cb_accepted_" + myUser, JSON.stringify(acc)); }
+
+        sock.emit("accept_follow_request", { from: myUser, fromName: myName, to: fromUser });
+        localStorage.setItem("active_chat_user", "@" + fromUser);
+        localStorage.setItem("active_chat_name", fromName);
+        location.href = "for.html";
+      };
+
+      window.declineNativeReq = function (fromUser) {
+        const left = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]").filter((r) => r.from !== fromUser);
+        localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(left));
+        renderNativeNotifCards();
+      };
+    }
+  }
+
+  setInterval(connectNativePages, 500);
+})();
