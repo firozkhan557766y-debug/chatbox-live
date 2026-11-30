@@ -150,7 +150,11 @@ io.on("connection", (socket) => {
     const t = global.liveUsers[toUser];
     if (t && t.socketId) io.to(t.socketId).emit("receive_private_message", msg);
   });
-
+  socket.on("message_reaction", ({ to, from, msgIndex, emoji }) => {
+    const t = global.liveUsers[(to || "").toLowerCase().replace("@", "").trim()];
+    if (t && t.socketId) io.to(t.socketId).emit("receive_reaction", { from, msgIndex, emoji });
+  });
+  
   socket.on("sync_my_messages", (u) => {
     const user = (u || "").toLowerCase().replace("@", "").trim();
     const list = global.offlineMessages[user] || [];
