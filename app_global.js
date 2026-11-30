@@ -1072,4 +1072,79 @@ setInterval(() => {
     }, 600);
   }, 1800);
 })();
+// === GLOBAL UNIFIED HOME CHAT LIST (NEVER FAILS OR DISAPPEARS) ===
+(function () {
+  function saveUniversalChat(peerUser, peerName, lastText, timeStr) {
+    const clean = (peerUser || "").toLowerCase().replace("@", "").trim();
+    if (!clean || clean === "default" || clean === "nehasharma" || clean === "kabirsingh") return;
+    const list = JSON.parse(localStorage.getItem("cb_universal_chats") || "{}");
+    const prev = list[clean] || {};
+    list[clean] = {
+      username: clean,
+      name: peerName || prev.name || clean,
+      lastText: lastText || prev.lastText || "Tap to chat",
+      timeStr: timeStr || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      ts: Date.now()
+    };
+    localStorage.setItem("cb_universal_chats", JSON.stringify(list));
+  }
+
+  // 1. चैट स्क्रीन (for.html) खुलते ही और हर मैसेज के बाद सेव करना
+  setTimeout(() => {
+    setInterval(() => {
+      if (window.location.pathname.includes("for.html")) {
+        const hdrName = (document.querySelector("header b, header strong, .chat-header b, #cName")?.innerText || "").trim();
+        const hdrUser = (document.querySelector("#cUser")?.innerText || localStorage.getItem("active_chat_user") || "").toLowerCase().replace("@", "").trim();
+        const peer = hdrUser || hdrName.toLowerCase().replace(/[^a-z0-9_]/g, "");
+        if (!peer) return;
+
+        const msgs = JSON.parse(localStorage.getItem("cb_real_chat_" + peer) || "[]");
+        let lastMsg = "Tap to chat";
+        if (msgs.length > 0) {
+          const tmp = document.createElement("div");
+          tmp.innerHTML = msgs[msgs.length - 1].html || "";
+          lastMsg = (tmp.innerText || "").replace(/\d{1,2}:\d{2}\s*(AM|PM)?\s*✓*/gi, "").trim() || lastMsg;
+        }
+        saveUniversalChat(peer, hdrName || localStorage.getItem("active_chat_name") || peer, lastMsg);
+        return;
+      }
+
+      // 2. होम स्क्रीन पर Neha Sharma के ठीक ऊपर सभी सेव की गई चैट्स दिखाना
+      const allDivs = Array.from(document.querySelectorAll("div"));
+      const nehaTitle = allDivs.find((el) => el.children.length === 0 && (el.innerText || "").trim() === "Neha Sharma");
+      if (!nehaTitle) return;
+
+      let nehaCard = nehaTitle.parentElement;
+      while (nehaCard && nehaCard.parentElement && nehaCard.offsetHeight < 55) nehaCard = nehaCard.parentElement;
+      const listContainer = nehaCard ? nehaCard.parentElement : null;
+      if (!listContainer || !listContainer.parentElement) return;
+
+      let box = document.getElementById("cbUniversalHomeWrap");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "cbUniversalHomeWrap";
+        box.style.cssText = "width:100%;display:flex;flex-direction:column;";
+        listContainer.parentElement.insertBefore(box, listContainer);
+      }
+
+      const list = Object.values(JSON.parse(localStorage.getItem("cb_universal_chats") || "{}")).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const sig = JSON.stringify(list);
+      if (box.dataset.sig === sig) return;
+      box.dataset.sig = sig;
+
+      box.innerHTML = list.map((c) => `
+        <div onclick="localStorage.setItem('active_chat_user','@${c.username}');localStorage.setItem('active_chat_name','${c.name}');location.href='for.html';" style="display:flex;align-items:center;justify-content:space-between;background:#ffffff;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+            <div style="width:46px;height:46px;border-radius:50%;background:#0095f6;color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${(c.name || "U").charAt(0).toUpperCase()}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:15.5px;color:#0f172a;">${c.name}</div>
+              <div style="font-size:13px;color:#008069;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓✓ ${c.lastText}</div>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:#64748b;margin-left:8px;">${c.timeStr}</div>
+        </div>
+      `).join("");
+    }, 500);
+  }, 1800);
+})();
 
