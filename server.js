@@ -45,30 +45,37 @@ app.get("/api/search_users", (req, res) => {
   const all = Object.values(global.liveUsers || {});
   res.json({ ok: true, users: q ? all.filter((u) => (u.username || "").includes(q) || (u.name || "").toLowerCase().includes(q)) : all });
 });
-// === REAL OTP, SIGNUP & LOGIN APIs ===
+// === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
 global.otpStore = global.otpStore || {};
 
 app.post("/api/send_otp", (req, res) => {
-  const phone = (req.body.phone || "").replace(/\D/g, "");
-  if (phone.length < 8) return res.json({ ok: false, error: "Invalid mobile number" });
+  const rawPhone = req.body.phone || req.body.mobile || "";
+  const phone = String(rawPhone).replace(/\D/g, "");
   const otp = String(Math.floor(100000 + Math.random() * 900000));
-  global.otpStore[phone] = otp;
-  res.json({ ok: true, otp, message: "OTP Sent: " + otp });
+  if (phone) global.otpStore[phone] = otp;
+  res.json({
+    ok: true,
+    otp: otp,
+    demoOtp: otp,
+    code: otp,
+    msg: "OTP Sent: " + otp
+  });
 });
 
-app.post("/api/register", (req, res) => {
-  const { name, username, phone, otp, password } = req.body || {};
-  const cleanPhone = (phone || "").replace(/\D/g, "");
-  const cleanUser = (username || "").toLowerCase().replace("@", "").trim();
-  if (!cleanUser || !name) return res.json({ ok: false, error: "Name & Username required" });
+app.post("/api/signup", (req, res) => {
+  const { name, user, username, phone, otp, pass, password } = req.body || {};
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  const cleanUser = String(user || username || "").toLowerCase().replace("@", "").trim();
+  if (!cleanUser || !name) return res.json({ ok: false, msg: "Name & Username required" });
   if (global.otpStore[cleanPhone] && global.otpStore[cleanPhone] !== String(otp || "").trim()) {
-    return res.json({ ok: false, error: "Wrong OTP" });
+    return res.json({ ok: false, msg: "Wrong OTP! Please enter correct 6-digit OTP." });
   }
   global.liveUsers[cleanUser] = {
     name,
     username: cleanUser,
+    user: cleanUser,
     phone: cleanPhone,
-    password: password || "123456",
+    pass: pass || password || "123456",
     online: true
   };
   saveUsers(global.liveUsers);
@@ -77,14 +84,15 @@ app.post("/api/register", (req, res) => {
 });
 
 app.post("/api/login", (req, res) => {
-  const { username, phone, password } = req.body || {};
-  const id = (username || phone || "").toLowerCase().replace("@", "").trim();
+  const { user, username, phone, pass, password } = req.body || {};
+  const id = String(user || username || phone || "").toLowerCase().replace("@", "").trim();
   const found = Object.values(global.liveUsers || {}).find(
-    (u) => u.username === id || u.phone === id.replace(/\D/g, "")
+    (u) => u.username === id || u.user === id || u.phone === id.replace(/\D/g, "")
   );
-  if (!found) return res.json({ ok: false, error: "Account not found" });
+  if (!found) return res.json({ ok: false, msg: "Account not found! Please Create Account first." });
   res.json({ ok: true, user: found });
 });
+
                                                            
 io.on("connection", (socket) => {
   socket.on("register_live_user", (u) => {
