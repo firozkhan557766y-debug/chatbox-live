@@ -748,3 +748,109 @@ setInterval(() => {
 
   setInterval(connectNativePages, 500);
 })();
+// === GLOBAL SILENT REQUEST SAVER + BELL BADGE + NOTIFICATIONS PAGE RENDERER ===
+(function () {
+  // 1. कोई भी Follow Request पॉप-अप कार्ड कभी न दिखाना
+  const killPopup = document.createElement("style");
+  killPopup.innerHTML = `#cbFollowReqCard, #liveSearchDrop { display: none !important; opacity: 0 !important; pointer-events: none !important; }`;
+  document.head.appendChild(killPopup);
+
+  function getUserClean() {
+    const name = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || localStorage.getItem("name") || "User";
+    const raw = localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || localStorage.getItem("username") || name;
+    return { name, user: raw.toLowerCase().replace(/[^a-z0-9_]/g, "") };
+  }
+
+  function renderSavedNotifications() {
+    const pageTxt = document.body.innerText || "";
+    if (!pageTxt.includes("Notifications") || !pageTxt.includes("CHAT REQUESTS")) return;
+
+    const { name: myName, user: myUser } = getUserClean();
+    const savedReqs = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]");
+    const label = Array.from(document.querySelectorAll("*")).find(
+      (el) => el.children.length === 0 && (el.innerText || "").trim() === "CHAT REQUESTS"
+    );
+    if (!label) return;
+
+    let box = document.getElementById("realChatReqList");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "realChatReqList";
+      box.style.cssText = "display:flex;flex-direction:column;gap:12px;margin-top:12px;margin-bottom:12px;";
+      label.insertAdjacentElement("afterend", box);
+    }
+
+    const sig = JSON.stringify(savedReqs);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+
+    box.innerHTML = savedReqs.map((r) => `
+      <div style="background:#ffffff;padding:16px;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,0.06);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:#e0f2fe;color:#0284c7;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;">${(r.fromName || r.from || "U").charAt(0).toUpperCase()}</div>
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#0f172a;">@${r.from}</div>
+            <div style="font-size:13px;color:#64748b;">${r.fromName || r.from} wants to chat with you.</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button onclick="window.acceptSavedNotif('${r.from}','${r.fromName || r.from}')" style="background:linear-gradient(90deg,#10b981,#2563eb);color:#fff;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">✓ Accept</button>
+          <button onclick="window.declineSavedNotif('${r.from}')" style="background:#fef2f2;color:#ef4444;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">✕ Decline</button>
+        </div>
+      </div>
+    `).join("");
+
+    window.acceptSavedNotif = function (fromUser, fromName) {
+      const left = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]").filter((x) => x.from !== fromUser);
+      localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(left));
+      const acc = JSON.parse(localStorage.getItem("cb_accepted_" + myUser) || "[]");
+      if (!acc.includes(fromUser)) { acc.push(fromUser); localStorage.setItem("cb_accepted_" + myUser, JSON.stringify(acc)); }
+      if (window.socket) window.socket.emit("accept_follow_request", { from: myUser, fromName: myName, to: fromUser });
+      localStorage.setItem("active_chat_user", "@" + fromUser);
+      localStorage.setItem("active_chat_name", fromName);
+      location.href = "for.html";
+    };
+
+    window.declineSavedNotif = function (fromUser) {
+      const left = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]").filter((x) => x.from !== fromUser);
+      localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(left));
+      renderSavedNotifications();
+    };
+  }
+
+  // 2. हर पेज पर आने वाली रिक्वेस्ट को चुपचाप सेव करना और घंटी (🔔) पर लाल डॉट दिखाना
+  setInterval(() => {
+    renderSavedNotifications();
+    const { user: myUser } = getUserClean();
+    if (!myUser) return;
+
+    // घंटी आइकन पर लाल डॉट लगाना यदि कोई रिक्वेस्ट पेंडिंग हो
+    const savedReqs = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]");
+    const bell = Array.from(document.querySelectorAll("button, a, div")).find((el) => (el.innerText || "").trim() === "🔔");
+    if (bell && savedReqs.length > 0 && !bell.querySelector(".cb-bell-dot")) {
+      bell.style.position = "relative";
+      const dot = document.createElement("span");
+      dot.className = "cb-bell-dot";
+      dot.style.cssText = "position:absolute;top:2px;right:2px;width:9px;height:9px;background:#ef4444;border-radius:50%;";
+      bell.appendChild(dot);
+    }
+
+    if (typeof io !== "undefined") {
+      const sock = window.socket || (window.socket = io());
+      if (!sock._silentReqSaver) {
+        sock._silentReqSaver = true;
+        sock.on("incoming_follow_request", (req) => {
+          const oldCard = document.getElementById("cbFollowReqCard");
+          if (oldCard) oldCard.remove();
+          if (!req || !req.from || req.from === myUser) return;
+          const list = JSON.parse(localStorage.getItem("cb_saved_notifs_" + myUser) || "[]");
+          if (!list.some((r) => r.from === req.from)) {
+            list.push(req);
+            localStorage.setItem("cb_saved_notifs_" + myUser, JSON.stringify(list));
+          }
+          renderSavedNotifications();
+        });
+      }
+    }
+  }, 400);
+})();
