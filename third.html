@@ -79,7 +79,7 @@
   <div id="waMenu" class="wa-menu">
     <div onclick="location.href='find_friends.html'">🔍 Find Friends</div>
     <div onclick="location.href='groups.html'">👥 New Group</div>
-    <div onclick="location.href='settings.html'">⚙️ Settings</div>
+    <div onclick="location.href='setting.html'">⚙️ Settings</div>
   </div>
 
   <div class="wa-chips">
@@ -139,7 +139,7 @@
       const m = document.getElementById("waMenu");
       m.style.display = m.style.display === "block" ? "none" : "block";
     }
-    document.addEventListener("click", () => { document.getElementById("setting.html").style.display = "none"; });
+    document.addEventListener("click", () => { document.getElementById("waMenu").style.display = "none"; });
 
     function openTab(tab, el) {
       document.querySelectorAll(".wa-tab").forEach(t => t.classList.remove("active"));
