@@ -90,8 +90,11 @@
     <button class="wa-chip" onclick="location.href='games.html'">Games</button>
   </div>
     <!-- 1. CHATS VIEW -->
+    <!-- 1. CHATS VIEW (100% REAL SAVED CHATS WITH LATEST MESSAGE & TIME) -->
   <div id="view-chats" class="page-view active">
     <div id="realSavedChatsHost"></div>
+  </div>
+  
     <div class="wa-row" onclick="goChat('@nehasharma', 'Neha Sharma')">
       <div class="wa-dp" style="background:#0095f6;">N</div>
       <div class="wa-mid">
@@ -150,41 +153,76 @@
       localStorage.setItem("active_chat_name", name);
       location.href = "for.html";
     }
-    function renderSavedChats() {
+    
+        function renderSavedChats() {
       const host = document.getElementById("realSavedChatsHost");
       if (!host) return;
 
-      // सभी संभावित यूज़रनेम चाबियों से सेव की गई चैट्स को एक साथ पढ़ना (कभी गायब नहीं होंगी)
-      const candidates = [
-        localStorage.getItem("chatbox_username"),
-        localStorage.getItem("userHandle"),
-        localStorage.getItem("username"),
-        localStorage.getItem("chatbox_name"),
-        localStorage.getItem("userName"),
-        "user"
-      ].filter(Boolean).map(s => s.toLowerCase().replace(/[^a-z0-9_]/g, ""));
-
       const merged = {};
-      [...new Set(candidates)].forEach(u => {
-        const m = JSON.parse(localStorage.getItem("cb_saved_chats_" + u) || "{}");
-        Object.assign(merged, m);
-      });
+
+      // 1. cb_saved_chats_ से सभी सेव किए गए कार्ड्स पढ़ना
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("cb_saved_chats_")) {
+          try {
+            const obj = JSON.parse(localStorage.getItem(k) || "{}");
+            Object.assign(merged, obj);
+          } catch (e) {}
+        }
+      }
+
+      // 2. सीधे हर दोस्त की असली चैट हिस्ट्री (cb_real_chat_) से आखिरी मैसेज और समय निकालना
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("cb_real_chat_")) {
+          const peer = k.replace("cb_real_chat_", "").trim();
+          if (!peer || peer === "default") continue;
+          try {
+            const msgs = JSON.parse(localStorage.getItem(k) || "[]");
+            if (msgs.length > 0) {
+              const last = msgs[msgs.length - 1];
+              const tmp = document.createElement("div");
+              tmp.innerHTML = last.html || "";
+              const cleanTxt = (tmp.innerText || "").trim() || (last.html.includes("<img") ? "Photo" : "Tap to chat");
+              const prev = merged[peer] || {};
+              merged[peer] = {
+                username: peer,
+                name: prev.name || peer.charAt(0).toUpperCase() + peer.slice(1),
+                lastText: cleanTxt,
+                timeStr: prev.timeStr || last.time || "Now",
+                ts: prev.ts || Date.now()
+              };
+            }
+          } catch (e) {}
+        }
+      }
 
       const list = Object.values(merged).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       const sig = JSON.stringify(list);
       if (host.dataset.sig === sig) return;
       host.dataset.sig = sig;
 
+      if (!list.length) {
+        host.innerHTML = `<div style="text-align:center;color:#667781;padding:48px 20px;font-size:14.5px;">No chats yet. Tap <b>+</b> or the green chat button below to find friends and start chatting!</div>`;
+        return;
+      }
+
       host.innerHTML = list.map(c => `
         <div class="wa-row" onclick="goChat('@${c.username}', '${c.name}')">
           <div class="wa-dp">${(c.name || "U").charAt(0).toUpperCase()}</div>
           <div class="wa-mid">
             <div class="wa-r1"><span class="wa-name">${c.name}</span><span class="wa-time">${c.timeStr || "Now"}</span></div>
-            <div class="wa-msg"><span class="wa-ticks">✓✓</span> ${c.lastText || "Tap to chat"}</div>
+            <div class="wa-msg"><span class="wa-ticks">✓✓</span> ${c.lastText}</div>
           </div>
         </div>
       `).join("");
     }
+
+    window.addEventListener("pageshow", () => {
+      const h = document.getElementById("realSavedChatsHost");
+      if (h) h.dataset.sig = "";
+      renderSavedChats();
+    });
     
     
     function filterChats(q) {
