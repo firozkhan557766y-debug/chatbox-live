@@ -193,7 +193,7 @@
     const myName = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || "User";
     const myUser = (localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || myName).toLowerCase().replace(/[^a-z0-9_]/g, "");
 
-    let isPeerOnline = false, activeReply = null, selectedIndex = null;
+    let isPeerOnline = false, activeReply = null, selectedIndices = new Set();
     document.getElementById("peerTitle").innerText = peerName;
     document.getElementById("peerDp").innerText = peerName.charAt(0).toUpperCase();
 
@@ -218,53 +218,73 @@
 
     const chatKey = "cb_real_chat_" + peerUser;
 
-        function renderAllBubbles() {
+          function renderAllBubbles() {
       const area = document.getElementById("chatArea");
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
       area.innerHTML = "";
       list.forEach((m, idx) => {
         const row = document.createElement("div");
-        row.className = "msg-row " + (m.side === "out" ? "msg-out" : "msg-in") + (selectedIndex === idx ? " selected" : "");
+        const isSel = selectedIndices.has(idx);
+        row.className = "msg-row " + (m.side === "out" ? "msg-out" : "msg-in") + (isSel ? " selected" : "");
         const quoteHtml = m.replyTo
-          ? `<div class="quoted-box" onclick="jumpToQuotedMsg(${m.replyTo.idx ?? 0})"><b>${m.replyTo.sender}</b><br>${m.replyTo.text}</div>`
+          ? `<div class="quoted-box" onclick="event.stopPropagation();jumpToQuotedMsg(${m.replyTo.idx ?? 0})"><b>${m.replyTo.sender}</b><br>${m.replyTo.text}</div>`
           : "";
         const tickHtml = m.side === "out" ? (m.seen || isPeerOnline ? TICK_BLUE : TICK_GRAY) : "";
         const reactHtml = m.reaction ? `<div class="react-pill">${m.reaction}</div>` : "";
         row.innerHTML = `${quoteHtml}${m.html}<span class="msg-foot">${m.time}${tickHtml}</span>${reactHtml}`;
 
-                let startX = 0, pressTimer = null;
+        let startX = 0, pressTimer = null, didLongPress = false;
         row.addEventListener("touchstart", (e) => {
-          startX = e.touches[0].clientX;
-          pressTimer = setTimeout(() => openTopSelection(idx), 450);
+          didLongPress = false;
+          startX = e.touches.clientX;
+          pressTimer = setTimeout(() => {
+            didLongPress = true;
+            toggleSelectMsg(idx);
+          }, 420);
         }, { passive: true });
+
         row.addEventListener("touchmove", (e) => {
-          const dx = e.touches[0].clientX - startX;
+          const dx = e.touches.clientX - startX;
           if (Math.abs(dx) > 10) clearTimeout(pressTimer);
-          if (dx > 0 && dx < 80) row.style.transform = `translateX(${dx}px)`;
+          if (selectedIndices.size === 0 && dx > 0 && dx < 80) row.style.transform = `translateX(${dx}px)`;
         }, { passive: true });
+
         row.addEventListener("touchend", (e) => {
           clearTimeout(pressTimer);
-          const dx = e.changedTouches[0].clientX - startX;
+          const dx = e.changedTouches.clientX - startX;
           row.style.transform = "translateX(0)";
-          if (dx > 45) triggerReplyFor(idx);
+          if (didLongPress) return;
+          if (selectedIndices.size > 0 && Math.abs(dx) < 10) {
+            toggleSelectMsg(idx);
+            return;
+          }
+          if (selectedIndices.size === 0 && dx > 45) triggerReplyFor(idx);
         });
-        
-        row.oncontextmenu = (e) => { e.preventDefault(); openTopSelection(idx); };
+
+        row.oncontextmenu = (e) => { e.preventDefault(); toggleSelectMsg(idx); };
         area.appendChild(row);
       });
       area.scrollTop = area.scrollHeight;
     }
 
-    function openTopSelection(idx) {
-      selectedIndex = idx;
+    function toggleSelectMsg(idx) {
+      if (selectedIndices.has(idx)) selectedIndices.delete(idx);
+      else selectedIndices.add(idx);
+
+      if (selectedIndices.size === 0) {
+        clearSelection();
+        return;
+      }
       document.getElementById("normalHeader").style.display = "none";
-      document.getElementById("selectActionBar").style.display = "flex";
-      document.getElementById("reactBar").style.display = "flex";
+      const bar = document.getElementById("selectActionBar");
+      bar.style.display = "flex";
+      bar.querySelector("span").innerText = selectedIndices.size;
+      document.getElementById("reactBar").style.display = selectedIndices.size === 1 ? "flex" : "none";
       renderAllBubbles();
     }
 
     function clearSelection() {
-      selectedIndex = null;
+      selectedIndices.clear();
       document.getElementById("selectActionBar").style.display = "none";
       document.getElementById("reactBar").style.display = "none";
       document.getElementById("normalHeader").style.display = "flex";
@@ -277,29 +297,55 @@
       if (!m) return;
       const tmp = document.createElement("div");
       tmp.innerHTML = m.html;
-      activeReply = {
-        idx: idx,
-        sender: m.side === "out" ? myName : peerName,
-        text: (tmp.innerText || "Photo").slice(0, 60)
-      };
+      activeReply = { idx: idx, sender: m.side === "out" ? myName : peerName, text: (tmp.innerText || "Photo").slice(0, 60) };
       document.getElementById("replySenderLabel").innerText = activeReply.sender;
       document.getElementById("replyTextLabel").innerText = activeReply.text;
       document.getElementById("replyBar").style.display = "flex";
       document.getElementById("waInput").focus();
     }
 
+    function cancelReply() { activeReply = null; document.getElementById("replyBar").style.display = "none"; }
+    function replySelectedMsg() {
+      if (selectedIndices.size === 1) triggerReplyFor(Array.from(selectedIndices));
+      clearSelection();
+    }
+    function copySelectedMsg() {
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      const texts = Array.from(selectedIndices).sort((a, b) => a - b).map(i => {
+        if (!list[i]) return "";
+        const d = document.createElement("div"); d.innerHTML = list[i].html;
+        return d.innerText;
+      }).filter(Boolean);
+      if (texts.length) navigator.clipboard?.writeText(texts.join("\n"));
+      clearSelection();
+    }
+    function shareSelectedMsg() {
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      const texts = Array.from(selectedIndices).sort((a, b) => a - b).map(i => {
+        if (!list[i]) return "";
+        const d = document.createElement("div"); d.innerHTML = list[i].html;
+        return d.innerText;
+      }).filter(Boolean);
+      if (texts.length && navigator.share) navigator.share({ text: texts.join("\n") }).catch(() => {});
+      clearSelection();
+    }
+    function deleteSelectedMsg() {
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      localStorage.setItem(chatKey, JSON.stringify(list.filter((_, idx) => !selectedIndices.has(idx))));
+      clearSelection();
+    }
     function applyReaction(emoji) {
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      if (selectedIndex !== null && list[selectedIndex]) {
-        list[selectedIndex].reaction = list[selectedIndex].reaction === emoji ? "" : emoji;
-        localStorage.setItem(chatKey, JSON.stringify(list));
-        if (window.socket) {
-          window.socket.emit("message_reaction", { to: peerUser, from: myUser, msgIndex: selectedIndex, emoji: list[selectedIndex].reaction });
+      if (selectedIndices.size === 1) {
+        const onlyIdx = Array.from(selectedIndices);
+        if (list[onlyIdx]) {
+          list[onlyIdx].reaction = list[onlyIdx].reaction === emoji ? "" : emoji;
+          localStorage.setItem(chatKey, JSON.stringify(list));
+          if (window.socket) window.socket.emit("message_reaction", { to: peerUser, from: myUser, msgIndex: onlyIdx, emoji: list[onlyIdx].reaction });
         }
       }
       clearSelection();
     }
-
     function jumpToQuotedMsg(targetIdx) {
       const rows = document.querySelectorAll("#chatArea .msg-row");
       const target = rows[targetIdx];
@@ -308,31 +354,8 @@
       target.style.backgroundColor = "#fde047";
       setTimeout(() => { target.style.backgroundColor = ""; }, 1100);
     }
+    renderAllBubbles();
     
-    
-    function cancelReply() { activeReply = null; document.getElementById("replyBar").style.display = "none"; }
-    function replySelectedMsg() { if (selectedIndex !== null) triggerReplyFor(selectedIndex); clearSelection(); }
-    function copySelectedMsg() {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      if (selectedIndex !== null && list[selectedIndex]) {
-        const d = document.createElement("div"); d.innerHTML = list[selectedIndex].html;
-        navigator.clipboard?.writeText(d.innerText);
-      }
-      clearSelection();
-    }
-    function shareSelectedMsg() {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      if (selectedIndex !== null && list[selectedIndex] && navigator.share) {
-        const d = document.createElement("div"); d.innerHTML = list[selectedIndex].html;
-        navigator.share({ text: d.innerText }).catch(() => {});
-      }
-      clearSelection();
-    }
-    function deleteSelectedMsg() {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      if (selectedIndex !== null) { list.splice(selectedIndex, 1); localStorage.setItem(chatKey, JSON.stringify(list)); }
-      clearSelection();
-    }
 
     function pushMessage(html, side, plainSummary, mediaData = null) {
       const now = new Date();
