@@ -150,13 +150,27 @@
       localStorage.setItem("active_chat_name", name);
       location.href = "for.html";
     }
-
     function renderSavedChats() {
-      const raw = localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || localStorage.getItem("chatbox_name") || "user";
-      const me = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
-      const map = JSON.parse(localStorage.getItem("cb_saved_chats_" + me) || "{}");
-      const list = Object.values(map).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       const host = document.getElementById("realSavedChatsHost");
+      if (!host) return;
+
+      // सभी संभावित यूज़रनेम चाबियों से सेव की गई चैट्स को एक साथ पढ़ना (कभी गायब नहीं होंगी)
+      const candidates = [
+        localStorage.getItem("chatbox_username"),
+        localStorage.getItem("userHandle"),
+        localStorage.getItem("username"),
+        localStorage.getItem("chatbox_name"),
+        localStorage.getItem("userName"),
+        "user"
+      ].filter(Boolean).map(s => s.toLowerCase().replace(/[^a-z0-9_]/g, ""));
+
+      const merged = {};
+      [...new Set(candidates)].forEach(u => {
+        const m = JSON.parse(localStorage.getItem("cb_saved_chats_" + u) || "{}");
+        Object.assign(merged, m);
+      });
+
+      const list = Object.values(merged).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       const sig = JSON.stringify(list);
       if (host.dataset.sig === sig) return;
       host.dataset.sig = sig;
@@ -171,7 +185,8 @@
         </div>
       `).join("");
     }
-
+    
+    
     function filterChats(q) {
       const term = (q || "").toLowerCase().trim();
       document.querySelectorAll("#view-chats .wa-row").forEach(r => {
