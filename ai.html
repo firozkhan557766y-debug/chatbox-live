@@ -51,15 +51,14 @@
     </div>
   </div>
 
-    <script>
-    const AI_KEY = "cb_ai_meta_llama_real";
-    const OPENROUTER_KEY = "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";
+      <script>
+    const AI_KEY = "cb_ai_openrouter_server";
 
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       if (!list.length) {
-        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI (Meta Llama) hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
+        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
       }
       box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
@@ -81,35 +80,17 @@
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
 
-      const models = [
-        "meta-llama/llama-3.3-70b-instruct:free",
-        "google/gemma-3-27b-it:free",
-        "openrouter/auto"
-      ];
-
-      for (const m of models) {
-        try {
-          const res = await fetch("https://openrouter.ai", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + OPENROUTER_KEY
-            },
-            body: JSON.stringify({
-              model: m,
-              messages: [
-                { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Answer any question naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise." },
-                { role: "user", content: txt }
-              ]
-            })
-          });
-          const data = await res.json();
-          const ans = data?.choices?.[0]?.message?.content;
-          if (ans) { reply = ans; break; }
-        } catch (e) {}
+      try {
+        const res = await fetch("/api/ask_ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: txt })
+        });
+        const data = await res.json();
+        reply = data.reply || "No response";
+      } catch (e) {
+        reply = "Connection error: " + e.message;
       }
-
-      if (!reply) reply = "Server busy, please send again.";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       updated.push({
