@@ -30,7 +30,8 @@ app.post("/api/ask_ai", async (req, res) => {
         "X-Title": "ChatBox"
       },
       body: JSON.stringify({
-        model: "openrouter/free",
+        model: "google/gemma-3-27b-it:free",
+        
         messages: [
           { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
           { role: "user", content: prompt }
@@ -41,7 +42,11 @@ app.post("/api/ask_ai", async (req, res) => {
     let data = {};
     try { data = JSON.parse(raw); } catch (e) { return res.json({ ok: true, reply: "API status " + r.status + ": " + raw.slice(0, 80) }); }
     
-    const reply = data?.choices?.[0]?.message?.content || data?.error?.message || "Please try again.";
+    const msg = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
+    
+    
+const reply = (msg.content || msg.reasoning || data?.error?.message || "Please try again.").trim();
+    
     return res.json({ ok: true, reply });
   } catch (e) {
     return res.json({ ok: true, reply: "Error: " + e.message });
