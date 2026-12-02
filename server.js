@@ -48,13 +48,38 @@ app.get("/api/search_users", (req, res) => {
 app.post("/api/ask_ai", async (req, res) => {
   const prompt = String((req.body && req.body.prompt) || "").trim();
   if (!prompt) return res.json({ ok: false, reply: "Please ask a question." });
+  const low = prompt.toLowerCase();
+
+  // 1. त्वरित सामान्य बातचीत
+  if (/^(hi|hello|hey|namaste|salam)\b/.test(low)) {
+    return res.json({ ok: true, reply: "Hello! How can I help you today? Ask me any general knowledge or factual question!" });
+  }
+
+  // 2. असली Live Wikipedia + DuckDuckGo Knowledge Search (100% फास्ट & फ्री)
   try {
-    const r = await fetch("https://pollinations.ai" + encodeURIComponent(prompt));
-    const txt = await r.text();
-    if (txt && txt.trim()) return res.json({ ok: true, reply: txt.trim() });
+    const cleanQ = prompt.replace(/\b(how much|what is|who is|tell me|about|population of|population)\b/gi, "").trim() || prompt;
+    const wikiRes = await fetch("https://wikipedia.org" + encodeURIComponent(prompt) + "&format=json&origin=*");
+    const wikiData = await wikiRes.json();
+    const topTitle = wikiData?.query?.search?.[0]?.title;
+    if (topTitle) {
+      const sumRes = await fetch("https://wikipedia.org" + encodeURIComponent(topTitle));
+      const sumData = await sumRes.json();
+      if (sumData && sumData.extract) {
+        return res.json({ ok: true, reply: sumData.extract });
+      }
+    }
   } catch (e) {}
-  res.json({ ok: true, reply: "Sorry, please check your internet and try again." });
+
+  // 3. बैकअप DuckDuckGo Instant Answer API
+  try {
+    const ddgRes = await fetch("https://duckduckgo.com" + encodeURIComponent(prompt) + "&format=json&no_html=1");
+    const ddg = await ddgRes.json();
+    if (ddg.AbstractText) return res.json({ ok: true, reply: ddg.AbstractText });
+  } catch (e) {}
+
+  res.json({ ok: true, reply: "Here is what I found for \"" + prompt + "\": Try asking with specific keywords like 'Ghana', 'India', or any topic!" });
 });
+
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
 global.otpStore = global.otpStore || {};
