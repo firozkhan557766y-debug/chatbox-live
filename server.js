@@ -13,6 +13,37 @@ app.use((req, res, next) => {
   res.setHeader("Content-Security-Policy", "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src * ws: wss: https:;");
   next();
 });
+app.post("/api/ask_ai", async (req, res) => {
+  const prompt = String((req.body && req.body.prompt) || "").trim();
+  if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
+
+  const k1 = "sk-or-v1-4967fc66d4485bd310b331d08ddfaa56";
+  const k2 = "b7a1e373c113385ec9bb9ca4442b2840";
+
+  try {
+    const r = await fetch("https://openrouter.ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + (k1 + k2),
+        "HTTP-Referer": "https://railway.app",
+        "X-Title": "ChatBox"
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        messages: [
+          { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
+          { role: "user", content: prompt }
+        ]
+      })
+    });
+    const data = await r.json();
+    const reply = data?.choices?.[0]?.message?.content || data?.error?.message || "Please try again.";
+    return res.json({ ok: true, reply });
+  } catch (e) {
+    return res.json({ ok: true, reply: "Error: " + e.message });
+  }
+});
 
 app.use((req, res, next) => {
   if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
@@ -43,40 +74,6 @@ global.liveUsers = loadUsers();
 global.pendingRequests = {};
 global.acceptedAlerts = {};
 global.offlineMessages = {};
-
-app.post("/api/ask_ai", async (req, res) => {
-  const prompt = String((req.body && req.body.prompt) || "").trim();
-  if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
-
-  const k1 = "sk-or-v1-4967fc66d4485bd310b331d08ddfaa56";
-  const k2 = "b7a1e373c113385ec9bb9ca4442b2840";
-
-  try {
-    const r = await fetch("https://openrouter.ai", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + (k1 + k2),
-        "HTTP-Referer": "https://railway.app",
-        "X-Title": "ChatBox"
-      },
-      body: JSON.stringify({
-        model: "openrouter/free",
-        messages: [
-          { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
-          { role: "user", content: prompt }
-        ]
-      })
-    });
-    const data = await r.json();
-    const reply = data?.choices?.[0]?.message?.content;
-    if (reply) return res.json({ ok: true, reply });
-    return res.json({ ok: true, reply: "API Info: " + (data?.error?.message || "Please try again.") });
-  } catch (e) {
-    return res.json({ ok: true, reply: "Error: " + e.message });
-  }
-});
-
 
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
