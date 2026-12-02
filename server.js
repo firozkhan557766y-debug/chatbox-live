@@ -154,6 +154,23 @@ io.on("connection", (socket) => {
     const t = global.liveUsers[(to || "").toLowerCase().replace("@", "").trim()];
     if (t && t.socketId) io.to(t.socketId).emit("receive_reaction", { from, msgIndex, emoji });
   });
+    socket.on("create_live_group", (grp) => {
+    if (!grp || !Array.isArray(grp.memberIds)) return;
+    grp.memberIds.forEach((uid) => {
+      const t = global.liveUsers[(uid || "").toLowerCase().replace("@", "").trim()];
+      if (t && t.socketId) io.to(t.socketId).emit("incoming_live_group", grp);
+    });
+  });
+
+  socket.on("group_message", (data) => {
+    if (!data || !Array.isArray(data.memberIds)) return;
+    data.memberIds.forEach((uid) => {
+      const clean = (uid || "").toLowerCase().replace("@", "").trim();
+      if (clean === data.fromUser) return;
+      const t = global.liveUsers[clean];
+      if (t && t.socketId) io.to(t.socketId).emit("receive_group_message", data);
+    });
+  });
   
   socket.on("sync_my_messages", (u) => {
     const user = (u || "").toLowerCase().replace("@", "").trim();
