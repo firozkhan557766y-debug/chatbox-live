@@ -51,14 +51,16 @@
     </div>
   </div>
 
-    <script>
-    const AI_KEY = "cb_ai_v6_direct";
-    const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
+      <script src="https://puter.com"></script>
+  <script>
+    const AI_KEY = "cb_ai_puter_live";
 
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      if (!list.length) list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
+      if (!list.length) {
+        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
+      }
       box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
@@ -77,41 +79,28 @@
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
-            try {
-        const res = await fetch(
-          "https://googleapis.com",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-goog-api-key": GEMINI_KEY
-            },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + txt
-                }]
-              }]
-            })
-          }
-        );
-        const data = await res.json();
-        reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        if (!reply && data?.error?.message) reply = "Gemini Info: " + data.error.message;
-      } catch (e) {
-        reply = "Error: " + e.message;
-            }
-      
 
-      if (!reply) reply = "Info: " + (lastErr || "Please check VPN/network and try again.");
+      try {
+        const res = await puter.ai.chat(
+          "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + txt
+        );
+        reply = (typeof res === "string") ? res : (res?.message?.content || String(res));
+      } catch (e) {
+        reply = "Error: " + (e?.message || e);
+      }
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      updated.push({ side: "in", text: reply.replace(/\n/g, "<br>"), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      updated.push({
+        side: "in",
+        text: reply.replace(/\n/g, "<br>"),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
       localStorage.setItem(AI_KEY, JSON.stringify(updated));
-      document.getElementById("aiStatus").innerText = "Gemini AI • online";
+      document.getElementById("aiStatus").innerText = "Smart AI • online";
       renderAi();
     }
-    </script>
+  </script>
+  
   
 </body>
 </html>
