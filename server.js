@@ -9,6 +9,10 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
 app.use(express.json({ limit: "25mb" }));
+app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src * ws: wss: https:;");
+  next();
+});
 
 app.use((req, res, next) => {
   if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
