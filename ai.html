@@ -70,18 +70,21 @@
         const timer = setTimeout(() => { cleanup(); resolve(""); }, 4500);
         function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
 
-        window[cbName] = function (data) {
+                window[cbName] = function (data) {
           cleanup();
           try {
             const pages = data && data.query && data.query.pages;
             if (pages) {
-              const firstKey = Object.keys(pages)[0];
-              const extract = pages[firstKey] && pages[firstKey].extract;
-              if (extract) { resolve(extract); return; }
+              const allPages = Object.values(pages);
+              if (allPages.length > 0 && allPages[0].extract) {
+                resolve(allPages[0].extract);
+                return;
+              }
             }
           } catch (e) {}
           resolve("");
         };
+        
 
         script.src = "https://wikipedia.org" +
           encodeURIComponent(query) +
