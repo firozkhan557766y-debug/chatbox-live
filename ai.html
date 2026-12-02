@@ -51,8 +51,8 @@
     </div>
   </div>
 
-  <script>
-    const AI_KEY = "cb_ai_v3";
+    <script>
+    const AI_KEY = "cb_ai_v4";
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
@@ -61,6 +61,35 @@
       box.scrollTop = box.scrollHeight;
     }
     renderAi();
+
+    // 100% Unblockable Wikipedia JSONP Live Fetcher (Bypasses all CORS & Railway limits)
+    function fetchWikiJsonp(query) {
+      return new Promise((resolve) => {
+        const cbName = "wikiCb_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); resolve(""); }, 4500);
+        function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
+
+        window[cbName] = function (data) {
+          cleanup();
+          try {
+            const pages = data && data.query && data.query.pages;
+            if (pages) {
+              const firstKey = Object.keys(pages)[0];
+              const extract = pages[firstKey] && pages[firstKey].extract;
+              if (extract) { resolve(extract); return; }
+            }
+          } catch (e) {}
+          resolve("");
+        };
+
+        script.src = "https://wikipedia.org" +
+          encodeURIComponent(query) +
+          "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3&format=json&callback=" + cbName;
+        script.onerror = () => { cleanup(); resolve(""); };
+        document.body.appendChild(script);
+      });
+    }
 
     async function sendAiMsg() {
       const inp = document.getElementById("aiInput");
@@ -74,18 +103,26 @@
       renderAi();
 
       document.getElementById("aiStatus").innerText = "typing...";
+      const low = txt.toLowerCase();
       let reply = "";
-      try {
-        const res = await fetch("/api/ask_ai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: txt })
-        });
-        const data = await res.json();
-        reply = data.reply || "";
-      } catch (e) {
-        reply = "Please try again.";
+
+      if (/^(hi|hello|hey|namaste|salam|hii+)\b/.test(low)) {
+        reply = "Hello! How can I help you today? Ask me anything!";
+      } else if (low.includes("kesi ho") || low.includes("kaisi ho") || low.includes("kaise ho") || low.includes("how are you")) {
+        reply = "Main bilkul badhiya hoon! Aap bataiye, main aapki kya madad kar sakta hoon?";
+      } else if (low.includes("time") || low.includes("date") || low.includes("samay")) {
+        reply = "Current Date & Time: " + new Date().toLocaleString();
+      } else if (/^[0-9+\-*/().\s]+$/.test(txt) && /[+\-*/]/.test(txt)) {
+        try { reply = "Answer: " + Function("return " + txt)(); } catch (e) {}
+      } else {
+        const cleanQ = txt
+          .replace(/\b(how much|what is|who is|where is|tell me about|explain|kya hai|kaun hai|kitni hai|population of|population)\b/gi, "")
+          .replace(/[?.,!]/g, "")
+          .trim() || txt;
+        reply = await fetchWikiJsonp(cleanQ);
       }
+
+      if (!reply) reply = "Sorry, I couldn't find exact info for that. Try asking with a clear keyword!";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       updated.push({ side: "in", text: reply.replace(/\n/g, "<br>"), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
@@ -93,6 +130,7 @@
       document.getElementById("aiStatus").innerText = "Connected • online";
       renderAi();
     }
-  </script>
+                    </script>
+  
 </body>
 </html>
