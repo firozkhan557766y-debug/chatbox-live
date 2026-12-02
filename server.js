@@ -37,7 +37,10 @@ app.post("/api/ask_ai", async (req, res) => {
         ]
       })
     });
-    const data = await r.json();
+        const raw = await r.text();
+    let data = {};
+    try { data = JSON.parse(raw); } catch (e) { return res.json({ ok: true, reply: "API status " + r.status + ": " + raw.slice(0, 80) }); }
+    
     const reply = data?.choices?.[0]?.message?.content || data?.error?.message || "Please try again.";
     return res.json({ ok: true, reply });
   } catch (e) {
