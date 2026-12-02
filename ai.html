@@ -33,10 +33,10 @@
         <div class="ai-ring"><div class="ai-ring-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div></div>
         <div>
           <div style="font-size:16px;font-weight:700;">Smart AI</div>
-          <div id="aiStatus" style="font-size:11.5px;opacity:0.88;">Connected • online</div>
+          <div id="aiStatus" style="font-size:11.5px;opacity:0.88;">Gemini AI • online</div>
         </div>
       </div>
-      <button class="ic-btn" onclick="localStorage.removeItem('cb_ai_v3');renderAi();">
+      <button class="ic-btn" onclick="localStorage.removeItem('cb_ai_v5');renderAi();">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
       </button>
     </div>
@@ -50,16 +50,13 @@
       </button>
     </div>
   </div>
-  <script>
-    const AI_KEY = "cb_ai_gemini_official";
-    const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
 
+  <script>
+    const AI_KEY = "cb_ai_v5";
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      if (!list.length) {
-        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
-      }
+      if (!list.length) list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse kuch bhi pucho!", time: "Now" }];
       box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
@@ -78,42 +75,24 @@
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
-
       try {
-        const res = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-goog-api-key": GEMINI_KEY
-            },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User message: " + txt
-                }]
-              }]
-            })
-          }
-        );
+        const res = await fetch("/api/ask_ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: txt })
+        });
         const data = await res.json();
-        reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-      } catch (e) {}
-
-      if (!reply) reply = "Network busy, please try again in a moment.";
+        reply = data.reply || "No response";
+      } catch (e) {
+        reply = "Connection error: " + e.message;
+      }
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      updated.push({
-        side: "in",
-        text: reply.replace(/\n/g, "<br>"),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
+      updated.push({ side: "in", text: reply.replace(/\n/g, "<br>"), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
       localStorage.setItem(AI_KEY, JSON.stringify(updated));
-      document.getElementById("aiStatus").innerText = "Connected • online";
+      document.getElementById("aiStatus").innerText = "Gemini AI • online";
       renderAi();
     }
   </script>
-  
 </body>
 </html>
