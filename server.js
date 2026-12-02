@@ -21,7 +21,8 @@ app.post("/api/ask_ai", async (req, res) => {
   const k2 = "b7a1e373c113385ec9bb9ca4442b2840";
 
   try {
-    const r = await fetch("https://openrouter.ai", {
+const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  
       method: "POST",
       headers: {
         "Content-Type": "application/json",
