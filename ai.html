@@ -51,8 +51,10 @@
     </div>
   </div>
 
-      <script>
-    const AI_KEY = "cb_ai_openrouter_server";
+        <script>
+    const AI_KEY = "cb_ai_direct_or_v2";
+    const k1 = "sk-or-v1-4967fc66d4485bd310b331d08ddfaa56";
+    const k2 = "b7a1e373c113385ec9bb9ca4442b2840";
 
     function renderAi() {
       const box = document.getElementById("aiChatArea");
@@ -81,16 +83,29 @@
       let reply = "";
 
       try {
-        const res = await fetch("/api/ask_ai", {
+        const res = await fetch("https://openrouter.ai", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: txt })
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + (k1 + k2),
+            "HTTP-Referer": location.origin,
+            "X-Title": "ChatBox"
+          },
+          body: JSON.stringify({
+            model: "openrouter/free",
+            messages: [
+              { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
+              { role: "user", content: txt }
+            ]
+          })
         });
         const data = await res.json();
-        reply = data.reply || "No response";
+        reply = data?.choices?.[0]?.message?.content || data?.error?.message || "";
       } catch (e) {
-        reply = "Connection error: " + e.message;
+        reply = "Error: " + e.message;
       }
+
+      if (!reply) reply = "Please send again.";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       updated.push({
