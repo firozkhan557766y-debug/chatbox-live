@@ -50,49 +50,20 @@
       </button>
     </div>
   </div>
+  <script>
+    const AI_KEY = "cb_ai_gemini_official";
+    const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
 
-    <script>
-    const AI_KEY = "cb_ai_v4";
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      if (!list.length) list = [{ side: "in", text: "Hello! Ask me anything in Hindi or English.", time: "Now" }];
+      if (!list.length) {
+        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
+      }
       box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
     renderAi();
-
-    // 100% Unblockable Wikipedia JSONP Live Fetcher (Bypasses all CORS & Railway limits)
-    function fetchWikiJsonp(query) {
-      return new Promise((resolve) => {
-        const cbName = "wikiCb_" + Date.now() + "_" + Math.floor(Math.random() * 999);
-        const script = document.createElement("script");
-        const timer = setTimeout(() => { cleanup(); resolve(""); }, 4500);
-        function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
-
-                window[cbName] = function (data) {
-          cleanup();
-          try {
-            const pages = data && data.query && data.query.pages;
-            if (pages) {
-              const allPages = Object.values(pages);
-              if (allPages.length > 0 && allPages[0].extract) {
-                resolve(allPages[0].extract);
-                return;
-              }
-            }
-          } catch (e) {}
-          resolve("");
-        };
-        
-
-        script.src = "https://wikipedia.org" +
-          encodeURIComponent(query) +
-          "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3&format=json&callback=" + cbName;
-        script.onerror = () => { cleanup(); resolve(""); };
-        document.body.appendChild(script);
-      });
-    }
 
     async function sendAiMsg() {
       const inp = document.getElementById("aiInput");
@@ -106,34 +77,43 @@
       renderAi();
 
       document.getElementById("aiStatus").innerText = "typing...";
-      const low = txt.toLowerCase();
       let reply = "";
 
-      if (/^(hi|hello|hey|namaste|salam|hii+)\b/.test(low)) {
-        reply = "Hello! How can I help you today? Ask me anything!";
-      } else if (low.includes("kesi ho") || low.includes("kaisi ho") || low.includes("kaise ho") || low.includes("how are you")) {
-        reply = "Main bilkul badhiya hoon! Aap bataiye, main aapki kya madad kar sakta hoon?";
-      } else if (low.includes("time") || low.includes("date") || low.includes("samay")) {
-        reply = "Current Date & Time: " + new Date().toLocaleString();
-      } else if (/^[0-9+\-*/().\s]+$/.test(txt) && /[+\-*/]/.test(txt)) {
-        try { reply = "Answer: " + Function("return " + txt)(); } catch (e) {}
-      } else {
-        const cleanQ = txt
-          .replace(/\b(how much|what is|who is|where is|tell me about|explain|kya hai|kaun hai|kitni hai|population of|population)\b/gi, "")
-          .replace(/[?.,!]/g, "")
-          .trim() || txt;
-        reply = await fetchWikiJsonp(cleanQ);
-      }
+      try {
+        const res = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-goog-api-key": GEMINI_KEY
+            },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User message: " + txt
+                }]
+              }]
+            })
+          }
+        );
+        const data = await res.json();
+        reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      } catch (e) {}
 
-      if (!reply) reply = "Sorry, I couldn't find exact info for that. Try asking with a clear keyword!";
+      if (!reply) reply = "Network busy, please try again in a moment.";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      updated.push({ side: "in", text: reply.replace(/\n/g, "<br>"), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      updated.push({
+        side: "in",
+        text: reply.replace(/\n/g, "<br>"),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
       localStorage.setItem(AI_KEY, JSON.stringify(updated));
       document.getElementById("aiStatus").innerText = "Connected • online";
       renderAi();
     }
-                    </script>
+  </script>
   
 </body>
 </html>
