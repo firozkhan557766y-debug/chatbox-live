@@ -77,36 +77,31 @@
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
-      const payload = JSON.stringify({
-        contents: [{
-          role: "user",
-          parts: [{
-            text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + txt
-          }]
-        }]
-      });
-
-      const endpoints = [
-        "https://googleapis.com" + encodeURIComponent(GEMINI_KEY),
-        "https://googleapis.com" + encodeURIComponent(GEMINI_KEY)
-      ];
-
-      let lastErr = "";
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, {
+            try {
+        const res = await fetch(
+          "https://googleapis.com",
+          {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: payload
-          });
-          const data = await res.json();
-          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (ans) { reply = ans; break; }
-          if (data?.error?.message) lastErr = data.error.message;
-        } catch (e) {
-          lastErr = e.message;
-        }
-      }
+            headers: {
+              "Content-Type": "application/json",
+              "X-goog-api-key": GEMINI_KEY
+            },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + txt
+                }]
+              }]
+            })
+          }
+        );
+        const data = await res.json();
+        reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (!reply && data?.error?.message) reply = "Gemini Info: " + data.error.message;
+      } catch (e) {
+        reply = "Error: " + e.message;
+            }
+      
 
       if (!reply) reply = "Info: " + (lastErr || "Please check VPN/network and try again.");
 
