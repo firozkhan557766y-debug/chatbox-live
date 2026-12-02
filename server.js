@@ -31,7 +31,8 @@ const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         "X-Title": "ChatBox"
       },
       body: JSON.stringify({
-        model: "google/gemma-3-27b-it:free",
+        model: "openrouter/free",
+        
         
         messages: [
           { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
