@@ -39,46 +39,39 @@ global.liveUsers = loadUsers();
 global.pendingRequests = {};
 global.acceptedAlerts = {};
 global.offlineMessages = {};
+
 app.post("/api/ask_ai", async (req, res) => {
   const prompt = String((req.body && req.body.prompt) || "").trim();
   if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
-  const low = prompt.toLowerCase();
 
-  // 1. Natural greetings & math
-  if (/^(hi|hello|hey|namaste|salam|hii+)\b/.test(low)) {
-    return res.json({ ok: true, reply: "Hello! I am your ChatBox Smart AI. Ask me anything!" });
-  }
-  if (/^[0-9+\-*/().\s]+$/.test(prompt) && /[+\-*/]/.test(prompt)) {
-    try { return res.json({ ok: true, reply: "Answer: " + Function("return " + prompt)() }); } catch (e) {}
-  }
-
-  // 2. Direct Wikipedia Summary API (Fast & Reliable)
-  const cleanTopic = prompt
-    .replace(/\b(what is|who is|where is|how much|tell me about|explain|define|kya hai|kaun hai|kitni hai|population of|population|capital of|capital)\b/gi, "")
-    .replace(/[?.,!]/g, "")
-    .trim() || prompt;
-
+  const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
   try {
-    const wikiUrl = "https://wikipedia.org" + encodeURIComponent(cleanTopic.replace(/\s+/g, "_"));
-    const wRes = await fetch(wikiUrl, { headers: { "User-Agent": "ChatBoxApp/1.0" } });
-    if (wRes.ok) {
-      const wData = await wRes.json();
-      if (wData && wData.extract) return res.json({ ok: true, reply: wData.extract });
-    }
-  } catch (e) {}
-
-  // 3. DuckDuckGo Instant Answer API
-  try {
-    const dRes = await fetch("https://duckduckgo.com" + encodeURIComponent(prompt) + "&format=json&no_html=1");
-    const dData = await dRes.json();
-    if (dData && dData.AbstractText) return res.json({ ok: true, reply: dData.AbstractText });
-    if (dData && dData.RelatedTopics && dData.RelatedTopics[0] && dData.RelatedTopics[0].Text) {
-      return res.json({ ok: true, reply: dData.RelatedTopics[0].Text });
-    }
-  } catch (e) {}
-
-  res.json({ ok: true, reply: "Here is what I know about \"" + cleanTopic + "\": Try asking a specific topic, country, person, or calculation!" });
+    const r = await fetch(
+      "https://googleapis.com",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-goog-api-key": GEMINI_KEY
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + prompt
+            }]
+          }]
+        })
+      }
+    );
+    const data = await r.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (reply) return res.json({ ok: true, reply });
+    return res.json({ ok: true, reply: "API Info: " + (data?.error?.message || "Please try again.") });
+  } catch (e) {
+    return res.json({ ok: true, reply: "Server error: " + e.message });
+  }
 });
+
 
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
