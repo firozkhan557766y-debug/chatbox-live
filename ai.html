@@ -8,28 +8,17 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #efeae2; color: #111b21; }
     #aiShell { position: fixed; inset: 0; display: flex; flex-direction: column; background: #efeae2; }
-
-    /* Meta AI Style Header */
     .ai-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 4px rgba(0,0,0,0.18); flex-shrink: 0; }
     .hdr-l { display: flex; align-items: center; gap: 10px; }
     .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .ai-ring { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #00c6ff, #0072ff, #a855f7); padding: 3px; display: flex; align-items: center; justify-content: center; }
     .ai-ring-in { width: 100%; height: 100%; border-radius: 50%; background: #008069; display: flex; align-items: center; justify-content: center; }
-
-    /* Messages */
     #aiChatArea { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
     .msg { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.42; box-shadow: 0 1px 2px rgba(0,0,0,0.12); word-break: break-word; }
     .msg-out { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 0; }
     .msg-in { align-self: flex-start; background: #ffffff; border-top-left-radius: 0; }
     .msg-time { font-size: 10.5px; color: #667781; float: right; margin: 5px 0 -2px 8px; }
-
-    /* Quick Prompt Chips */
-    .prompt-strip { display: flex; gap: 8px; overflow-x: auto; padding: 6px 10px; scrollbar-width: none; flex-shrink: 0; }
-    .prompt-strip::-webkit-scrollbar { display: none; }
-    .p-chip { background: #ffffff; border: 1px solid #d1d7db; color: #008069; padding: 6px 12px; border-radius: 18px; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-
-    /* Input Bar */
-    .ai-foot { padding: 6px 8px; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .ai-foot { padding: 8px; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .ai-inp { flex: 1; background: #fff; border: none; outline: none; padding: 12px 16px; border-radius: 24px; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .ai-send { width: 45px; height: 45px; border-radius: 50%; border: none; background: #008069; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   </style>
@@ -41,29 +30,18 @@
         <button class="ic-btn" onclick="location.href='third.html'">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
-        <div class="ai-ring">
-          <div class="ai-ring-in">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-          </div>
-        </div>
+        <div class="ai-ring"><div class="ai-ring-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div></div>
         <div>
           <div style="font-size:16px;font-weight:700;">Smart AI</div>
-          <div id="aiStatus" style="font-size:11.5px;opacity:0.88;">with Meta-style Assistant • online</div>
+          <div id="aiStatus" style="font-size:11.5px;opacity:0.88;">Live Free-Ask AI • online</div>
         </div>
       </div>
-      <button class="ic-btn" onclick="clearAiChat()" title="Clear chat">
+      <button class="ic-btn" onclick="localStorage.removeItem('cb_ai_v2');renderAi();">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
       </button>
     </div>
 
     <div id="aiChatArea"></div>
-
-    <div class="prompt-strip">
-      <button class="p-chip" onclick="askPreset('Write a WhatsApp bio for me')">WhatsApp Bio</button>
-      <button class="p-chip" onclick="askPreset('Tell me a funny joke')">Funny Joke</button>
-      <button class="p-chip" onclick="askPreset('Give me a motivational quote')">Motivation</button>
-      <button class="p-chip" onclick="askPreset('What is the time & date today?')">Time &amp; Date</button>
-    </div>
 
     <div class="ai-foot">
       <input type="text" id="aiInput" class="ai-inp" placeholder="Ask Smart AI anything..." onkeydown="if(event.key==='Enter')sendAiMsg()" />
@@ -74,28 +52,17 @@
   </div>
 
   <script>
-    const AI_KEY = "cb_smart_ai_history";
-    function renderAiHistory() {
+    const AI_KEY = "cb_ai_v2";
+    function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      if (!list.length) {
-        list = [{ side: "in", text: "Hello! I am your ChatBox Smart AI Assistant. Ask me anything in Hindi or English!", time: "Now" }];
-      }
-      box.innerHTML = list.map(m => `
-        <div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">
-          ${m.text}<span class="msg-time">${m.time}</span>
-        </div>
-      `).join("");
+      if (!list.length) list = [{ side: "in", text: "Hi! Ask me anything in Hindi or English.", time: "Now" }];
+      box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
-    renderAiHistory();
+    renderAi();
 
-        function askPreset(txt) {
-      document.getElementById("aiInput").value = txt;
-      sendAiMsg();
-    }
-
-            async function sendAiMsg() {
+    async function sendAiMsg() {
       const inp = document.getElementById("aiInput");
       const txt = inp.value.trim();
       if (!txt) return;
@@ -104,60 +71,50 @@
       list.push({ side: "out", text: txt, time: t });
       localStorage.setItem(AI_KEY, JSON.stringify(list));
       inp.value = "";
-      renderAiHistory();
+      renderAi();
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
 
-      // 1. असली Free-Ask AI मॉडल (कुछ भी पूछें - हिंदी या अंग्रेज़ी में)
+      // 1. Live Free Open-Source LLM (No API Key Needed)
       try {
-        const aiRes = await fetch("https://pollinations.ai", {
+        const res = await fetch("https://llm7.io", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            model: "gpt-4o-mini",
             messages: [
-              { role: "system", content: "You are Smart AI inside ChatBox app. Answer any question clearly, concisely, and naturally in the user's language." },
+              { role: "system", content: "You are Smart AI inside ChatBox app. Reply naturally and helpfully in the user's language." },
               { role: "user", content: txt }
             ]
           })
         });
-        const aiData = await aiRes.json();
-        reply = aiData && aiData.choices && aiData.choices[0] && aiData.choices[0].message && aiData.choices[0].message.content;
+        const data = await res.json();
+        reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       } catch (e) {}
 
-      // 2. लाइव नॉलेज बैकअप (यदि ऊपर वाला धीमा हो तो तुरंत Wikipedia से असली तथ्य लाना)
+      // 2. Live Wikipedia Search Backup
       if (!reply) {
         try {
           const cleanQ = txt.replace(/\b(how much|what is|who is|tell me|about|kitni hai|kya hai|population of|population)\b/gi, "").replace(/[?.,!]/g, "").trim() || txt;
           const sRes = await fetch("https://wikipedia.org" + encodeURIComponent(cleanQ) + "&format=json&origin=*");
           const sData = await sRes.json();
-          const firstHit = sData && sData.query && sData.query.search && sData.query.search[0];
-          if (firstHit && firstHit.title) {
-            const sumRes = await fetch("https://wikipedia.org" + encodeURIComponent(firstHit.title));
+          const hit = sData && sData.query && sData.query.search && sData.query.search[0];
+          if (hit && hit.title) {
+            const sumRes = await fetch("https://wikipedia.org" + encodeURIComponent(hit.title));
             const sumData = await sumRes.json();
             if (sumData && sumData.extract) reply = sumData.extract;
           }
         } catch (e) {}
       }
 
-      if (!reply) reply = "Please check your internet connection and try again.";
+      if (!reply) reply = "Unable to connect right now. Please try again in a moment.";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      updated.push({
-        side: "in",
-        text: reply.replace(/\n/g, "<br>"),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
+      updated.push({ side: "in", text: reply.replace(/\n/g, "<br>"), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
       localStorage.setItem(AI_KEY, JSON.stringify(updated));
-      document.getElementById("aiStatus").innerText = "with Meta-style Assistant • online";
-      renderAiHistory();
-            }
-    
-    
-
-    function clearAiChat() {
-      localStorage.removeItem(AI_KEY);
-      renderAiHistory();
+      document.getElementById("aiStatus").innerText = "Live Free-Ask AI • online";
+      renderAi();
     }
   </script>
 </body>
