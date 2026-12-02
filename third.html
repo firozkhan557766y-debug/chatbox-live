@@ -5,65 +5,87 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ChatBox</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
     body { background: #ffffff; color: #111b21; max-width: 100vw; overflow-x: hidden; padding-bottom: 76px; }
 
-    /* Real WhatsApp Top Header */
+    /* Normal Header & Long-Press Top Action Bar */
     .wa-top { position: sticky; top: 0; z-index: 100; background: #008069; color: #fff; padding: 14px 16px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
+    #homeActionBar { display: none; position: sticky; top: 0; z-index: 150; background: #008069; color: #fff; height: 60px; padding: 0 12px; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
     .wa-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .wa-title { font-size: 21px; font-weight: 700; letter-spacing: 0.2px; }
-    .wa-icons { display: flex; align-items: center; gap: 10px; }
-    .wa-ic { background: rgba(255,255,255,0.14); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .wa-icons { display: flex; align-items: center; gap: 6px; }
+    .wa-ic { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .wa-ic:active { background: rgba(255,255,255,0.16); }
 
-    /* Search Pill */
     .wa-search-box { margin-bottom: 10px; }
-    .wa-search-inp { width: 100%; background: rgba(255,255,255,0.18); border: none; outline: none; color: #fff; padding: 8px 15px; border-radius: 20px; font-size: 14px; }
+    .wa-search-inp { width: 100%; background: rgba(255,255,255,0.18); border: none; outline: none; color: #fff; padding: 8px 15px; border-radius: 20px; font-size: 14px; user-select: text; }
     .wa-search-inp::placeholder { color: rgba(255,255,255,0.82); }
 
-    /* WhatsApp 3 Tabs */
     .wa-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; }
     .wa-tab { padding: 11px 0; font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.72); border-bottom: 3px solid transparent; cursor: pointer; }
     .wa-tab.active { color: #fff; border-bottom-color: #fff; }
 
-    /* Feature Filter Chips */
     .wa-chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; background: #fff; border-bottom: 1px solid #f0f2f5; scrollbar-width: none; }
     .wa-chips::-webkit-scrollbar { display: none; }
     .wa-chip { background: #f0f2f5; color: #54656f; border: none; padding: 6px 13px; border-radius: 18px; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .wa-chip.active { background: #d9fdd3; color: #008069; }
-        /* Chat List Rows (Exact WhatsApp Style) */
+
     .page-view { display: none; }
     .page-view.active { display: block; }
-    .wa-row { display: flex; align-items: center; padding: 12px 16px; gap: 13px; border-bottom: 1px solid #f5f6f6; cursor: pointer; background: #fff; }
-    .wa-row:active { background: #f5f6f6; }
-    .wa-dp { width: 50px; height: 50px; border-radius: 50%; background: #008069; color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wa-row { display: flex; align-items: center; padding: 12px 16px; gap: 13px; border-bottom: 1px solid #f5f6f6; cursor: pointer; background: #fff; position: relative; }
+    .wa-row.selected { background: #e7fce3 !important; }
+    .wa-dp { width: 50px; height: 50px; border-radius: 50%; background: #008069; color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+    .sel-check { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: #008069; color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
     .wa-mid { flex: 1; min-width: 0; }
     .wa-r1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
     .wa-name { font-size: 16px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wa-time { font-size: 11.5px; color: #667781; flex-shrink: 0; margin-left: 6px; }
-    .wa-msg { font-size: 13.5px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
-    .wa-ticks { color: #53bdeb; font-weight: 700; font-size: 13px; }
+    .wa-r2 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .wa-msg { font-size: 13.5px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; flex: 1; }
+    .row-badges { display: flex; align-items: center; gap: 6px; color: #8696a0; flex-shrink: 0; }
 
-    /* Status & Calls */
     .status-ring { width: 52px; height: 52px; border-radius: 50%; padding: 2px; border: 2.5px solid #25d366; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .status-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-
-    /* Floating Action Button */
-    .wa-fab { position: fixed; right: 18px; bottom: 20px; width: 56px; height: 56px; border-radius: 16px; background: #008069; color: #fff; border: none; font-size: 23px; box-shadow: 0 4px 14px rgba(0,128,105,0.35); cursor: pointer; z-index: 95; }
-
-    /* 3-Dot Dropdown Menu */
-    .wa-menu { display: none; position: fixed; top: 54px; right: 14px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); z-index: 200; min-width: 175px; overflow: hidden; }
-    .wa-menu div { padding: 13px 16px; font-size: 14.5px; color: #111b21; cursor: pointer; }
+    .wa-fab { position: fixed; right: 18px; bottom: 20px; width: 56px; height: 56px; border-radius: 16px; background: #008069; color: #fff; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,128,105,0.35); cursor: pointer; z-index: 95; }
+    .wa-menu { display: none; position: fixed; top: 54px; right: 14px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.22); z-index: 250; min-width: 185px; padding: 6px 0; }
+    .wa-menu div { padding: 12px 16px; font-size: 14.5px; color: #111b21; cursor: pointer; display: flex; align-items: center; gap: 10px; }
     .wa-menu div:active { background: #f0f2f5; }
   </style>
 </head>
 <body>
-  <div class="wa-top">
+  <!-- Long-Press Top Action Bar (Pin, Mute, Delete) -->
+  <div id="homeActionBar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="wa-ic" onclick="clearHomeSelection()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+      <span id="selCountLabel" style="font-weight:700;font-size:18px;">1</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button class="wa-ic" onclick="togglePinSelected()" title="Pin / Unpin">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>
+      </button>
+      <button class="wa-ic" onclick="toggleMuteSelected()" title="Mute / Unmute">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+      </button>
+      <button class="wa-ic" onclick="deleteSelectedChats()" title="Delete Chat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Normal Top Header -->
+  <div id="normalHomeTop" class="wa-top">
     <div class="wa-bar">
       <div class="wa-title">ChatBox</div>
       <div class="wa-icons">
-        <button class="wa-ic" onclick="location.href='find_friends.html'" title="Find Friends">+</button>
-        <button class="wa-ic" onclick="location.href='notifications.html'" title="Notifications">🔔</button>
-        <button class="wa-ic" onclick="toggleMenu(event)">⋮</button>
+        <button class="wa-ic" onclick="location.href='find_friends.html'" title="Find Friends">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        </button>
+        <button class="wa-ic" onclick="location.href='notifications.html'" title="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button class="wa-ic" onclick="toggleMenu(event)" title="More options">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
       </div>
     </div>
     <div class="wa-search-box">
@@ -75,47 +97,28 @@
       <div class="wa-tab" onclick="openTab('calls', this)">CALLS</div>
     </div>
   </div>
-
-      <div id="waMenu" class="wa-menu" onclick="event.stopPropagation()">
-    <div onclick="window.location.href='find_friends.html'">Find Friends</div>
-    <div onclick="window.location.href='groups.html'">New Group</div>
-    <div onclick="window.location.href='setting.html'">Settings</div>
-      </div>
-  
-  
-
+    <!-- Real 3-Dot Menu -->
+  <div id="waMenu" class="wa-menu" onclick="event.stopPropagation()">
+    <div onclick="location.href='groups.html'">New group</div>
+    <div onclick="location.href='find_friends.html'">Find friends</div>
+    <div onclick="togglePinnedOnly()">Pinned chats</div>
+    <div onclick="location.href='settings.html'">Settings</div>
   </div>
-</div>
-  <div class="wa-chips">
-    <button class="wa-chip active" onclick="openTab('chats', document.querySelectorAll('.wa-tab')[0])">All</button>
-    <button class="wa-chip" onclick="location.href='groups.html'">Groups</button>
-    <button class="wa-chip" onclick="location.href='smart_ai.html'">Smart AI</button>
-    <button class="wa-chip" onclick="location.href='stickers.html'">Stickers</button>
-    <button class="wa-chip" onclick="location.href='games.html'">Games</button>
-  </div>
-    <!-- 1. CHATS VIEW -->
-    <!-- 1. CHATS VIEW (100% REAL SAVED CHATS WITH LATEST MESSAGE & TIME) -->
+
+  <!-- 1. CHATS TAB -->
   <div id="view-chats" class="page-view active">
+    <div class="wa-chips">
+      <button class="wa-chip active" id="chipAll" onclick="showAllFilter()">All</button>
+      <button class="wa-chip" id="chipPinned" onclick="togglePinnedOnly()">Pinned</button>
+      <button class="wa-chip" onclick="location.href='groups.html'">Groups</button>
+      <button class="wa-chip" onclick="location.href='smart_ai.html'">Smart AI</button>
+      <button class="wa-chip" onclick="location.href='stickers.html'">Stickers</button>
+      <button class="wa-chip" onclick="location.href='games.html'">Games</button>
+    </div>
     <div id="realSavedChatsHost"></div>
   </div>
-  
-    <div class="wa-row" onclick="goChat('@nehasharma', 'Neha Sharma')">
-      <div class="wa-dp" style="background:#0095f6;">N</div>
-      <div class="wa-mid">
-        <div class="wa-r1"><span class="wa-name">Neha Sharma</span><span class="wa-time">10:30 AM</span></div>
-        <div class="wa-msg"><span class="wa-ticks">✓✓</span> Hey! Welcome to ChatBox 👋</div>
-      </div>
-    </div>
-    <div class="wa-row" onclick="goChat('@kabirsingh', 'Kabir Singh')">
-      <div class="wa-dp" style="background:#6366f1;">K</div>
-      <div class="wa-mid">
-        <div class="wa-r1"><span class="wa-name">Kabir Singh</span><span class="wa-time">Yesterday</span></div>
-        <div class="wa-msg"><span class="wa-ticks">✓✓</span> Let's connect on live chat!</div>
-      </div>
-    </div>
-  </div>
 
-  <!-- 2. STATUS VIEW -->
+  <!-- 2. STATUS TAB -->
   <div id="view-status" class="page-view">
     <label class="wa-row">
       <div class="wa-dp" style="background:#e7fce3;color:#008069;font-size:26px;">+</div>
@@ -128,22 +131,33 @@
     <div id="statusListHost"></div>
   </div>
 
-  <!-- 3. CALLS VIEW -->
+  <!-- 3. CALLS TAB -->
   <div id="view-calls" class="page-view">
     <div id="callsHost" style="padding:36px 16px;text-align:center;color:#667781;font-size:14px;">
-      No recent calls. Open any chat and tap 📞 or 📹 to call!
+      No recent calls. Open any chat and tap call icon to start a live call!
     </div>
   </div>
 
-  <button class="wa-fab" onclick="location.href='find_friends.html'">💬</button>
+  <button class="wa-fab" onclick="location.href='find_friends.html'">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  </button>
 
   <script>
+    const PIN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>`;
+    const MUTE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
+    const TICK_SVG = `<svg width="15" height="10" viewBox="0 0 16 11"><path d="M11.071.653a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-2.405-2.272a.463.463 0 0 0-.336-.146.47.47 0 0 0-.343.146l-.311.31a.445.445 0 0 0-.14.337c0 .136.047.25.14.343l2.996 2.996a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273zm4.316 0a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-1.2-1.134-.65.79 1.662 1.66a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273z" fill="#53bdeb"/></svg>`;
+
+    let selectedChats = new Set(), filterPinnedOnly = false;
+
     function toggleMenu(e) {
       e.stopPropagation();
       const m = document.getElementById("waMenu");
       m.style.display = m.style.display === "block" ? "none" : "block";
     }
-    document.addEventListener("click", () => { document.getElementById("waMenu").style.display = "none"; });
+    document.addEventListener("click", (e) => {
+      const m = document.getElementById("waMenu");
+      if (m && !m.contains(e.target)) m.style.display = "none";
+    });
 
     function openTab(tab, el) {
       document.querySelectorAll(".wa-tab").forEach(t => t.classList.remove("active"));
@@ -157,25 +171,86 @@
       localStorage.setItem("active_chat_name", name);
       location.href = "for.html";
     }
-    
-        function renderSavedChats() {
+
+    function toggleSelectChat(username) {
+      if (selectedChats.has(username)) selectedChats.delete(username);
+      else selectedChats.add(username);
+
+      if (selectedChats.size === 0) {
+        clearHomeSelection();
+        return;
+      }
+      document.getElementById("normalHomeTop").style.display = "none";
+      document.getElementById("homeActionBar").style.display = "flex";
+      document.getElementById("selCountLabel").innerText = selectedChats.size;
+      renderSavedChats(true);
+    }
+
+    function clearHomeSelection() {
+      selectedChats.clear();
+      document.getElementById("homeActionBar").style.display = "none";
+      document.getElementById("normalHomeTop").style.display = "block";
+      renderSavedChats(true);
+    }
+
+    function togglePinSelected() {
+      let pinned = JSON.parse(localStorage.getItem("cb_pinned_chats") || "[]");
+      selectedChats.forEach(u => {
+        pinned = pinned.includes(u) ? pinned.filter(x => x !== u) : [...pinned, u];
+      });
+      localStorage.setItem("cb_pinned_chats", JSON.stringify(pinned));
+      clearHomeSelection();
+    }
+
+    function toggleMuteSelected() {
+      let muted = JSON.parse(localStorage.getItem("cb_muted") || "[]");
+      selectedChats.forEach(u => {
+        muted = muted.includes(u) ? muted.filter(x => x !== u) : [...muted, u];
+      });
+      localStorage.setItem("cb_muted", JSON.stringify(muted));
+      clearHomeSelection();
+    }
+
+    function deleteSelectedChats() {
+      selectedChats.forEach(u => {
+        localStorage.removeItem("cb_real_chat_" + u);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("cb_saved_chats_")) {
+            const obj = JSON.parse(localStorage.getItem(k) || "{}");
+            delete obj[u];
+            localStorage.setItem(k, JSON.stringify(obj));
+          }
+        }
+      });
+      clearHomeSelection();
+    }
+
+    function togglePinnedOnly() {
+      filterPinnedOnly = !filterPinnedOnly;
+      document.getElementById("chipPinned").classList.toggle("active", filterPinnedOnly);
+      document.getElementById("chipAll").classList.toggle("active", !filterPinnedOnly);
+      document.getElementById("waMenu").style.display = "none";
+      renderSavedChats(true);
+    }
+
+    function showAllFilter() {
+      filterPinnedOnly = false;
+      document.getElementById("chipPinned").classList.remove("active");
+      document.getElementById("chipAll").classList.add("active");
+      renderSavedChats(true);
+    }
+
+    function renderSavedChats(force = false) {
       const host = document.getElementById("realSavedChatsHost");
       if (!host) return;
-
       const merged = {};
-
-      // 1. cb_saved_chats_ से सभी सेव किए गए कार्ड्स पढ़ना
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("cb_saved_chats_")) {
-          try {
-            const obj = JSON.parse(localStorage.getItem(k) || "{}");
-            Object.assign(merged, obj);
-          } catch (e) {}
+          try { Object.assign(merged, JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) {}
         }
       }
-
-      // 2. सीधे हर दोस्त की असली चैट हिस्ट्री (cb_real_chat_) से आखिरी मैसेज और समय निकालना
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("cb_real_chat_")) {
@@ -185,59 +260,85 @@
             const msgs = JSON.parse(localStorage.getItem(k) || "[]");
             if (msgs.length > 0) {
               const last = msgs[msgs.length - 1];
-              const tmp = document.createElement("div");
-              tmp.innerHTML = last.html || "";
+              const tmp = document.createElement("div"); tmp.innerHTML = last.html || "";
               const cleanTxt = (tmp.innerText || "").trim() || (last.html.includes("<img") ? "Photo" : "Tap to chat");
               const prev = merged[peer] || {};
-              merged[peer] = {
-                username: peer,
-                name: prev.name || peer.charAt(0).toUpperCase() + peer.slice(1),
-                lastText: cleanTxt,
-                timeStr: prev.timeStr || last.time || "Now",
-                ts: prev.ts || Date.now()
-              };
+              merged[peer] = { username: peer, name: prev.name || peer.charAt(0).toUpperCase() + peer.slice(1), lastText: cleanTxt, timeStr: prev.timeStr || last.time || "Now", ts: prev.ts || Date.now() };
             }
           } catch (e) {}
         }
       }
 
-      const list = Object.values(merged).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      const sig = JSON.stringify(list);
-      if (host.dataset.sig === sig) return;
+      const pinned = JSON.parse(localStorage.getItem("cb_pinned_chats") || "[]");
+      const muted = JSON.parse(localStorage.getItem("cb_muted") || "[]");
+
+      let list = Object.values(merged).sort((a, b) => {
+        const ap = pinned.includes(a.username) ? 1 : 0;
+        const bp = pinned.includes(b.username) ? 1 : 0;
+        if (bp !== ap) return bp - ap;
+        return (b.ts || 0) - (a.ts || 0);
+      });
+
+      if (filterPinnedOnly) list = list.filter(c => pinned.includes(c.username));
+
+      const sig = JSON.stringify({ list, pinned, muted, sel: Array.from(selectedChats), filterPinnedOnly });
+      if (!force && host.dataset.sig === sig) return;
       host.dataset.sig = sig;
 
       if (!list.length) {
-        host.innerHTML = `<div style="text-align:center;color:#667781;padding:48px 20px;font-size:14.5px;">No chats yet. Tap <b>+</b> or the green chat button below to find friends and start chatting!</div>`;
+        host.innerHTML = `<div style="text-align:center;color:#667781;padding:48px 20px;font-size:14.5px;">No chats found. Tap the top-right user icon or green chat button to find friends!</div>`;
         return;
       }
 
-      host.innerHTML = list.map(c => `
-        <div class="wa-row" onclick="goChat('@${c.username}', '${c.name}')">
-          <div class="wa-dp">${(c.name || "U").charAt(0).toUpperCase()}</div>
+      host.innerHTML = "";
+      list.forEach(c => {
+        const isSel = selectedChats.has(c.username);
+        const isPin = pinned.includes(c.username);
+        const isMute = muted.includes(c.username);
+
+        const row = document.createElement("div");
+        row.className = "wa-row" + (isSel ? " selected" : "");
+        row.innerHTML = `
+          <div class="wa-dp">${(c.name || "U").charAt(0).toUpperCase()}${isSel ? '<div class="sel-check">✓</div>' : ''}</div>
           <div class="wa-mid">
             <div class="wa-r1"><span class="wa-name">${c.name}</span><span class="wa-time">${c.timeStr || "Now"}</span></div>
-            <div class="wa-msg"><span class="wa-ticks">✓✓</span> ${c.lastText}</div>
+            <div class="wa-r2">
+                  <div class="wa-msg">${TICK_SVG} ${c.lastText}</div>
+              <div class="row-badges">${isMute ? MUTE_SVG : ""}${isPin ? PIN_SVG : ""}</div>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+
+        let pressTimer = null, longPressed = false;
+        row.addEventListener("touchstart", () => {
+          longPressed = false;
+          pressTimer = setTimeout(() => {
+            longPressed = true;
+            toggleSelectChat(c.username);
+          }, 420);
+        }, { passive: true });
+        row.addEventListener("touchmove", () => clearTimeout(pressTimer), { passive: true });
+        row.addEventListener("touchend", () => clearTimeout(pressTimer));
+        row.addEventListener("contextmenu", (e) => { e.preventDefault(); toggleSelectChat(c.username); });
+
+        row.onclick = () => {
+          if (longPressed) return;
+          if (selectedChats.size > 0) toggleSelectChat(c.username);
+          else goChat("@" + c.username, c.name);
+        };
+        host.appendChild(row);
+      });
     }
 
-    window.addEventListener("pageshow", () => {
-      const h = document.getElementById("realSavedChatsHost");
-      if (h) h.dataset.sig = "";
-      renderSavedChats();
-    });
-    
-    
     function filterChats(q) {
       const term = (q || "").toLowerCase().trim();
-      document.querySelectorAll("#view-chats .wa-row").forEach(r => {
+      document.querySelectorAll("#realSavedChatsHost .wa-row").forEach(r => {
         r.style.display = r.innerText.toLowerCase().includes(term) ? "flex" : "none";
       });
     }
 
     function addStatusFile(inp) {
-      const f = inp.files && inp.files;
+      const f = inp.files && inp.files[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
@@ -262,9 +363,10 @@
       `).join("");
     }
 
-    renderSavedChats();
+    window.addEventListener("pageshow", () => renderSavedChats(true));
+    renderSavedChats(true);
     showStatuses();
-    setInterval(renderSavedChats, 900);
+    setInterval(() => renderSavedChats(false), 1000);
   </script>
 </body>
 </html>
