@@ -45,25 +45,26 @@ app.post("/api/ask_ai", async (req, res) => {
   if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
 
   const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
+  const url = "https://googleapis.com" + encodeURIComponent(GEMINI_KEY);
+
   try {
-    const r = await fetch(
-      "https://googleapis.com",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-goog-api-key": GEMINI_KEY
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + prompt
-            }]
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [{
+            text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + prompt
           }]
-        })
-      }
-    );
-    const data = await r.json();
+        }]
+      })
+    });
+    const rawText = await r.text();
+    let data = {};
+    try { data = JSON.parse(rawText); } catch (e) {
+      return res.json({ ok: true, reply: "Raw API status " + r.status + ": " + rawText.slice(0, 120) });
+    }
     const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (reply) return res.json({ ok: true, reply });
     return res.json({ ok: true, reply: "API Info: " + (data?.error?.message || "Please try again.") });
@@ -71,7 +72,6 @@ app.post("/api/ask_ai", async (req, res) => {
     return res.json({ ok: true, reply: "Server error: " + e.message });
   }
 });
-
 
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
