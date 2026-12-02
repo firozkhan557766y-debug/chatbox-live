@@ -50,19 +50,28 @@ app.post("/api/ask_ai", async (req, res) => {
   if (!prompt) return res.json({ ok: false, reply: "Please ask a question." });
   const low = prompt.toLowerCase();
 
-  // 1. त्वरित सामान्य बातचीत
   if (/^(hi|hello|hey|namaste|salam)\b/.test(low)) {
-    return res.json({ ok: true, reply: "Hello! How can I help you today? Ask me any general knowledge or factual question!" });
+    return res.json({ ok: true, reply: "Hello! How can I help you today? Ask me any question!" });
   }
 
-  // 2. असली Live Wikipedia + DuckDuckGo Knowledge Search (100% फास्ट & फ्री)
+  const headers = { "User-Agent": "ChatBoxLiveApp/1.0 (contact@chatbox.app)" };
+  const cleanQ = prompt
+    .replace(/\b(how much|what is|who is|tell me|about|kitni hai|kya hai|population of|population)\b/gi, "")
+    .replace(/[?.,!]/g, "")
+    .trim() || prompt;
+
   try {
-    const cleanQ = prompt.replace(/\b(how much|what is|who is|tell me|about|population of|population)\b/gi, "").trim() || prompt;
-    const wikiRes = await fetch("https://wikipedia.org" + encodeURIComponent(prompt) + "&format=json&origin=*");
+    const wikiRes = await fetch(
+      "https://wikipedia.org" + encodeURIComponent(cleanQ) + "&format=json",
+      { headers }
+    );
     const wikiData = await wikiRes.json();
     const topTitle = wikiData?.query?.search?.[0]?.title;
     if (topTitle) {
-      const sumRes = await fetch("https://wikipedia.org" + encodeURIComponent(topTitle));
+      const sumRes = await fetch(
+        "https://wikipedia.org" + encodeURIComponent(topTitle),
+        { headers }
+      );
       const sumData = await sumRes.json();
       if (sumData && sumData.extract) {
         return res.json({ ok: true, reply: sumData.extract });
@@ -70,16 +79,8 @@ app.post("/api/ask_ai", async (req, res) => {
     }
   } catch (e) {}
 
-  // 3. बैकअप DuckDuckGo Instant Answer API
-  try {
-    const ddgRes = await fetch("https://duckduckgo.com" + encodeURIComponent(prompt) + "&format=json&no_html=1");
-    const ddg = await ddgRes.json();
-    if (ddg.AbstractText) return res.json({ ok: true, reply: ddg.AbstractText });
-  } catch (e) {}
-
-  res.json({ ok: true, reply: "Here is what I found for \"" + prompt + "\": Try asking with specific keywords like 'Ghana', 'India', or any topic!" });
+  res.json({ ok: true, reply: "Could not find exact data for \"" + cleanQ + "\". Try asking with a clear topic name!" });
 });
-
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
 global.otpStore = global.otpStore || {};
