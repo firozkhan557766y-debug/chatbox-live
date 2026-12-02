@@ -1,258 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChatBox - Sticker Store</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Stickers Store</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; }
 
-    body {
-      background-color: #f4f7fb;
-      color: #1e293b;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+    /* WhatsApp Header */
+    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
+    .hdr-l { display: flex; align-items: center; gap: 12px; }
+    .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .hdr-title { font-size: 18px; font-weight: 700; }
 
-    /* ऊपर का हेडर */
-    .top-bar {
-      background: linear-gradient(135deg, #FF4081 0%, #7C4DFF 100%);
-      color: white;
-      padding: 20px;
-      
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 5px 20px rgba(124, 77, 255, 0.25);
-    }
+    /* Tabs */
+    .wa-tabs { display: flex; background: #008069; color: rgba(255,255,255,0.75); font-size: 13.5px; font-weight: 700; letter-spacing: 0.4px; }
+    .wa-tab { flex: 1; text-align: center; padding: 12px 0; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.15s; }
+    .wa-tab.active { color: #fff; border-bottom-color: #fff; }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-    }
+    /* Custom Sticker Creator Card */
+    .maker-card { margin: 14px; padding: 14px 16px; background: #f0f9f6; border: 1.5px dashed #00a884; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .maker-btn { background: #00a884; color: #fff; border: none; padding: 10px 14px; border-radius: 22px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 
-    .back-btn {
-      color: white;
-      text-decoration: none;
-      font-size: 24px;
-      font-weight: bold;
-      margin-right: 15px;
-    }
+    /* Sticker Pack List */
+    .pack-list { padding: 4px 14px 30px; display: flex; flex-direction: column; gap: 16px; }
+    .pack-card { border: 1px solid #e9edef; border-radius: 14px; padding: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .pack-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .pack-name { font-size: 16px; font-weight: 700; color: #111b21; }
+    .pack-sub { font-size: 12px; color: #667781; margin-top: 2px; }
+    .act-btn { width: 38px; height: 38px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .btn-add { background: #e7fce3; color: #008069; }
+    .btn-added { background: #f0f2f5; color: #00a884; }
+    .btn-del { background: #fee2e2; color: #dc2626; }
 
-    .header-title {
-      font-size: 21px;
-      font-weight: bold;
-    }
+    .stk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stk-tile { aspect-ratio: 1; background: #f7f8fa; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; text-align: center; border: 1px solid #f0f2f5; cursor: pointer; transition: transform 0.12s; }
+    .stk-tile:active { transform: scale(0.93); }
+    .stk-tile img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+    .stk-label { font-size: 11px; font-weight: 700; color: #3b4a54; margin-top: 4px; }
 
-    .container {
-      padding: 20px 15px;
-      flex: 1;
-    }
-
-    /* अवतार मेकर कार्ड */
-    .avatar-banner {
-      background: white;
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-      text-align: center;
-    }
-
-    .avatar-banner h3 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      color: #7C4DFF;
-    }
-
-    .avatar-grid {
-      display: flex;
-      justify-content: space-around;
-      gap: 10px;
-    }
-
-    .avatar-option {
-      width: 55px;
-      height: 55px;
-      border-radius: 18px;
-      background: #f1f5f9;
-      font-size: 30px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: transform 0.15s;
-    }
-
-    .avatar-option.selected {
-      border-color: #7C4DFF;
-      background: #f3e8ff;
-      transform: scale(1.08);
-    }
-
-    /* स्टिकर पैक्स */
-    .pack-card {
-      background: white;
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-    }
-
-    .pack-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .pack-title h4 {
-      font-size: 16px;
-      margin-bottom: 2px;
-    }
-
-    .pack-title span {
-      font-size: 12px;
-      color: #64748b;
-    }
-
-    .add-pack-btn {
-      background: #eff6ff;
-      color: #2979FF;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .add-pack-btn.added {
-      background: #dcfce7;
-      color: #16a34a;
-    }
-
-    .stickers-row {
-      display: flex;
-      justify-content: space-between;
-      background: #f8fafc;
-      padding: 12px;
-      border-radius: 16px;
-    }
-
-    .sticker-item {
-      font-size: 32px;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-
-    .sticker-item:active {
-      transform: scale(1.3);
-    }
+    /* Toast */
+    #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #111b21; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; display: none; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.22); }
   </style>
 </head>
 <body>
-
-  <!-- हेडर -->
-  <div class="top-bar">
-    <div class="header-left">
-      <a href="third.html" style="width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.22); display: inline-flex; justify-content: center; align-items: center; margin-right: 12px; text-decoration: none;">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M15 18l-6-6 6-6"/>
-  </svg>
-</a>
-
-      <div class="header-title">🎭 Stickers & Avatars</div>
+  <div class="wa-hdr">
+    <div class="hdr-l">
+      <button class="ic-btn" onclick="location.href='third.html'">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <div class="hdr-title">Stickers</div>
     </div>
-    <span style="font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px;">Free</span>
+    <button class="ic-btn" onclick="document.getElementById('customStkFile').click()" title="Create Custom Sticker">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
   </div>
 
-  <div class="container">
-    <!-- 1. कस्टम अवतार चुनने का बॉक्स -->
-    <div class="avatar-banner">
-      <h3>Choose Your ChatBox Avatar</h3>
-      <div class="avatar-grid">
-        <div class="avatar-option" onclick="selectAvatar(this, '😎')">😎</div>
-        <div class="avatar-option" onclick="selectAvatar(this, '🦊')">🦊</div>
-        <div class="avatar-option" onclick="selectAvatar(this, '🤖')">🤖</div>
-        <div class="avatar-option" onclick="selectAvatar(this, '🐼')">🐼</div>
-        <div class="avatar-option" onclick="selectAvatar(this, '🥷')">🥷</div>
-      </div>
-    </div>
-
-    <!-- 2. स्टिकर पैक 1 -->
-    <div class="pack-card">
-      <div class="pack-header">
-        <div class="pack-title">
-          <h4>Fun & Reactions Pack</h4>
-          <span>6 Animated Style Stickers</span>
-        </div>
-        <button class="add-pack-btn" onclick="togglePack(this)">+ Add</button>
-      </div>
-      <div class="stickers-row">
-        <span class="sticker-item" onclick="copySticker('😂')">😂</span>
-        <span class="sticker-item" onclick="copySticker('🔥')">🔥</span>
-        <span class="sticker-item" onclick="copySticker('🥳')">🥳</span>
-        <span class="sticker-item" onclick="copySticker('🤯')">🤯</span>
-        <span class="sticker-item" onclick="copySticker('❤️')">❤️</span>
-      </div>
-    </div>
-
-    <!-- 3. स्टिकर पैक 2 -->
-    <div class="pack-card">
-      <div class="pack-header">
-        <div class="pack-title">
-          <h4>Privacy & Ninja Pack</h4>
-          <span>Exclusive for ChatBox Users</span>
-        </div>
-        <button class="add-pack-btn" onclick="togglePack(this)">+ Add</button>
-      </div>
-      <div class="stickers-row">
-        <span class="sticker-item" onclick="copySticker('🕵️')">🕵️</span>
-        <span class="sticker-item" onclick="copySticker('🔐')">🔐</span>
-        <span class="sticker-item" onclick="copySticker('👻')">👻</span>
-        <span class="sticker-item" onclick="copySticker('🚀')">🚀</span>
-        <span class="sticker-item" onclick="copySticker('🛡️')">🛡️</span>
-      </div>
-    </div>
+  <div class="wa-tabs">
+    <div id="tabAll" class="wa-tab active" onclick="switchTab('all')">ALL STICKERS</div>
+    <div id="tabMy" class="wa-tab" onclick="switchTab('my')">MY STICKERS</div>
   </div>
+
+  <div class="maker-card">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:#008069;">Create Photo Sticker</div>
+      <div style="font-size:12.5px;color:#54656f;margin-top:2px;">Turn any gallery photo into a custom WhatsApp sticker</div>
+    </div>
+    <input type="file" id="customStkFile" accept="image/*" style="display:none" onchange="createPhotoSticker(this)" />
+    <button class="maker-btn" onclick="document.getElementById('customStkFile').click()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Create
+    </button>
+  </div>
+
+  <div id="packContainer" class="pack-list"></div>
+  <div id="toast"></div>
 
   <script>
-    // अवतार चुनना और सेव करना
-    function selectAvatar(el, emoji) {
-      document.querySelectorAll(".avatar-option").forEach(item => item.classList.remove("selected"));
-      el.classList.add("selected");
-      localStorage.setItem("chatbox_avatar", emoji);
-      alert("Avatar updated to " + emoji + "!");
-    }
-
-    // स्टिकर पैक जोड़ना/हटाना
-    function togglePack(btn) {
-      if (btn.classList.contains("added")) {
-        btn.classList.remove("added");
-        btn.innerText = "+ Add";
-      } else {
-        btn.classList.add("added");
-        btn.innerText = "✓ Added";
+    const PACKS_DATA = [
+      {
+        id: "cuppy_official",
+        name: "Cuppy Originals",
+        author: "ChatBox Creators • 480 KB",
+        items: [
+          { label: "HAHA!", color: "#fef08a", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#facc15"/><circle cx="22" cy="25" r="3.5" fill="#111b21"/><circle cx="42" cy="25" r="3.5" fill="#111b21"/><path d="M18 36c3 10 25 10 28 0Z" fill="#ef4444"/></svg>` },
+          { label: "LOVE IT", color: "#fce7f3", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><path d="M32 54S8 39 8 22a13 13 0 0 1 24-7 13 13 0 0 1 24 7c0 17-24 32-24 32Z" fill="#ec4899"/></svg>` },
+          { label: "COOL", color: "#e0f2fe", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#38bdf8"/><rect x="14" y="21" width="16" height="9" rx="3" fill="#0f172a"/><rect x="34" y="21" width="16" height="9" rx="3" fill="#0f172a"/><path d="M22 42q10 7 20 0" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+          { label: "OK BOSS", color: "#dcfce7", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#22c55e"/><path d="M20 33l8 8 16-16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` }
+        ]
+      },
+      {
+        id: "desi_vibes",
+        name: "Daily Chat Reactions",
+        author: "Official Pack • 620 KB",
+        items: [
+          { label: "NAMASTE", color: "#ffedd5", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#fb923c"/><path d="M32 14l-9 22h18L32 14z" fill="#fff"/><rect x="25" y="38" width="14" height="10" rx="3" fill="#fff"/></svg>` },
+          { label: "ON MY WAY", color: "#e0e7ff", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#6366f1"/><path d="M18 32h26M36 22l10 10-10 10" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+          { label: "BUSY NOW", color: "#fee2e2", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#ef4444"/><circle cx="32" cy="32" r="16" stroke="#fff" stroke-width="4" fill="none"/><path d="M32 23v10l6 4" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+          { label: "PARTY!", color: "#f3e8ff", svg: `<svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="32" r="28" fill="#a855f7"/><polygon points="32,14 37,26 50,27 40,36 43,49 32,42 21,49 24,36 14,27 27,26" fill="#fde047"/></svg>` }
+        ]
       }
+    ];
+
+    let activeTab = "all";
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2200);
     }
 
-    // स्टिकर कॉपी करना
-    function copySticker(sticker) {
-      navigator.clipboard.writeText(sticker);
-      alert("Sticker " + sticker + " copied! Paste it in any chat.");
+    function getAddedIds() {
+      return JSON.parse(localStorage.getItem("cb_added_sticker_packs") || '["cuppy_official"]');
     }
+
+    function togglePack(id) {
+      let added = getAddedIds();
+      if (added.includes(id)) {
+        added = added.filter(x => x !== id);
+        showToast("Sticker pack removed");
+      } else {
+        added.push(id);
+        showToast("Added to My Stickers");
+      }
+      localStorage.setItem("cb_added_sticker_packs", JSON.stringify(added));
+      renderPacks();
+    }
+
+    function createPhotoSticker(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const custom = JSON.parse(localStorage.getItem("cb_custom_stickers") || "[]");
+        custom.unshift({ id: "cstk_" + Date.now(), img: e.target.result });
+        localStorage.setItem("cb_custom_stickers", JSON.stringify(custom));
+        showToast("Custom sticker saved to My Stickers!");
+        switchTab("my");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteCustomSticker(id) {
+      const custom = JSON.parse(localStorage.getItem("cb_custom_stickers") || "[]").filter(x => x.id !== id);
+      localStorage.setItem("cb_custom_stickers", JSON.stringify(custom));
+      renderPacks();
+      showToast("Custom sticker deleted");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabAll").classList.toggle("active", tab === "all");
+      document.getElementById("tabMy").classList.toggle("active", tab === "my");
+      renderPacks();
+    }
+
+    function renderPacks() {
+      const box = document.getElementById("packContainer");
+      const added = getAddedIds();
+          const custom = JSON.parse(localStorage.getItem("cb_custom_stickers") || "[]");
+      let html = "";
+
+      if (custom.length && (activeTab === "my" || activeTab === "all")) {
+        html += `
+          <div class="pack-card">
+            <div class="pack-top">
+              <div>
+                <div class="pack-name">My Custom Photo Stickers</div>
+                <div class="pack-sub">${custom.length} custom sticker(s)</div>
+              </div>
+            </div>
+            <div class="stk-grid">
+              ${custom.map(c => `
+                <div class="stk-tile" onclick="deleteCustomSticker('${c.id}')" title="Tap to remove">
+                  <img src="${c.img}" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      const visiblePacks = activeTab === "my" ? PACKS_DATA.filter(p => added.includes(p.id)) : PACKS_DATA;
+      html += visiblePacks.map(p => {
+        const isAdded = added.includes(p.id);
+        return `
+          <div class="pack-card">
+            <div class="pack-top">
+              <div>
+                <div class="pack-name">${p.name}</div>
+                <div class="pack-sub">${p.author}</div>
+              </div>
+              <button class="act-btn ${isAdded ? 'btn-added' : 'btn-add'}" onclick="togglePack('${p.id}')">
+                ${isAdded
+                  ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>`
+                  : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`}
+              </button>
+            </div>
+            <div class="stk-grid">
+              ${p.items.map(s => `
+                <div class="stk-tile" style="background:${s.color}40;" onclick="showToast('Sticker ready to send in chat!')">
+                  ${s.svg}
+                  <div class="stk-label">${s.label}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = html || `<div style="text-align:center;padding:40px 20px;color:#667781;">No stickers added yet. Switch to ALL STICKERS to download packs!</div>`;
+    }
+
+    renderPacks();
   </script>
-<script src="theme.js"></script>
- <script src="no_tap.js"></script>
- <script src="app_global.js"></script>
-
 </body>
 </html>
