@@ -45,6 +45,17 @@ app.get("/api/search_users", (req, res) => {
   const all = Object.values(global.liveUsers || {});
   res.json({ ok: true, users: q ? all.filter((u) => (u.username || "").includes(q) || (u.name || "").toLowerCase().includes(q)) : all });
 });
+app.post("/api/ask_ai", async (req, res) => {
+  const prompt = String((req.body && req.body.prompt) || "").trim();
+  if (!prompt) return res.json({ ok: false, reply: "Please ask a question." });
+  try {
+    const r = await fetch("https://pollinations.ai" + encodeURIComponent(prompt));
+    const txt = await r.text();
+    if (txt && txt.trim()) return res.json({ ok: true, reply: txt.trim() });
+  } catch (e) {}
+  res.json({ ok: true, reply: "Sorry, please check your internet and try again." });
+});
+
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
 global.otpStore = global.otpStore || {};
 
