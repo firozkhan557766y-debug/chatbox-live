@@ -2,108 +2,166 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>Groups</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #f0f2f5; color: #111b21; max-width: 100vw; overflow-x: hidden; height: 100dvh; display: flex; flex-direction: column; }
-    .hdr { background: #008069; color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.14); flex-shrink: 0; }
-    .hdr-left { display: flex; align-items: center; gap: 12px; }
-    .ic-btn { background: none; border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .hdr-title { font-size: 18px; font-weight: 700; }
+    body { background: #ffffff; color: #111b21; max-width: 100vw; overflow-x: hidden; height: 100dvh; display: flex; flex-direction: column; }
 
-    /* Group List View */
-    #groupListView { flex: 1; overflow-y: auto; padding: 12px; }
-    .new-grp-btn { background: #ffffff; padding: 14px 16px; border-radius: 14px; display: flex; align-items: center; gap: 13px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer; }
-    .grp-ic-circle { width: 46px; height: 46px; border-radius: 50%; background: #008069; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .grp-card { background: #ffffff; padding: 14px 16px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); cursor: pointer; }
+    /* WhatsApp Header */
+    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 4px rgba(0,0,0,0.16); flex-shrink: 0; z-index: 50; }
+    .hdr-l { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer; }
+    .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .hdr-title { font-size: 17.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-sub { font-size: 11.5px; opacity: 0.85; }
 
-    /* Group Chat Room View */
-    #groupRoomView { display: none; flex: 1; flex-direction: column; background: #efeae2; overflow: hidden; }
-    #grpMessages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
-    .g-msg { max-width: 78%; padding: 8px 11px; border-radius: 10px; font-size: 14.5px; box-shadow: 0 1px 1.5px rgba(0,0,0,0.12); word-break: break-word; }
+    /* Views */
+    .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; }
+    .screen.active { display: flex; }
+
+    /* Rows & Avatars */
+    .wa-row { display: flex; align-items: center; padding: 12px 16px; gap: 13px; border-bottom: 1px solid #f5f6f6; cursor: pointer; background: #fff; }
+    .wa-dp { width: 48px; height: 48px; border-radius: 50%; background: #008069; color: #fff; font-weight: 700; font-size: 19px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative; }
+    .wa-dp img { width: 100%; height: 100%; object-fit: cover; }
+    .chk-badge { position: absolute; bottom: 0; right: 0; width: 19px; height: 19px; border-radius: 50%; background: #25d366; color: #fff; border: 2px solid #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+
+    /* Selected Participant Chips Strip */
+    #selectedChipsStrip { display: none; gap: 12px; overflow-x: auto; padding: 10px 14px; border-bottom: 1px solid #e9edef; background: #f8fafc; flex-shrink: 0; }
+    .chip-item { display: flex; flex-direction: column; align-items: center; width: 58px; flex-shrink: 0; position: relative; }
+    .chip-av { width: 44px; height: 44px; border-radius: 50%; background: #008069; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .chip-x { position: absolute; top: 28px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: #667781; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
+    .chip-lbl { font-size: 11.5px; color: #3b4a54; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56px; }
+
+    /* Step 2 Group Subject Box */
+    .subj-box { display: flex; align-items: center; gap: 14px; padding: 18px 16px; background: #fff; border-bottom: 8px solid #f0f2f5; }
+    .cam-dp { width: 58px; height: 58px; border-radius: 50%; background: #cbd5e1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; flex-shrink: 0; }
+    .cam-dp img { width: 100%; height: 100%; object-fit: cover; }
+    .subj-inp { flex: 1; border: none; border-bottom: 2px solid #008069; padding: 8px 4px; font-size: 16px; outline: none; }
+
+    /* Floating Next / Check FAB */
+    .wa-fab { position: fixed; right: 18px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.22); cursor: pointer; z-index: 90; }
+
+    /* Group Chat Room */
+    #roomScreen { background: #efeae2; }
+    #grpChatBox { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
+    .g-msg { max-width: 80%; padding: 7px 11px; border-radius: 10px; font-size: 14.5px; box-shadow: 0 1px 1.5px rgba(0,0,0,0.13); word-break: break-word; }
     .g-out { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 0; }
     .g-in { align-self: flex-start; background: #ffffff; border-top-left-radius: 0; }
     .g-sender { font-size: 11.5px; font-weight: 700; color: #008069; margin-bottom: 2px; }
     .g-time { font-size: 10.5px; color: #667781; float: right; margin: 4px 0 -2px 8px; }
-    .g-foot { padding: 8px; display: flex; align-items: center; gap: 8px; }
+    .g-foot { padding: 7px 8px; display: flex; align-items: center; gap: 7px; }
     .g-inp { flex: 1; background: #fff; border: none; outline: none; padding: 11px 16px; border-radius: 24px; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .g-send { width: 45px; height: 45px; border-radius: 50%; border: none; background: #008069; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-    /* Create Group Modal */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { background: #fff; width: 100%; max-width: 350px; border-radius: 16px; padding: 18px; }
-    .modal-card input[type="text"] { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 10px 0 12px; outline: none; }
-    .mem-list { max-height: 160px; overflow-y: auto; margin-bottom: 14px; border: 1px solid #f1f5f9; border-radius: 10px; padding: 6px; }
-    .mem-item { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1px solid #f8fafc; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <div class="hdr-left">
-      <button class="ic-btn" onclick="handleBack()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+  <div class="wa-hdr">
+    <div class="hdr-l" onclick="onHeaderTap()">
+      <button class="ic-btn" onclick="event.stopPropagation();goBackStep()">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
-      <div id="pageHeaderTitle" class="hdr-title">Groups</div>
+      <div id="hdrDp" class="wa-dp" style="width:38px;height:38px;font-size:15px;display:none;">G</div>
+      <div>
+        <div id="hdrTitle" class="hdr-title">Groups</div>
+        <div id="hdrSub" class="hdr-sub" style="display:none;"></div>
+      </div>
     </div>
-    <button id="delGrpBtn" class="ic-btn" style="display:none;" onclick="deleteActiveGroup()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-    </button>
   </div>
-    <!-- 1. Groups List -->
-  <div id="groupListView">
-    <div class="new-grp-btn" onclick="openCreateModal()">
-      <div class="grp-ic-circle">
+    <!-- SCREEN 1: Saved Groups List -->
+  <div id="listScreen" class="screen active">
+    <div class="wa-row" onclick="openStep1Select()">
+      <div class="wa-dp">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </div>
       <div>
-        <div style="font-weight:700;font-size:15.5px;">New Group</div>
-        <div style="font-size:12.5px;color:#667781;">Create a WhatsApp-style group with friends</div>
+        <div style="font-weight:700;font-size:15.5px;">New group</div>
+        <div style="font-size:12.5px;color:#667781;">Add participants and create a live group</div>
       </div>
     </div>
-    <div id="savedGroupsHost"></div>
+    <div id="groupsFeedHost"></div>
   </div>
 
-  <!-- 2. Active Group Chat Room -->
-  <div id="groupRoomView">
-    <div id="grpMessages"></div>
+  <!-- SCREEN 2: Step 1 - Select Participants (Exact WhatsApp Flow) -->
+  <div id="step1Screen" class="screen">
+    <div id="selectedChipsStrip"></div>
+    <div id="contactsPickerHost"></div>
+    <button class="wa-fab" onclick="goStep2Subject()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- SCREEN 3: Step 2 - Group Subject & Group DP -->
+  <div id="step2Screen" class="screen">
+    <div class="subj-box">
+      <label class="cam-dp" id="grpDpPreview">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <input type="file" accept="image/*" style="display:none;" onchange="pickGroupDp(this)" />
+      </label>
+      <input type="text" id="grpSubjectInp" class="subj-inp" placeholder="Type group subject here..." />
+    </div>
+    <div style="padding:12px 16px;font-size:13px;font-weight:700;color:#667781;" id="partCountLabel">Participants: 0</div>
+    <div id="step2MembersGrid" style="display:flex;flex-wrap:wrap;gap:14px;padding:6px 16px;"></div>
+    <button class="wa-fab" onclick="finishCreateGroup()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+  </div>
+
+  <!-- SCREEN 4: Live Group Chat Room -->
+  <div id="roomScreen" class="screen">
+    <div id="grpChatBox"></div>
     <div class="g-foot">
-      <input type="text" id="grpInp" class="g-inp" placeholder="Message group..." onkeydown="if(event.key==='Enter')sendGroupMsg()" />
-      <button class="g-send" onclick="sendGroupMsg()">
+      <input type="text" id="grpMsgInp" class="g-inp" placeholder="Message" onkeydown="if(event.key==='Enter')sendGrpChat()" />
+      <button class="g-send" onclick="sendGrpChat()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
     </div>
   </div>
 
-  <!-- Create Group Modal -->
-  <div id="createGrpModal" class="modal-bg" onclick="this.style.display='none'">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="font-size:16.5px;">Create New Group</h3>
-      <input type="text" id="newGrpName" placeholder="Enter group subject..." />
-      <div style="font-size:12px;font-weight:700;color:#667781;margin-bottom:6px;">SELECT PARTICIPANTS</div>
-      <div id="memberPickerList" class="mem-list"></div>
-      <button onclick="createGroupNow()" style="width:100%;background:#008069;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:700;font-size:14.5px;cursor:pointer;">Create Group</button>
+  <!-- SCREEN 5: WhatsApp Group Info -->
+  <div id="infoScreen" class="screen" style="background:#f0f2f5;">
+    <div style="background:#fff;padding:22px 16px;text-align:center;margin-bottom:10px;">
+      <div id="infoDp" class="wa-dp" style="width:82px;height:82px;font-size:32px;margin:0 auto 10px;">G</div>
+      <h2 id="infoTitle" style="font-size:20px;">Group</h2>
+      <p id="infoSub" style="color:#667781;font-size:13px;margin-top:3px;">Group</p>
     </div>
+    <div style="background:#fff;padding:12px 16px;margin-bottom:10px;">
+      <div style="font-size:13px;font-weight:700;color:#008069;margin-bottom:8px;">PARTICIPANTS</div>
+      <div id="infoMembersList"></div>
+    </div>
+    <div onclick="exitCurrentGroup()" style="background:#fff;padding:15px 16px;color:#ef4444;font-weight:700;font-size:15px;cursor:pointer;">Exit group</div>
   </div>
 
   <script>
     const myName = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || "User";
-    let activeGroupId = null;
+    const myUser = (localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || myName).toLowerCase().replace(/[^a-z0-9_]/g, "");
+    let curView = "list", selectedMap = {}, newGrpDpData = "", activeGrpId = null;
 
-    function handleBack() {
-      if (activeGroupId) {
-        activeGroupId = null;
-        document.getElementById("groupRoomView").style.display = "none";
-        document.getElementById("groupListView").style.display = "block";
-        document.getElementById("delGrpBtn").style.display = "none";
-        document.getElementById("pageHeaderTitle").innerText = "Groups";
-        renderGroups();
-      } else {
-        location.href = "third.html";
-      }
+    function switchView(name, title, sub = "", showDp = "") {
+      curView = name;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(name + "Screen").classList.add("active");
+      document.getElementById("hdrTitle").innerText = title;
+      const subEl = document.getElementById("hdrSub");
+      subEl.style.display = sub ? "block" : "none";
+      subEl.innerText = sub;
+      const dpEl = document.getElementById("hdrDp");
+      if (showDp) { dpEl.style.display = "flex"; dpEl.innerHTML = showDp; }
+      else dpEl.style.display = "none";
     }
 
-    function openCreateModal() {
+    function goBackStep() {
+      if (curView === "step1") switchView("list", "Groups");
+      else if (curView === "step2") openStep1Select();
+      else if (curView === "info") openGroupChat(activeGrpId);
+      else if (curView === "room") { activeGrpId = null; switchView("list", "Groups"); renderGroupsFeed(); }
+      else location.href = "third.html";
+    }
+
+    function onHeaderTap() {
+      if (curView === "room" && activeGrpId) openGroupInfo();
+    }
+
+    function getAllFriends() {
       const merged = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -111,97 +169,198 @@
           try { Object.assign(merged, JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) {}
         }
       }
-      const friends = Object.values(merged);
-      const box = document.getElementById("memberPickerList");
-      box.innerHTML = friends.length
-        ? friends.map(f => `<label class="mem-item"><span>${f.name} (@${f.username})</span><input type="checkbox" value="${f.name}" checked /></label>`).join("")
-        : `<div style="font-size:13px;color:#667781;padding:8px;">You will be the group admin.</div>`;
-      document.getElementById("createGrpModal").style.display = "flex";
+      return Object.values(merged);
     }
 
-    function createGroupNow() {
-      const title = document.getElementById("newGrpName").value.trim();
-      if (!title) return;
-      const checked = Array.from(document.querySelectorAll("#memberPickerList input:checked")).map(c => c.value);
-      const groups = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
-      const id = "grp_" + Date.now();
-      groups.unshift({ id, title, members: [myName, ...checked], msgs: [] });
-      localStorage.setItem("cb_groups_list", JSON.stringify(groups));
-      document.getElementById("newGrpName").value = "";
-      document.getElementById("createGrpModal").style.display = "none";
-      renderGroups();
-    }
-
-    function renderGroups() {
-      const groups = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
-      const host = document.getElementById("savedGroupsHost");
-      if (!groups.length) {
-        host.innerHTML = `<div style="text-align:center;color:#667781;padding:34px 12px;font-size:14px;">No groups yet. Tap New Group above!</div>`;
+    function openStep1Select() {
+      const friends = getAllFriends();
+      switchView("step1", "New group", Object.keys(selectedMap).length + " selected");
+      renderSelectedChips();
+      const host = document.getElementById("contactsPickerHost");
+      if (!friends.length) {
+        host.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#667781;font-size:14px;">No contacts yet. Tap the arrow below to create a group with yourself!</div>`;
         return;
       }
-      host.innerHTML = groups.map(g => {
-        const last = g.msgs && g.msgs.length ? g.msgs[g.msgs.length - 1].text : `${g.members.length} participants`;
+      host.innerHTML = friends.map(f => {
+        const isSel = Boolean(selectedMap[f.username]);
         return `
-          <div class="grp-card" onclick="openGroupRoom('${g.id}')">
-            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-              <div class="grp-ic-circle" style="background:#25d366;color:#00382e;font-weight:800;font-size:18px;">${g.title.charAt(0).toUpperCase()}</div>
-              <div style="min-width:0;">
-                <div style="font-weight:700;font-size:15.5px;">${g.title}</div>
-                <div style="font-size:13px;color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last}</div>
-              </div>
+          <div class="wa-row" onclick="toggleParticipant('${f.username}', '${f.name}')">
+            <div class="wa-dp">${(f.name || "U").charAt(0).toUpperCase()}${isSel ? '<div class="chk-badge">✓</div>' : ''}</div>
+            <div>
+              <div style="font-weight:700;font-size:15.5px;">${f.name}</div>
+              <div style="font-size:12.5px;color:#667781;">@${f.username}</div>
             </div>
           </div>`;
       }).join("");
     }
 
-    function openGroupRoom(id) {
-      activeGroupId = id;
-      const groups = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
-      const g = groups.find(x => x.id === id);
-      if (!g) return;
-      document.getElementById("pageHeaderTitle").innerText = g.title;
-      document.getElementById("delGrpBtn").style.display = "flex";
-      document.getElementById("groupListView").style.display = "none";
-      document.getElementById("groupRoomView").style.display = "flex";
-      renderGroupMessages();
+    function toggleParticipant(u, n) {
+      if (selectedMap[u]) delete selectedMap[u];
+      else selectedMap[u] = { username: u, name: n };
+      openStep1Select();
     }
 
-    function renderGroupMessages() {
-      const groups = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
-      const g = groups.find(x => x.id === activeGroupId);
+    function renderSelectedChips() {
+      const strip = document.getElementById("selectedChipsStrip");
+      const arr = Object.values(selectedMap);
+      strip.style.display = arr.length ? "flex" : "none";
+      strip.innerHTML = arr.map(p => `
+        <div class="chip-item" onclick="toggleParticipant('${p.username}', '${p.name}')">
+          <div class="chip-av">${p.name.charAt(0).toUpperCase()}</div>
+          <div class="chip-x">✕</div>
+          <div class="chip-lbl">${p.name}</div>
+        </div>
+      `).join("");
+    }
+
+    function goStep2Subject() {
+      const arr = Object.values(selectedMap);
+      switchView("step2", "New group", "Add subject");
+      document.getElementById("partCountLabel").innerText = "Participants: " + (arr.length + 1);
+      document.getElementById("step2MembersGrid").innerHTML = [{ name: "You" }, ...arr].map(p => `
+        <div class="chip-item"><div class="chip-av">${p.name.charAt(0).toUpperCase()}</div><div class="chip-lbl">${p.name}</div></div>
+      `).join("");
+    }
+
+    function pickGroupDp(inp) {
+      const f = inp.files && inp.files;
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        newGrpDpData = r.result;
+        document.getElementById("grpDpPreview").innerHTML = `<img src="${newGrpDpData}" />`;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function finishCreateGroup() {
+      const subj = document.getElementById("grpSubjectInp").value.trim();
+      if (!subj) { alert("Please type a group subject"); return; }
+      const members = [{ username: myUser, name: myName, admin: true }, ...Object.values(selectedMap)];
+      const grp = {
+        id: "grp_" + Date.now(),
+        title: subj,
+        dp: newGrpDpData,
+        members,
+        memberIds: members.map(m => m.username),
+        msgs: []
+      };
+      const all = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
+      all.unshift(grp);
+      localStorage.setItem("cb_groups_list", JSON.stringify(all));
+      if (window.socket) window.socket.emit("create_live_group", grp);
+
+      selectedMap = {};
+      newGrpDpData = "";
+      document.getElementById("grpSubjectInp").value = "";
+      openGroupChat(grp.id);
+    }
+
+    function renderGroupsFeed() {
+      const all = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
+      const host = document.getElementById("groupsFeedHost");
+      host.innerHTML = all.map(g => {
+        const last = g.msgs && g.msgs.length ? `${g.msgs[g.msgs.length - 1].sender}: ${g.msgs[g.msgs.length - 1].text}` : `${g.members.length} participants`;
+        const dpHtml = g.dp ? `<img src="${g.dp}" />` : g.title.charAt(0).toUpperCase();
+        return `
+          <div class="wa-row" onclick="openGroupChat('${g.id}')">
+            <div class="wa-dp">${dpHtml}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:15.5px;">${g.title}</div>
+              <div style="font-size:13px;color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function openGroupChat(id) {
+      activeGrpId = id;
+      const g = JSON.parse(localStorage.getItem("cb_groups_list") || "[]").find(x => x.id === id);
       if (!g) return;
-      const box = document.getElementById("grpMessages");
+          const dpHtml = g.dp ? `<img src="${g.dp}" />` : g.title.charAt(0).toUpperCase();
+      switchView("room", g.title, g.members.map(m => m.name).join(", "), dpHtml);
+      renderGrpMessages();
+    }
+
+    function renderGrpMessages() {
+      const g = JSON.parse(localStorage.getItem("cb_groups_list") || "[]").find(x => x.id === activeGrpId);
+      if (!g) return;
+      const box = document.getElementById("grpChatBox");
       box.innerHTML = (g.msgs || []).map(m => `
-        <div class="g-msg ${m.sender === myName ? 'g-out' : 'g-in'}">
-          ${m.sender !== myName ? `<div class="g-sender">${m.sender}</div>` : ""}
+        <div class="g-msg ${m.fromUser === myUser ? 'g-out' : 'g-in'}">
+          ${m.fromUser !== myUser ? `<div class="g-sender">${m.sender}</div>` : ""}
           ${m.text}<span class="g-time">${m.time}</span>
         </div>
       `).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    function sendGroupMsg() {
-      const inp = document.getElementById("grpInp");
+    function sendGrpChat() {
+      const inp = document.getElementById("grpMsgInp");
       const txt = inp.value.trim();
-      if (!txt || !activeGroupId) return;
-      const groups = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
-      const g = groups.find(x => x.id === activeGroupId);
+      if (!txt || !activeGrpId) return;
+      const all = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
+      const g = all.find(x => x.id === activeGrpId);
       if (g) {
+        const msgObj = { groupId: g.id, fromUser: myUser, sender: myName, text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), memberIds: g.memberIds };
         g.msgs = g.msgs || [];
-        g.msgs.push({ sender: myName, text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-        localStorage.setItem("cb_groups_list", JSON.stringify(groups));
-        renderGroupMessages();
+        g.msgs.push(msgObj);
+        localStorage.setItem("cb_groups_list", JSON.stringify(all));
+        if (window.socket) window.socket.emit("group_message", msgObj);
+        renderGrpMessages();
       }
       inp.value = "";
     }
 
-    function deleteActiveGroup() {
-      const groups = JSON.parse(localStorage.getItem("cb_groups_list") || "[]").filter(x => x.id !== activeGroupId);
-      localStorage.setItem("cb_groups_list", JSON.stringify(groups));
-      handleBack();
+    function openGroupInfo() {
+      const g = JSON.parse(localStorage.getItem("cb_groups_list") || "[]").find(x => x.id === activeGrpId);
+      if (!g) return;
+      switchView("info", "Group info");
+      document.getElementById("infoDp").innerHTML = g.dp ? `<img src="${g.dp}" />` : g.title.charAt(0).toUpperCase();
+      document.getElementById("infoTitle").innerText = g.title;
+      document.getElementById("infoSub").innerText = `Group • ${g.members.length} participants`;
+      document.getElementById("infoMembersList").innerHTML = g.members.map(m => `
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f5f6f6;font-size:14.5px;">
+          <span>${m.name} (@${m.username})</span>
+          ${m.admin ? '<span style="font-size:11px;background:#d9fdd3;color:#008069;padding:2px 8px;border-radius:8px;font-weight:700;">Group Admin</span>' : ''}
+        </div>
+      `).join("");
     }
 
-    renderGroups();
+    function exitCurrentGroup() {
+      const all = JSON.parse(localStorage.getItem("cb_groups_list") || "[]").filter(x => x.id !== activeGrpId);
+      localStorage.setItem("cb_groups_list", JSON.stringify(all));
+      activeGrpId = null;
+      switchView("list", "Groups");
+      renderGroupsFeed();
+    }
+
+    setInterval(() => {
+      if (window.socket && !window.socket._grpLiveBound) {
+        window.socket._grpLiveBound = true;
+        window.socket.on("incoming_live_group", (grp) => {
+          const all = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
+          if (!all.some(x => x.id === grp.id)) {
+            all.unshift(grp);
+            localStorage.setItem("cb_groups_list", JSON.stringify(all));
+            if (curView === "list") renderGroupsFeed();
+          }
+        });
+        window.socket.on("receive_group_message", (msg) => {
+          const all = JSON.parse(localStorage.getItem("cb_groups_list") || "[]");
+          const g = all.find(x => x.id === msg.groupId);
+          if (g) {
+            g.msgs = g.msgs || [];
+            g.msgs.push(msg);
+            localStorage.setItem("cb_groups_list", JSON.stringify(all));
+            if (curView === "room" && activeGrpId === g.id) renderGrpMessages();
+            else if (curView === "list") renderGroupsFeed();
+          }
+        });
+      }
+    }, 600);
+
+    renderGroupsFeed();
   </script>
 </body>
 </html>
