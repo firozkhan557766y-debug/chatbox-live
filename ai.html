@@ -50,9 +50,24 @@
       </button>
     </div>
   </div>
-
-          <script>
+  <script>
     const AI_KEY = "cb_ai_server_final";
+
+    // Keep shell height synced with mobile keyboard (never hides messages behind keyboard)
+    function syncAiViewport() {
+      const shell = document.getElementById("aiShell");
+      const box = document.getElementById("aiChatArea");
+      if (window.visualViewport && shell) {
+        shell.style.height = window.visualViewport.height + "px";
+        shell.style.top = window.visualViewport.offsetTop + "px";
+      }
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncAiViewport);
+      window.visualViewport.addEventListener("scroll", syncAiViewport);
+    }
+    window.addEventListener("resize", syncAiViewport);
 
     function renderAi() {
       const box = document.getElementById("aiChatArea");
@@ -68,14 +83,17 @@
     async function sendAiMsg() {
       const inp = document.getElementById("aiInput");
       const txt = inp.value.trim();
-      if (!txt) return;
+      if (!txt) { inp.focus(); return; }
 
       const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       const list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       list.push({ side: "out", text: txt, time: t });
       localStorage.setItem(AI_KEY, JSON.stringify(list));
+
       inp.value = "";
+      inp.focus(); // Keep keyboard open continuously
       renderAi();
+      syncAiViewport();
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
@@ -101,6 +119,7 @@
       localStorage.setItem(AI_KEY, JSON.stringify(updated));
       document.getElementById("aiStatus").innerText = "Smart AI • online";
       renderAi();
+      syncAiViewport();
     }
   </script>
 </body>
