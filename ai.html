@@ -51,12 +51,14 @@
     </div>
   </div>
 
-  <script>
-    const AI_KEY = "cb_ai_v5";
+    <script>
+    const AI_KEY = "cb_ai_v6_direct";
+    const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
+
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
-      if (!list.length) list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse kuch bhi pucho!", time: "Now" }];
+      if (!list.length) list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
       box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
@@ -75,17 +77,38 @@
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
-      try {
-        const res = await fetch("/api/ask_ai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: txt })
-        });
-        const data = await res.json();
-        reply = data.reply || "No response";
-      } catch (e) {
-        reply = "Connection error: " + e.message;
+      const payload = JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [{
+            text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + txt
+          }]
+        }]
+      });
+
+      const endpoints = [
+        "https://googleapis.com" + encodeURIComponent(GEMINI_KEY),
+        "https://googleapis.com" + encodeURIComponent(GEMINI_KEY)
+      ];
+
+      let lastErr = "";
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload
+          });
+          const data = await res.json();
+          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (ans) { reply = ans; break; }
+          if (data?.error?.message) lastErr = data.error.message;
+        } catch (e) {
+          lastErr = e.message;
+        }
       }
+
+      if (!reply) reply = "Info: " + (lastErr || "Please check VPN/network and try again.");
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       updated.push({ side: "in", text: reply.replace(/\n/g, "<br>"), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
@@ -93,6 +116,7 @@
       document.getElementById("aiStatus").innerText = "Gemini AI • online";
       renderAi();
     }
-  </script>
+    </script>
+  
 </body>
 </html>
