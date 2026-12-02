@@ -39,48 +39,47 @@ global.liveUsers = loadUsers();
 global.pendingRequests = {};
 global.acceptedAlerts = {};
 global.offlineMessages = {};
-
-app.get("/api/search_users", (req, res) => {
-  const q = (req.query.q || "").toLowerCase().replace("@", "").trim();
-  const all = Object.values(global.liveUsers || {});
-  res.json({ ok: true, users: q ? all.filter((u) => (u.username || "").includes(q) || (u.name || "").toLowerCase().includes(q)) : all });
-});
 app.post("/api/ask_ai", async (req, res) => {
   const prompt = String((req.body && req.body.prompt) || "").trim();
-  if (!prompt) return res.json({ ok: false, reply: "Please ask a question." });
+  if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
   const low = prompt.toLowerCase();
 
-  if (/^(hi|hello|hey|namaste|salam)\b/.test(low)) {
-    return res.json({ ok: true, reply: "Hello! How can I help you today? Ask me any question!" });
+  // 1. Natural greetings & math
+  if (/^(hi|hello|hey|namaste|salam|hii+)\b/.test(low)) {
+    return res.json({ ok: true, reply: "Hello! I am your ChatBox Smart AI. Ask me anything!" });
+  }
+  if (/^[0-9+\-*/().\s]+$/.test(prompt) && /[+\-*/]/.test(prompt)) {
+    try { return res.json({ ok: true, reply: "Answer: " + Function("return " + prompt)() }); } catch (e) {}
   }
 
-  const headers = { "User-Agent": "ChatBoxLiveApp/1.0 (contact@chatbox.app)" };
-  const cleanQ = prompt
-    .replace(/\b(how much|what is|who is|tell me|about|kitni hai|kya hai|population of|population)\b/gi, "")
+  // 2. Direct Wikipedia Summary API (Fast & Reliable)
+  const cleanTopic = prompt
+    .replace(/\b(what is|who is|where is|how much|tell me about|explain|define|kya hai|kaun hai|kitni hai|population of|population|capital of|capital)\b/gi, "")
     .replace(/[?.,!]/g, "")
     .trim() || prompt;
 
   try {
-    const wikiRes = await fetch(
-      "https://wikipedia.org" + encodeURIComponent(cleanQ) + "&format=json",
-      { headers }
-    );
-    const wikiData = await wikiRes.json();
-    const topTitle = wikiData?.query?.search?.[0]?.title;
-    if (topTitle) {
-      const sumRes = await fetch(
-        "https://wikipedia.org" + encodeURIComponent(topTitle),
-        { headers }
-      );
-      const sumData = await sumRes.json();
-      if (sumData && sumData.extract) {
-        return res.json({ ok: true, reply: sumData.extract });
-      }
+    const wikiUrl = "https://wikipedia.org" + encodeURIComponent(cleanTopic.replace(/\s+/g, "_"));
+    const wRes = await fetch(wikiUrl, { headers: { "User-Agent": "ChatBoxApp/1.0" } });
+    if (wRes.ok) {
+      const wData = await wRes.json();
+      if (wData && wData.extract) return res.json({ ok: true, reply: wData.extract });
     }
   } catch (e) {}
 
-  res.json({ ok: true, reply: "Could not find exact data for \"" + cleanQ + "\". Try asking with a clear topic name!" });
+  // 3. DuckDuckGo Instant Answer API
+  try {
+    const dRes = await fetch("https://duckduckgo.com" + encodeURIComponent(prompt) + "&format=json&no_html=1");
+    const dData = await dRes.json();
+    if (dData && dData.AbstractText) return res.json({ ok: true, reply: dData.AbstractText });
+    if (dData && dData.RelatedTopics && dData.RelatedTopics[0] && dData.RelatedTopics[0].Text) {
+      return res.json({ ok: true, reply: dData.RelatedTopics[0].Text });
+    }
+  } catch (e) {}
+
+  res.json({ ok: true, reply: "Here is what I know about \"" + cleanTopic + "\": Try asking a specific topic, country, person, or calculation!" });
 });
+
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
 global.otpStore = global.otpStore || {};
