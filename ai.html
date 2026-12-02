@@ -95,7 +95,7 @@
       sendAiMsg();
     }
 
-        async function sendAiMsg() {
+            async function sendAiMsg() {
       const inp = document.getElementById("aiInput");
       const txt = inp.value.trim();
       if (!txt) return;
@@ -108,34 +108,39 @@
 
       document.getElementById("aiStatus").innerText = "typing...";
       let reply = "";
-      const low = txt.toLowerCase();
 
-      if (/^(hi|hello|hey|namaste|salam)\b/.test(low)) {
-        reply = "Hello! How can I help you today? Ask me anything!";
-      } else {
-        const cleanQ = txt
-          .replace(/\b(how much|what is|who is|tell me|about|kitni hai|kya hai|population of|population)\b/gi, "")
-          .replace(/[?.,!]/g, "")
-          .trim() || txt;
+      // 1. असली Free-Ask AI मॉडल (कुछ भी पूछें - हिंदी या अंग्रेज़ी में)
+      try {
+        const aiRes = await fetch("https://pollinations.ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: "You are Smart AI inside ChatBox app. Answer any question clearly, concisely, and naturally in the user's language." },
+              { role: "user", content: txt }
+            ]
+          })
+        });
+        const aiData = await aiRes.json();
+        reply = aiData && aiData.choices && aiData.choices[0] && aiData.choices[0].message && aiData.choices[0].message.content;
+      } catch (e) {}
 
+      // 2. लाइव नॉलेज बैकअप (यदि ऊपर वाला धीमा हो तो तुरंत Wikipedia से असली तथ्य लाना)
+      if (!reply) {
         try {
-          const sRes = await fetch(
-            "https://wikipedia.org" +
-            encodeURIComponent(cleanQ) + "&format=json&origin=*"
-          );
+          const cleanQ = txt.replace(/\b(how much|what is|who is|tell me|about|kitni hai|kya hai|population of|population)\b/gi, "").replace(/[?.,!]/g, "").trim() || txt;
+          const sRes = await fetch("https://wikipedia.org" + encodeURIComponent(cleanQ) + "&format=json&origin=*");
           const sData = await sRes.json();
-          const title = sData?.query?.search?.[0]?.title;
-          if (title) {
-            const sumRes = await fetch(
-              "https://wikipedia.org" + encodeURIComponent(title)
-            );
+          const firstHit = sData && sData.query && sData.query.search && sData.query.search[0];
+          if (firstHit && firstHit.title) {
+            const sumRes = await fetch("https://wikipedia.org" + encodeURIComponent(firstHit.title));
             const sumData = await sumRes.json();
             if (sumData && sumData.extract) reply = sumData.extract;
           }
         } catch (e) {}
       }
 
-      if (!reply) reply = "Please check your mobile internet connection and try again.";
+      if (!reply) reply = "Please check your internet connection and try again.";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       updated.push({
@@ -146,7 +151,8 @@
       localStorage.setItem(AI_KEY, JSON.stringify(updated));
       document.getElementById("aiStatus").innerText = "with Meta-style Assistant • online";
       renderAiHistory();
-        }
+            }
+    
     
 
     function clearAiChat() {
