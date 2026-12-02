@@ -51,68 +51,20 @@
     </div>
   </div>
 
-  <script>
-    const AI_KEY = "cb_ai_hybrid_live";
+    <script>
+    const AI_KEY = "cb_ai_meta_llama_real";
+    const OPENROUTER_KEY = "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";
 
     function renderAi() {
       const box = document.getElementById("aiChatArea");
       let list = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       if (!list.length) {
-        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI hoon. Bina login ke mujhse kuch bhi pucho!", time: "Now" }];
+        list = [{ side: "in", text: "Hello! Main ChatBox Smart AI (Meta Llama) hoon. Mujhse Hindi, Hinglish ya English me kuch bhi pucho!", time: "Now" }];
       }
       box.innerHTML = list.map(m => `<div class="msg ${m.side === 'out' ? 'msg-out' : 'msg-in'}">${m.text}<span class="msg-time">${m.time}</span></div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
     renderAi();
-
-    async function getSmartResponse(txt) {
-      const low = txt.toLowerCase().trim();
-
-      // 1. Natural Hindi / Hinglish / English Conversation
-      if (/^(hi|hello|hey|hii+|namaste|salam|assalam)\b/.test(low)) {
-        return "Hello! Kaise hain aap? Main aapki kya madad kar sakta hoon?";
-      }
-      if (low.includes("kaise ho") || low.includes("kesi ho") || low.includes("kaisi ho") || low.includes("how are you") || low.includes("kya haal")) {
-        return "Main bilkul badhiya hoon! Aap bataiye, aaj kya puchna chahte hain?";
-      }
-      if (low.includes("tumhara naam") || low.includes("your name") || low.includes("kaun ho") || low.includes("who are you")) {
-        return "Mera naam ChatBox Smart AI hai — main aapka personal assistant hoon!";
-      }
-      if (low.includes("khana khaya")) {
-        return "Main ek AI hoon, mujhe bhukh nahi lagti — par umeed hai aapne achha khana khaya hoga!";
-      }
-      if (low.includes("time") || low.includes("samay") || low.includes("date") || low.includes("tarikh")) {
-        return "Abhi ka samay aur tarikh: " + new Date().toLocaleString();
-      }
-      if (/^[0-9+\-*/().\s]+$/.test(txt) && /[+\-*/]/.test(txt)) {
-        try { return "Answer: " + Function("return " + txt)(); } catch (e) {}
-      }
-
-      // 2. Live Wikipedia Search & Summary (No API Key, Never Blocked)
-      const cleanQ = txt
-        .replace(/\b(what is|who is|where is|how much|tell me about|explain|kya hai|kaun hai|kitni hai|population of|population|capital of|capital|ki|ka|ke|hai|h)\b/gi, " ")
-        .replace(/[?.,!]/g, "")
-        .replace(/\s+/g, " ")
-        .trim() || txt;
-
-      try {
-        const sRes = await fetch(
-          "https://wikipedia.org" +
-          encodeURIComponent(cleanQ) + "&format=json&origin=*"
-        );
-        const sData = await sRes.json();
-        const hit = sData && sData.query && sData.query.search && sData.query.search[0];
-        if (hit && hit.title) {
-          const sumRes = await fetch(
-            "https://wikipedia.org" + encodeURIComponent(hit.title)
-          );
-          const sumData = await sumRes.json();
-          if (sumData && sumData.extract) return sumData.extract;
-        }
-      } catch (e) {}
-
-      return "Is vishay par aur spasht shabd (jaise kisi desh, vyakti ya topic ka naam) likh kar puchein!";
-    }
 
     async function sendAiMsg() {
       const inp = document.getElementById("aiInput");
@@ -127,7 +79,37 @@
       renderAi();
 
       document.getElementById("aiStatus").innerText = "typing...";
-      const reply = await getSmartResponse(txt);
+      let reply = "";
+
+      const models = [
+        "meta-llama/llama-3.3-70b-instruct:free",
+        "google/gemma-3-27b-it:free",
+        "openrouter/auto"
+      ];
+
+      for (const m of models) {
+        try {
+          const res = await fetch("https://openrouter.ai", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + OPENROUTER_KEY
+            },
+            body: JSON.stringify({
+              model: m,
+              messages: [
+                { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Answer any question naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise." },
+                { role: "user", content: txt }
+              ]
+            })
+          });
+          const data = await res.json();
+          const ans = data?.choices?.[0]?.message?.content;
+          if (ans) { reply = ans; break; }
+        } catch (e) {}
+      }
+
+      if (!reply) reply = "Server busy, please send again.";
 
       const updated = JSON.parse(localStorage.getItem(AI_KEY) || "[]");
       updated.push({
