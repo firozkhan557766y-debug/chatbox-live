@@ -48,34 +48,35 @@ app.post("/api/ask_ai", async (req, res) => {
   const prompt = String((req.body && req.body.prompt) || "").trim();
   if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
 
-  const GEMINI_KEY = "AQ.Ab8RN6L1rVtpZTg-qWCJ2rBaO8PX77o_ZEdL-rViTSs_V6HDOw";
-  const url = "https://googleapis.com" + encodeURIComponent(GEMINI_KEY);
+  const k1 = "sk-or-v1-4967fc66d4485bd310b331d08ddfaa56";
+  const k2 = "b7a1e373c113385ec9bb9ca4442b2840";
 
   try {
-    const r = await fetch(url, {
+    const r = await fetch("https://openrouter.ai", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + (k1 + k2),
+        "HTTP-Referer": "https://railway.app",
+        "X-Title": "ChatBox"
+      },
       body: JSON.stringify({
-        contents: [{
-          role: "user",
-          parts: [{
-            text: "You are Smart AI inside ChatBox app. Reply naturally, warmly, and accurately in the exact language/style (Hindi, Hinglish, or English) the user speaks. Keep answers helpful and concise. User: " + prompt
-          }]
-        }]
+        model: "openrouter/free",
+        messages: [
+          { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
+          { role: "user", content: prompt }
+        ]
       })
     });
-    const rawText = await r.text();
-    let data = {};
-    try { data = JSON.parse(rawText); } catch (e) {
-      return res.json({ ok: true, reply: "Raw API status " + r.status + ": " + rawText.slice(0, 120) });
-    }
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const data = await r.json();
+    const reply = data?.choices?.[0]?.message?.content;
     if (reply) return res.json({ ok: true, reply });
     return res.json({ ok: true, reply: "API Info: " + (data?.error?.message || "Please try again.") });
   } catch (e) {
-    return res.json({ ok: true, reply: "Server error: " + e.message });
+    return res.json({ ok: true, reply: "Error: " + e.message });
   }
 });
+
 
 
 // === REAL OTP, SIGNUP & LOGIN APIs (100% MATCHED WITH INDEX.HTML) ===
