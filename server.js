@@ -102,6 +102,26 @@ app.post("/api/send_otp", (req, res) => {
     msg: "OTP Sent: " + otp
   });
 });
+app.post("/api/update_profile", (req, res) => {
+  const { phone, user, username, name, about, dp } = req.body || {};
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  const cleanUser = String(user || username || "").trim();
+
+  if (global.liveUsers) {
+    Object.values(global.liveUsers).forEach((u) => {
+      if ((cleanUser && (u.username === cleanUser || u.user === cleanUser)) || (cleanPhone && u.phone === cleanPhone)) {
+        if (name) u.name = name;
+        if (about) u.about = about;
+        if (dp) u.dp = dp;
+      }
+    });
+    if (typeof saveUsers === "function") saveUsers(global.liveUsers);
+  }
+  if (typeof io !== "undefined") {
+    io.emit("profile_updated", { phone: cleanPhone, user: cleanUser, name, about, dp });
+  }
+  res.json({ ok: true });
+});
 
 app.post("/api/signup", (req, res) => {
   const { name, user, username, phone, otp, pass, password } = req.body || {};
