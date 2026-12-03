@@ -93,7 +93,7 @@ global.otpStore = global.otpStore || {};
 
 app.post("/api/send_otp", (req, res) => {
   const rawPhone = req.body.phone || req.body.mobile || "";
-if  const phone = String(rawPhone).replace(/\D/g, "");
+ const phone = String(rawPhone).replace(/\D/g, "");
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   if (phone) global.otpStore[phone] = otp;
   res.json({
