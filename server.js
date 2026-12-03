@@ -69,24 +69,7 @@ app.use((req, res, next) => {
   next();
 });
 // Auto-inject live_call.js into EVERY HTML page automatically
-const fs = require("fs");
-const path = require("path");
-app.use((req, res, next) => {
-  if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
-    const file = req.path === "/" ? "index.html" : req.path.slice(1);
-    const fullPath = path.join(__dirname, file);
-    if (fs.existsSync(fullPath)) {
-      let html = fs.readFileSync(fullPath, "utf8");
-      const inject = `\n<script src="/socket.io/socket.io.js"></script>\n<script src="/live_call.js"></script>\n</body>`;
-      if (html.includes("</body>") && !html.includes("live_call.js")) {
-        html = html.replace("</body>", inject);
-      }
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return res.send(html);
-    }
-  }
-  next();
-});
+
 
 app.use(express.static(path.join(__dirname)));
 
