@@ -210,4 +210,25 @@
       cleanupCall(true);
     }
   };
+    // Auto-connect calls.html & for.html call buttons directly to 2-way WebRTC
+  window.startCall = function (name, type) {
+    const contacts = JSON.parse(localStorage.getItem("cb_contacts") || "[]");
+    const found = contacts.find(c => (c.name || "").toLowerCase() === String(name || "").toLowerCase());
+    const targetId = (found && (found.username || found.user || found.phone)) || name;
+    window.startLiveCall(targetId, name, type || "audio");
+  };
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-call], .call-audio, .call-video, #audioCallBtn, #videoCallBtn");
+    if (!btn) return;
+    const isVid = btn.dataset.call === "video" || btn.classList.contains("call-video") || btn.id === "videoCallBtn";
+    const peer = localStorage.getItem("cb_active_chat_user") || new URLSearchParams(location.search).get("user") || document.getElementById("chatPeerName")?.innerText || "";
+    const peerName = localStorage.getItem("cb_active_chat_name") || document.getElementById("chatPeerName")?.innerText || peer;
+    if (peer) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.startLiveCall(peer, peerName, isVid ? "video" : "audio");
+    }
+  }, true);
+  
 })();
