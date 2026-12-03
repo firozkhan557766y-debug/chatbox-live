@@ -187,7 +187,8 @@
       });
       socket.emit("search_live_users", "");
     }
-    socket.on("search_results", (list) => {
+    socket.on("search_live_results", (list) => {
+      
       if (Array.isArray(list) && list.length) {
         const others = list.filter(u => String(u.username || u.user || u.phone) !== myId);
         if (others.length) {
