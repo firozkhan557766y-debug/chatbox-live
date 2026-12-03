@@ -164,7 +164,35 @@ io.on("connection", (socket) => {
     socket.username = uname;
     saveUsers(global.liveUsers);
   });
+  // === REAL 2-WAY AUDIO & VIDEO CALL SIGNALING ===
+  socket.on("register_call_user", (userId) => {
+    if (userId) socket.join("call_" + String(userId).trim());
+  });
 
+  socket.on("call_offer", (data) => {
+    if (data && data.to) {
+      io.to("call_" + String(data.to).trim()).emit("incoming_call", data);
+    }
+  });
+
+  socket.on("call_answer", (data) => {
+    if (data && data.to) {
+      io.to("call_" + String(data.to).trim()).emit("call_answered", data);
+    }
+  });
+
+  socket.on("call_ice", (data) => {
+    if (data && data.to) {
+      io.to("call_" + String(data.to).trim()).emit("call_ice_candidate", data);
+    }
+  });
+
+  socket.on("call_end", (data) => {
+    if (data && data.to) {
+      io.to("call_" + String(data.to).trim()).emit("call_ended", data);
+    }
+  });
+  
   socket.on("search_live_users", (q) => {
     const query = (q || "").toLowerCase().replace("@", "").trim();
     const list = Object.values(global.liveUsers || {}).filter((u) => (u.username || "").includes(query) || (u.name || "").toLowerCase().includes(query));
