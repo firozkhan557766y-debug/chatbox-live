@@ -1,11 +1,39 @@
 (function () {
   if (window.__CB_LIVE_CALL_INIT__) return;
   window.__CB_LIVE_CALL_INIT__ = true;
+  const me = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
+  const myId = String(
+    me.username || me.user || me.phone || me.id ||
+    localStorage.getItem("cb_username") || localStorage.getItem("username") ||
+    localStorage.getItem("user") || localStorage.getItem("cb_phone") ||
+    localStorage.getItem("phone") || localStorage.getItem("cb_name") || ""
+  ).trim();
+  const myName = String(
+    me.name || localStorage.getItem("cb_name") || localStorage.getItem("name") ||
+    localStorage.getItem("fullName") || myId || "User"
+  ).trim();
 
-  const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
-  const myId = String(me.username || me.user || me.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "").trim();
-  const myName = me.name || localStorage.getItem("cb_name") || myId || "User";
+  if (myId) {
+    fetch("/api/quick_register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: myId, name: myName, phone: me.phone || myId })
+    }).catch(() => {});
+  }
 
+  fetch("/api/all_users")
+    .then(r => r.json())
+    .then(d => {
+      if (d && Array.isArray(d.users)) {
+        const others = d.users.filter(u => String(u.username || u.user || u.phone) !== myId);
+        if (others.length) {
+          localStorage.setItem("cb_contacts", JSON.stringify(others));
+          if (typeof renderCalls === "function") renderCalls();
+        }
+      }
+    }).catch(() => {});
+  
+  
   // Inject Call UI (Incoming Ring Popup + Live WebRTC Video/Audio Screen)
   const wrap = document.createElement("div");
   wrap.innerHTML = `
