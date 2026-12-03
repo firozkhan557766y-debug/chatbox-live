@@ -2,16 +2,15 @@
   if (window.__CB_LIVE_CALL_INIT__) return;
   window.__CB_LIVE_CALL_INIT__ = true;
   const me = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
-  const myId = String(
-    me.username || me.user || me.phone || me.id ||
+    const myId = String(
+    localStorage.getItem("chatbox_user") || me.username || me.user || me.phone ||
     localStorage.getItem("cb_username") || localStorage.getItem("username") ||
-    localStorage.getItem("user") || localStorage.getItem("cb_phone") ||
-    localStorage.getItem("phone") || localStorage.getItem("cb_name") || ""
+    localStorage.getItem("cb_phone") || localStorage.getItem("phone") || ""
   ).trim();
   const myName = String(
-    me.name || localStorage.getItem("cb_name") || localStorage.getItem("name") ||
-    localStorage.getItem("fullName") || myId || "User"
+    localStorage.getItem("chatbox_name") || me.name || localStorage.getItem("cb_name") || myId || "User"
   ).trim();
+  
 
   if (myId) {
     fetch("/api/quick_register", {
