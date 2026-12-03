@@ -93,7 +93,7 @@ global.otpStore = global.otpStore || {};
 
 app.post("/api/send_otp", (req, res) => {
   const rawPhone = req.body.phone || req.body.mobile || "";
-  const phone = String(rawPhone).replace(/\D/g, "");
+if  const phone = String(rawPhone).replace(/\D/g, "");
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   if (phone) global.otpStore[phone] = otp;
   res.json({
@@ -123,6 +123,27 @@ app.post("/api/update_profile", (req, res) => {
     io.emit("profile_updated", { phone: cleanPhone, user: cleanUser, name, about, dp });
   }
   res.json({ ok: true });
+});
+app.get("/api/all_users", (req, res) => {
+  const list = Object.values(global.liveUsers || {});
+  res.json({ ok: true, users: list });
+});
+
+app.post("/api/quick_register", (req, res) => {
+  const { id, name, phone } = req.body || {};
+  const cleanId = String(id || phone || name || "").trim();
+  if (!cleanId) return res.json({ ok: false });
+  global.liveUsers = global.liveUsers || {};
+  global.liveUsers[cleanId] = {
+    ...(global.liveUsers[cleanId] || {}),
+    username: cleanId,
+    user: cleanId,
+    name: String(name || cleanId).trim(),
+    phone: String(phone || cleanId).trim(),
+    online: true
+  };
+  if (typeof saveUsers === "function") saveUsers(global.liveUsers);
+  res.json({ ok: true, user: global.liveUsers[cleanId] });
 });
 
 app.post("/api/signup", (req, res) => {
