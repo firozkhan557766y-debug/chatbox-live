@@ -97,14 +97,17 @@
       renderUsers();
     }
 
-    function openChat(u) {
-      const id = u.username || u.user || u.phone;
-      const name = u.name || id;
+        function openChat(u) {
+      const id = String(u.username || u.user || u.phone || "").trim();
+      const name = String(u.name || id).trim();
+      localStorage.setItem("activeChatUser", id);
+      localStorage.setItem("activeChatName", name);
       localStorage.setItem("cb_active_chat_user", id);
       localStorage.setItem("cb_active_chat_name", name);
-      if (u.dp) localStorage.setItem("cb_active_chat_dp", u.dp);
+      if (u.dp) localStorage.setItem("activeChatDp", u.dp);
       location.href = "for.html?user=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(name);
-    }
+        }
+    
 
     function renderUsers() {
       const q = (document.getElementById("srchBox").value || "").toLowerCase().trim();
