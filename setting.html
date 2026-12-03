@@ -6,162 +6,215 @@
   <title>Settings</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #f0f2f5; color: #111b21; max-width: 100vw; overflow-x: hidden; padding-bottom: 30px; }
-    .hdr { position: sticky; top: 0; background: #008069; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.14); z-index: 50; }
-    .back-btn { background: none; border: none; color: #fff; cursor: pointer; display: flex; align-items: center; }
+    body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
+    .hdr-l { display: flex; align-items: center; gap: 14px; }
+    .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .hdr-title { font-size: 18px; font-weight: 700; }
 
-    /* Profile Card */
-    .prof-card { background: #ffffff; padding: 18px 16px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e9edef; margin-bottom: 10px; }
-    .dp-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; cursor: pointer; }
-    .dp-circle { width: 66px; height: 66px; border-radius: 50%; background: #008069; color: #fff; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .dp-circle img { width: 100%; height: 100%; object-fit: cover; }
-    .cam-badge { position: absolute; bottom: 0; right: 0; width: 24px; height: 24px; border-radius: 50%; background: #25d366; color: #fff; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    /* Top Profile Card */
+    .prof-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid #f0f2f5; cursor: pointer; }
+    .prof-card:active { background: #f5f6f6; }
+    .prof-dp { width: 62px; height: 62px; border-radius: 50%; background: #dfe5e7; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .prof-info { flex: 1; min-width: 0; }
-    .prof-name { font-size: 18px; font-weight: 700; color: #111b21; }
+    .prof-name { font-size: 18px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .prof-about { font-size: 13.5px; color: #667781; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .prof-id { font-size: 12px; color: #008069; font-weight: 600; margin-top: 2px; }
 
-    /* Settings Rows */
-    .sec-box { background: #ffffff; margin-bottom: 10px; }
-    .set-row { display: flex; align-items: center; gap: 16px; padding: 15px 18px; border-bottom: 1px solid #f5f6f6; cursor: pointer; }
+    /* Settings List */
+    .set-list { padding: 6px 0 30px; }
+    .set-row { display: flex; align-items: center; gap: 18px; padding: 15px 20px; cursor: pointer; }
     .set-row:active { background: #f5f6f6; }
-    .set-ic { color: #54656f; width: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .set-txt { flex: 1; }
-    .set-title { font-size: 15.5px; font-weight: 600; color: #111b21; }
-    .set-sub { font-size: 12.5px; color: #667781; margin-top: 2px; }
+    .set-ic { color: #667781; width: 24px; display: flex; justify-content: center; flex-shrink: 0; }
+    .set-mid { flex: 1; }
+    .set-title { font-size: 16px; color: #111b21; font-weight: 500; }
+    .set-sub { font-size: 13px; color: #667781; margin-top: 2px; }
 
-    /* Edit Modal */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 18px; }
-    .modal-card { background: #fff; width: 100%; max-width: 340px; border-radius: 16px; padding: 18px; }
-    .modal-card input { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 10px 0 14px; outline: none; }
-    .modal-card input:focus { border-color: #008069; }
-    .save-btn { width: 100%; background: #008069; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+    /* Sub-page Drawer */
+    #subDrawer { position: fixed; inset: 0; background: #fff; z-index: 40; display: none; flex-direction: column; }
+    .sub-body { padding: 16px 20px; flex: 1; overflow-y: auto; }
+    .opt-row { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #f0f2f5; font-size: 15.5px; }
+    .chk-box { width: 20px; height: 20px; accent-color: #00a884; }
+    .wall-swatches { display: flex; gap: 12px; margin-top: 12px; }
+    .swatch { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #cbd5e1; cursor: pointer; }
+    #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #111b21; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; display: none; z-index: 99; }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <button class="back-btn" onclick="location.href='third.html'">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-    </button>
-    <div class="hdr-title">Settings</div>
+  <div class="wa-hdr">
+    <div class="hdr-l">
+      <button class="ic-btn" onclick="location.href='third.html'">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <div class="hdr-title">Settings</div>
+    </div>
   </div>
 
   <!-- Profile Header -->
-  <div class="prof-card">
-    <label class="dp-wrap">
-      <div id="myDpBox" class="dp-circle">U</div>
-      <div class="cam-badge">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+  <div class="prof-card" onclick="location.href='profile.html'">
+    <div id="setDp" class="prof-dp">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="#8696a0"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+    </div>
+    <div class="prof-info">
+      <div id="setName" class="prof-name">ChatBox User</div>
+      <div id="setAbout" class="prof-about">Hey there! I am using ChatBox.</div>
+    </div>
+    <div style="color:#00a884;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
+    </div>
+  </div>
+
+  <!-- Settings Items -->
+  <div class="set-list">
+    <div class="set-row" onclick="openSub('Account')">
+      <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></div>
+      <div class="set-mid">
+        <div class="set-title">Account</div>
+        <div class="set-sub">Security notifications, change number</div>
       </div>
-      <input type="file" accept="image/*" style="display:none;" onchange="changeMyDp(this)" />
-    </label>
-    <div class="prof-info" onclick="openEditProfile()">
-      <div id="myNameText" class="prof-name">User</div>
-      <div id="myAboutText" class="prof-about">Hey there! I am using ChatBox.</div>
-      <div id="myHandleText" class="prof-id">@user</div>
-    </div>
-    <button onclick="openEditProfile()" style="background:none;border:none;color:#008069;cursor:pointer;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    </button>
-  </div>
-
-  <!-- WhatsApp Settings Options -->
-  <div class="sec-box">
-    <div class="set-row" onclick="openEditProfile()">
-      <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-      <div class="set-txt"><div class="set-title">Account &amp; Profile</div><div class="set-sub">Edit display name, about status, profile photo</div></div>
     </div>
 
-    <div class="set-row" onclick="toggleReadReceipts()">
+    <div class="set-row" onclick="openSub('Privacy')">
       <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <div class="set-txt"><div class="set-title">Privacy &amp; Read Receipts</div><div id="rrStatusSub" class="set-sub">Blue ticks: Enabled</div></div>
+      <div class="set-mid">
+        <div class="set-title">Privacy</div>
+        <div class="set-sub">Block contacts, disappearing messages</div>
+      </div>
     </div>
 
-    <div class="set-row" onclick="location.href='notifications.html'">
+    <div class="set-row" onclick="openSub('Chats')">
+      <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="set-mid">
+        <div class="set-title">Chats</div>
+        <div class="set-sub">Theme, wallpapers, chat history</div>
+      </div>
+    </div>
+
+    <div class="set-row" onclick="openSub('Notifications')">
       <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-      <div class="set-txt"><div class="set-title">Notifications</div><div class="set-sub">Chat requests, message &amp; call tones</div></div>
+      <div class="set-mid">
+        <div class="set-title">Notifications</div>
+        <div class="set-sub">Message, group & call tones</div>
+      </div>
     </div>
 
-    <div class="set-row" onclick="clearAppCache()">
+    <div class="set-row" onclick="openSub('Storage')">
       <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
-      <div class="set-txt"><div class="set-title">Storage &amp; Data</div><div class="set-sub">Free up temporary cache</div></div>
+      <div class="set-mid">
+        <div class="set-title">Storage and data</div>
+        <div class="set-sub">Network usage, auto-download</div>
+      </div>
+    </div>
+
+    <div class="set-row" onclick="openSub('Help')">
+      <div class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="set-mid">
+        <div class="set-title">Help</div>
+        <div class="set-sub">Help center, contact us, privacy policy</div>
+      </div>
+    </div>
+
+    <div class="set-row" onclick="logoutUser()">
+      <div class="set-ic" style="color:#dc2626;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+      <div class="set-mid">
+        <div class="set-title" style="color:#dc2626;">Log out</div>
+        <div class="set-sub">Sign out from this device</div>
+      </div>
     </div>
   </div>
 
-  <div class="sec-box">
-    <div class="set-row" onclick="logoutAccount()">
-      <div class="set-ic" style="color:#ef4444;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
-      <div class="set-txt"><div class="set-title" style="color:#ef4444;">Log out</div><div class="set-sub">Sign out from this device</div></div>
+  <!-- Sub-section Drawer -->
+  <div id="subDrawer">
+    <div class="wa-hdr">
+      <div class="hdr-l">
+        <button class="ic-btn" onclick="closeSub()">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <div id="subTitle" class="hdr-title">Account</div>
+      </div>
     </div>
+    <div id="subBody" class="sub-body"></div>
   </div>
 
-  <!-- Edit Profile Modal -->
-  <div id="editModal" class="modal-bg" onclick="this.style.display='none'">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="font-size:16.5px;margin-bottom:6px;">Edit Profile</h3>
-      <label style="font-size:12px;color:#667781;font-weight:700;">DISPLAY NAME</label>
-      <input type="text" id="inpEditName" placeholder="Your name" />
-      <label style="font-size:12px;color:#667781;font-weight:700;">ABOUT</label>
-      <input type="text" id="inpEditAbout" placeholder="Hey there! I am using ChatBox." />
-      <button class="save-btn" onclick="saveProfileChanges()">Save Changes</button>
-    </div>
-  </div>
+  <div id="toast"></div>
 
   <script>
-    function loadMyProfile() {
-      const name = localStorage.getItem("chatbox_name") || localStorage.getItem("userName") || "User";
-      const raw = localStorage.getItem("chatbox_username") || localStorage.getItem("userHandle") || name;
-      const user = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
-      const about = localStorage.getItem("cb_my_about") || "Hey there! I am using ChatBox.";
-      const dp = localStorage.getItem("cb_my_dp");
+    const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
+    document.getElementById("setName").innerText = me.name || localStorage.getItem("cb_name") || "ChatBox User";
+    document.getElementById("setAbout").innerText = me.about || localStorage.getItem("cb_about") || "Hey there! I am using ChatBox.";
+    const dp = me.dp || localStorage.getItem("cb_dp");
+    if (dp) document.getElementById("setDp").innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;" />`;
 
-      document.getElementById("myNameText").innerText = name;
-      document.getElementById("myAboutText").innerText = about;
-      document.getElementById("myHandleText").innerText = "@" + user;
-      const dpBox = document.getElementById("myDpBox");
-      dpBox.innerHTML = dp ? `<img src="${dp}" />` : name.charAt(0).toUpperCase();
-
-      const rr = localStorage.getItem("cb_read_receipts") !== "off";
-      document.getElementById("rrStatusSub").innerText = "Blue ticks: " + (rr ? "Enabled" : "Disabled");
-    }
-    loadMyProfile();
-
-    function openEditProfile() {
-      document.getElementById("inpEditName").value = localStorage.getItem("chatbox_name") || "";
-      document.getElementById("inpEditAbout").value = localStorage.getItem("cb_my_about") || "Hey there! I am using ChatBox.";
-      document.getElementById("editModal").style.display = "flex";
+    function toast(m) {
+      const t = document.getElementById("toast");
+      t.innerText = m; t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2000);
     }
 
-    function saveProfileChanges() {
-      const n = document.getElementById("inpEditName").value.trim();
-      const a = document.getElementById("inpEditAbout").value.trim();
-      if (n) { localStorage.setItem("chatbox_name", n); localStorage.setItem("userName", n); }
-      if (a) localStorage.setItem("cb_my_about", a);
-      const user = (localStorage.getItem("chatbox_username") || n).toLowerCase().replace(/[^a-z0-9_]/g, "");
-      if (window.socket && n && user) window.socket.emit("register_live_user", { name: n, username: user });
-      document.getElementById("editModal").style.display = "none";
-      loadMyProfile();
+    function openSub(sec) {
+      document.getElementById("subTitle").innerText = sec;
+      const body = document.getElementById("subBody");
+      const prefs = JSON.parse(localStorage.getItem("cb_prefs") || '{"receipts":true,"enterSend":true,"tones":true,"autoDl":true,"wall":"#efeae2"}');
+
+      if (sec === "Account") {
+        body.innerHTML = `
+          <div class="opt-row"><span>Security notifications</span><input type="checkbox" class="chk-box" checked onchange="toast('Saved')" /></div>
+          <div class="opt-row"><span>Two-step verification PIN</span><button style="background:#00a884;color:#fff;border:none;padding:6px 14px;border-radius:16px;font-weight:700;" onclick="toast('2FA Enabled')">Enable</button></div>
+          <div class="opt-row"><span>Registered Phone</span><span style="color:#667781;">${me.phone || localStorage.getItem("cb_phone") || "Verified"}</span></div>
+        `;
+      } else if (sec === "Privacy") {
+        body.innerHTML = `
+          <div class="opt-row"><span>Last seen & online</span><span style="color:#008069;font-weight:600;">Everyone</span></div>
+              <div class="opt-row"><span>Profile photo</span><span style="color:#008069;font-weight:600;">Everyone</span></div>
+          <div class="opt-row"><span>Read receipts (Blue ticks)</span><input type="checkbox" class="chk-box" ${prefs.receipts?'checked':''} onchange="savePref('receipts',this.checked)" /></div>
+        `;
+      } else if (sec === "Chats") {
+        body.innerHTML = `
+          <div class="opt-row"><span>Enter is send</span><input type="checkbox" class="chk-box" ${prefs.enterSend?'checked':''} onchange="savePref('enterSend',this.checked)" /></div>
+          <div style="padding:15px 0;">
+            <div style="font-size:15.5px;margin-bottom:6px;">Chat Wallpaper Color</div>
+            <div class="wall-swatches">
+              ${["#efeae2","#dcfce7","#e0f2fe","#fce7f3","#1e293b"].map(c => `<div class="swatch" style="background:${c};" onclick="savePref('wall','${c}')"></div>`).join("")}
+            </div>
+          </div>
+        `;
+      } else if (sec === "Notifications") {
+        body.innerHTML = `
+          <div class="opt-row"><span>Conversation tones</span><input type="checkbox" class="chk-box" ${prefs.tones?'checked':''} onchange="savePref('tones',this.checked)" /></div>
+          <div class="opt-row"><span>Vibrate on incoming message</span><input type="checkbox" class="chk-box" checked onchange="toast('Updated')" /></div>
+        `;
+      } else if (sec === "Storage") {
+        body.innerHTML = `
+          <div class="opt-row"><span>Auto-download photos on mobile data</span><input type="checkbox" class="chk-box" ${prefs.autoDl?'checked':''} onchange="savePref('autoDl',this.checked)" /></div>
+          <div class="opt-row"><span>Clear local cache</span><button style="background:#fee2e2;color:#dc2626;border:none;padding:6px 14px;border-radius:16px;font-weight:700;" onclick="toast('Cache cleared')">Clear</button></div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div style="padding:20px 0;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:#008069;">ChatBox Messenger</div>
+            <div style="font-size:13.5px;color:#667781;margin-top:6px;">Version 2.26.12 • End-to-end Live Sync</div>
+          </div>
+        `;
+      }
+      document.getElementById("subDrawer").style.display = "flex";
     }
 
-    function changeMyDp(inp) {
-      const f = inp.files && inp.files;
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { localStorage.setItem("cb_my_dp", r.result); loadMyProfile(); };
-      r.readAsDataURL(f);
+    function savePref(k, v) {
+      const prefs = JSON.parse(localStorage.getItem("cb_prefs") || "{}");
+      prefs[k] = v;
+      localStorage.setItem("cb_prefs", JSON.stringify(prefs));
+      toast("Setting saved");
     }
-function toggleReadReceipts() {
-const cur = localStorage.getItem("cb_read_receipts") !== "off";
-localStorage.setItem("cb_read_receipts", cur ? "off" : "on");
-loadMyProfile();
-}
-function clearAppCache() {
-alert("Temporary cache cleared! Your chats and account are safe.");
-}
-function logoutAccount() {
-localStorage.removeItem("chatbox_username");
-localStorage.removeItem("userHandle");
-location.href = "index.html";
+
+    function closeSub() {
+      document.getElementById("subDrawer").style.display = "none";
     }
-    
+
+    function logoutUser() {
+      localStorage.removeItem("cb_user");
+      localStorage.removeItem("cb_logged_in");
+      location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
