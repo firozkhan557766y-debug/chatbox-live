@@ -125,9 +125,20 @@ app.post("/api/update_profile", (req, res) => {
   res.json({ ok: true });
 });
 app.get("/api/all_users", (req, res) => {
-  const list = Object.values(global.liveUsers || {});
-  res.json({ ok: true, users: list });
+  let fileUsers = {};
+  try {
+    const uPath = path.join(__dirname, "users.json");
+    if (fs.existsSync(uPath)) {
+      const parsed = JSON.parse(fs.readFileSync(uPath, "utf8") || "{}");
+      fileUsers = Array.isArray(parsed)
+        ? Object.fromEntries(parsed.map((u, i) => [u.phone || u.username || i, u]))
+        : parsed;
+    }
+  } catch (e) {}
+  const merged = { ...fileUsers, ...(global.liveUsers || {}) };
+  res.json({ ok: true, users: Object.values(merged) });
 });
+
 
 app.post("/api/quick_register", (req, res) => {
   const { id, name, phone } = req.body || {};
