@@ -148,7 +148,27 @@
   if (socket) {
     if (myId) socket.emit("register_call_user", myId);
     socket.on("connect", () => { if (myId) socket.emit("register_call_user", myId); });
-
+    // Auto-register current user into live directory & sync contacts
+    if (myId) {
+      socket.emit("register_live_user", {
+        username: myId,
+        user: myId,
+        name: myName,
+        phone: me.phone || myId,
+        dp: me.dp || localStorage.getItem("cb_dp") || ""
+      });
+      socket.emit("search_live_users", "");
+    }
+    socket.on("search_results", (list) => {
+      if (Array.isArray(list) && list.length) {
+        const others = list.filter(u => String(u.username || u.user || u.phone) !== myId);
+        if (others.length) {
+          localStorage.setItem("cb_contacts", JSON.stringify(others));
+          if (typeof renderCalls === "function") renderCalls();
+        }
+      }
+    });
+    
     socket.on("incoming_call", (data) => {
       incomingData = data;
       peerId = String(data.from || "").trim();
