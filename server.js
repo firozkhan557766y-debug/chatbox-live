@@ -202,6 +202,25 @@ io.on("connection", (socket) => {
   socket.on("register_call_user", (userId) => {
     if (userId) socket.join("call_" + String(userId).trim());
   });
+    socket.on("join_chat_room", (uid) => {
+    const clean = String(uid || "").replace(/\D/g, "");
+    if (clean) socket.join("chat_" + clean);
+  });
+
+  socket.on("private_message", (m) => {
+    if (!m) return;
+    const toClean = String(m.to || "").replace(/\D/g, "");
+    const fromClean = String(m.from || "").replace(/\D/g, "");
+    if (toClean) io.to("chat_" + toClean).emit("receive_private_message", { ...m, from: fromClean || m.from });
+  });
+
+  socket.on("send_read_receipt", (d) => {
+    if (!d) return;
+    const toClean = String(d.to || "").replace(/\D/g, "");
+    const fromClean = String(d.from || "").replace(/\D/g, "");
+    if (toClean) io.to("chat_" + toClean).emit("receive_read_receipt", { ...d, from: fromClean || d.from });
+  });
+  
 
   socket.on("call_offer", (data) => {
     if (data && data.to) {
