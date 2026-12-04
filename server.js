@@ -53,7 +53,7 @@ app.post("/api/ask_ai", async (req, res) => {
   try {
     const prompt = String((req.body && req.body.prompt) || "").trim();
     if (!prompt) return res.json({ ok: true, reply: "Kuch likh kar bhejein!" });
-    const k1 = "sk-or-v1-a8925be318b1c806a5c14f3d67312e5e";
+        const k1 = "sk-or-v1-a8925be318b1c806a5c14f3d67312e5e";
     const k2 = "6f16d4375741086b5eddecf6c4a0a5e9";
     const r = await fetch("https://openrouter.ai", {
       method: "POST",
@@ -71,6 +71,7 @@ app.post("/api/ask_ai", async (req, res) => {
         ]
       })
     });
+    
     const raw = await r.text();
     let data = {};
     try { data = JSON.parse(raw); } catch (e) { return res.json({ ok: true, reply: "Please try again." }); }
