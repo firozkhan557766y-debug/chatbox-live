@@ -531,7 +531,7 @@
     }
         // Fail-safe direct Send Button & Socket Bridge
     
-        function directSendNow() {
+            function directSendNow() {
       const inp = document.getElementById("waInput");
       const txt = inp ? inp.value.trim() : "";
       if (!txt) return;
@@ -542,10 +542,21 @@
       list.push({ html: txt, side: "out", time: t, seen: false });
       localStorage.setItem(key, JSON.stringify(list));
 
-      const area = document.getElementById("chatArea");
-      if (area) {
-        area.insertAdjacentHTML("beforeend", `<div class="msg-row out">${txt}<span style="font-size:10.5px;opacity:0.65;margin-left:6px;">${t} ✓</span></div>`);
-        area.scrollTop = area.scrollHeight;
+      // Save thread to third.html chat list so it NEVER disappears on back
+      const threads = JSON.parse(localStorage.getItem("cb_chat_threads") || "[]");
+      const idx = threads.findIndex(x => String(x.user) === String(peerUser));
+      const entry = { user: peerUser, name: peerName, lastMsg: txt, time: t, unread: 0 };
+      if (idx > -1) threads[idx] = entry; else threads.unshift(entry);
+      localStorage.setItem("cb_chat_threads", JSON.stringify(threads));
+
+      if (typeof renderAllBubbles === "function") {
+        renderAllBubbles();
+      } else {
+        const area = document.getElementById("chatArea");
+        if (area) {
+          area.insertAdjacentHTML("beforeend", `<div style="align-self:flex-end;background:#d9fdd3;color:#111b21;padding:8px 12px;border-radius:12px 12px 0 12px;margin:4px 0;max-width:78%;box-shadow:0 1px 1px rgba(0,0,0,0.12);">${txt}<span style="font-size:10.5px;color:#667781;margin-left:6px;">${t} ✓</span></div>`);
+          area.scrollTop = area.scrollHeight;
+        }
       }
 
       if (window.socket && peerUser) {
@@ -560,7 +571,9 @@
       }
       inp.value = "";
       inp.focus();
-        }
+    }
+    if (typeof renderAllBubbles === "function") renderAllBubbles();
+    
     
   </script>
 </body>
