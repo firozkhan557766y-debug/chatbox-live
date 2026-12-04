@@ -185,401 +185,35 @@
   </div>
 
   <script>
-    const TICK_BLUE = `<svg class="wa-tick-svg" width="16" height="11" viewBox="0 0 16 11"><path d="M11.071.653a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-2.405-2.272a.463.463 0 0 0-.336-.146.47.47 0 0 0-.343.146l-.311.31a.445.445 0 0 0-.14.337c0 .136.047.25.14.343l2.996 2.996a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273zm4.316 0a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-1.2-1.134-.65.79 1.662 1.66a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273z" fill="#53bdeb"/></svg>`;
-    const TICK_GRAY = `<svg class="wa-tick-svg" width="16" height="11" viewBox="0 0 16 11"><path d="M11.071.653a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-2.405-2.272a.463.463 0 0 0-.336-.146.47.47 0 0 0-.343.146l-.311.31a.445.445 0 0 0-.14.337c0 .136.047.25.14.343l2.996 2.996a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273zm4.316 0a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-1.2-1.134-.65.79 1.662 1.66a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273z" fill="#8696a0"/></svg>`;
+      
+    const q = new URLSearchParams(location.search);
+    const peerUser = String(q.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").trim();
+    const peerName = String(q.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peerUser || "Chat").trim();
+    const myUser = String(localStorage.getItem("chatbox_user") || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "me").trim();
+    const myName = String(localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || myUser).trim();
 
-        const _q = new URLSearchParams(location.search);
-    const peerUser = (_q.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").trim();
-    const peerName = (_q.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peerUser || "Chat User").trim();
-    const meObj = JSON.parse(localStorage.getItem("cb_user") || "{}");
-    const myName = (localStorage.getItem("chatbox_name") || meObj.name || localStorage.getItem("cb_name") || "Me").trim();
-    const myUser = (localStorage.getItem("chatbox_user") || meObj.username || meObj.user || meObj.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "").trim();
-
-    let isPeerOnline = false, activeReply = null;
-    document.getElementById("peerTitle").innerText = peerName;
-    document.getElementById("peerDp").innerText = (peerName || "U")[0].toUpperCase();
-    
-
-    function syncViewport() {
-      const shell = document.getElementById("appShell");
-      if (window.visualViewport) { shell.style.top = window.visualViewport.offsetTop + "px"; shell.style.height = window.visualViewport.height + "px"; }
-      else { shell.style.height = window.innerHeight + "px"; }
-      const area = document.getElementById("chatArea");
-      area.scrollTop = area.scrollHeight;
-    }
-    if (window.visualViewport) { window.visualViewport.addEventListener("resize", syncViewport); window.visualViewport.addEventListener("scroll", syncViewport); }
-
-    function applyPrefs() {
-      const w = localStorage.getItem("cb_wall_" + peerUser);
-      const s = document.getElementById("appShell");
-      if (w) { if (w.startsWith("data:")) s.style.backgroundImage = `url('${w}')`; else { s.style.backgroundImage = "none"; s.style.backgroundColor = w; } }
-      const blk = JSON.parse(localStorage.getItem("cb_blocked") || "[]").includes(peerUser);
-      document.getElementById("blockMenuLabel").innerText = blk ? "Unblock" : "Block";
-      document.getElementById("waFootBar").style.display = blk ? "none" : "flex";
-    }
-    applyPrefs();
-
-    const chatKey = "cb_real_chat_" + peerUser;
-
-             function renderAllBubbles() {
-      const area = document.getElementById("chatArea");
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      area.innerHTML = "";
-      list.forEach((m, idx) => {
-        const row = document.createElement("div");
-        const isSel = selectedIndices.has(idx);
-        row.className = "msg-row " + (m.side === "out" ? "msg-out" : "msg-in") + (isSel ? " selected" : "");
-        const quoteHtml = m.replyTo
-          ? `<div class="quoted-box" onclick="event.stopPropagation();jumpToQuotedMsg(${m.replyTo.idx || 0})"><b>${m.replyTo.sender}</b><br>${m.replyTo.text}</div>`
-          : "";
-        const tickHtml = m.side === "out" ? (m.seen || isPeerOnline ? TICK_BLUE : TICK_GRAY) : "";
-        const reactHtml = m.reaction ? `<div class="react-pill">${m.reaction}</div>` : "";
-        row.innerHTML = `${quoteHtml}${m.html}<span class="msg-foot">${m.time}${tickHtml}</span>${reactHtml}`;
-
-        let startX = 0, pressTimer = null, longPressed = false;
-
-        row.addEventListener("touchstart", function (e) {
-          if (!e.touches || !e.touches[0]) return;
-          longPressed = false;
-          startX = e.touches[0].clientX;
-          pressTimer = setTimeout(function () {
-            longPressed = true;
-            toggleSelectMsg(idx);
-          }, 420);
-        }, { passive: true });
-
-        row.addEventListener("touchmove", function (e) {
-          if (!e.touches || !e.touches[0]) return;
-          const dx = e.touches[0].clientX - startX;
-          if (Math.abs(dx) > 10) clearTimeout(pressTimer);
-          if (selectedIndices.size === 0 && dx > 0 && dx < 85) {
-            row.style.transform = "translateX(" + dx + "px)";
-          }
-        }, { passive: true });
-
-        row.addEventListener("touchend", function (e) {
-          clearTimeout(pressTimer);
-          row.style.transform = "translateX(0px)";
-          if (longPressed) return;
-          const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
-          const dx = endX - startX;
-
-          if (selectedIndices.size > 0 && Math.abs(dx) < 12) {
-            toggleSelectMsg(idx);
-            return;
-          }
-          if (selectedIndices.size === 0 && dx > 42) {
-            triggerReplyFor(idx);
-          }
-        });
-
-        row.addEventListener("contextmenu", function (e) {
-          e.preventDefault();
-        });
-
-        area.appendChild(row);
-      });
-      area.scrollTop = area.scrollHeight;
+    if (peerUser) {
+      localStorage.setItem("activeChatUser", peerUser);
+      localStorage.setItem("activeChatName", peerName);
     }
 
-    function toggleSelectMsg(idx) {
-      if (selectedIndices.has(idx)) selectedIndices.delete(idx);
-      else selectedIndices.add(idx);
+    // Set Header Name & DP cleanly
+    const titleEl = document.getElementById("peerTitle");
+    const dpEl = document.getElementById("peerDp");
+    const subEl = document.getElementById("peerSub");
+    if (titleEl) titleEl.innerText = peerName;
+    if (dpEl) dpEl.innerText = (peerName || "U")[0].toUpperCase();
+    if (subEl) subEl.innerText = "online";
 
-      if (selectedIndices.size === 0) {
-        clearSelection();
-        return;
-      }
-      document.getElementById("normalHeader").style.display = "none";
-      const bar = document.getElementById("selectActionBar");
-      bar.style.display = "flex";
-      bar.querySelector("span").innerText = selectedIndices.size;
-      document.getElementById("reactBar").style.display = selectedIndices.size === 1 ? "flex" : "none";
-      renderAllBubbles();
-    }
+    const chatKey = "cb_real_chat_" + (peerUser || "default");
 
-    function clearSelection() {
-      selectedIndices.clear();
-      document.getElementById("selectActionBar").style.display = "none";
-      document.getElementById("reactBar").style.display = "none";
-      document.getElementById("normalHeader").style.display = "flex";
-      renderAllBubbles();
-    }
-
-    function triggerReplyFor(idx) {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      const m = list[idx];
-      if (!m) return;
-      const tmp = document.createElement("div");
-      tmp.innerHTML = m.html;
-      activeReply = { idx: idx, sender: m.side === "out" ? myName : peerName, text: (tmp.innerText || "Photo").slice(0, 60) };
-      document.getElementById("replySenderLabel").innerText = activeReply.sender;
-      document.getElementById("replyTextLabel").innerText = activeReply.text;
-      document.getElementById("replyBar").style.display = "flex";
-      document.getElementById("waInput").focus();
-    }
-
-    function cancelReply() { activeReply = null; document.getElementById("replyBar").style.display = "none"; }
-
-    function replySelectedMsg() {
-      if (selectedIndices.size === 1) {
-        const firstIdx = Array.from(selectedIndices)[0];
-        triggerReplyFor(firstIdx);
-      }
-      clearSelection();
-    }
-
-    function copySelectedMsg() {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      const texts = Array.from(selectedIndices).sort((a, b) => a - b).map(i => {
-        if (!list[i]) return "";
-        const d = document.createElement("div"); d.innerHTML = list[i].html;
-        return d.innerText;
-      }).filter(Boolean);
-      if (texts.length && navigator.clipboard) navigator.clipboard.writeText(texts.join("\n"));
-      clearSelection();
-    }
-
-    function shareSelectedMsg() {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      const texts = Array.from(selectedIndices).sort((a, b) => a - b).map(i => {
-        if (!list[i]) return "";
-        const d = document.createElement("div"); d.innerHTML = list[i].html;
-        return d.innerText;
-      }).filter(Boolean);
-      if (texts.length && navigator.share) navigator.share({ text: texts.join("\n") }).catch(() => {});
-      clearSelection();
-    }
-
-    function deleteSelectedMsg() {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      localStorage.setItem(chatKey, JSON.stringify(list.filter((_, idx) => !selectedIndices.has(idx))));
-      clearSelection();
-    }
-
-    function applyReaction(emoji) {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      if (selectedIndices.size === 1) {
-        const onlyIdx = Array.from(selectedIndices)[0];
-        if (list[onlyIdx]) {
-          list[onlyIdx].reaction = list[onlyIdx].reaction === emoji ? "" : emoji;
-          localStorage.setItem(chatKey, JSON.stringify(list));
-          if (window.socket) window.socket.emit("message_reaction", { to: peerUser, from: myUser, msgIndex: onlyIdx, emoji: list[onlyIdx].reaction });
-        }
-      }
-      clearSelection();
-    }
-
-    function jumpToQuotedMsg(targetIdx) {
-      const rows = document.querySelectorAll("#chatArea .msg-row");
-      const target = rows[targetIdx];
-      if (!target) return;
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-      target.style.backgroundColor = "#fde047";
-      setTimeout(() => { target.style.backgroundColor = ""; }, 1100);
-    }
-
-    renderAllBubbles();
-    
-
-
-
-    function pushMessage(html, side, plainSummary, mediaData = null) {
-      const now = new Date();
-      const t = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const dateTag = now.toLocaleDateString([], { day: "2-digit", month: "short" }) + ", " + t;
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      list.push({ html, side, time: t, seen: isPeerOnline, replyTo: activeReply });
-      localStorage.setItem(chatKey, JSON.stringify(list));
-      if (window.cbSaveFriendCard) window.cbSaveFriendCard(peerUser, peerName, plainSummary, dateTag);
-      if (side === "out" && window.socket) {
-        window.socket.emit("private_message", { from: myUser, fromName: myName, to: peerUser, text: plainSummary, media: mediaData, time: t });
-      }
-      cancelReply();
-      renderAllBubbles();
-    }
-
-    function sendChat() {
-      const inp = document.getElementById("waInput");
-      const txt = inp.value.trim();
-      if (!txt) return;
-      pushMessage(txt, "out", txt);
-      inp.value = "";
-    }
-
-    function sendPhotoFile(inp) {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const imgHtml = `<img src="${r.result}" style="max-width:215px;border-radius:8px;display:block;margin-bottom:3px;" />`;
-        pushMessage(imgHtml, "out", "Photo", r.result);
-      };
-      r.readAsDataURL(f);
-    }
-
-    function sendDocFile(inp) {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      pushMessage(`Document: ${f.name}`, "out", `Document: ${f.name}`);
-    }
-
-    function sendLocation() { pushMessage("Live Location Shared", "out", "Live Location Shared"); }
-    function toggleWaMenu(e) { e.stopPropagation(); const d = document.getElementById("waDropdown"); d.style.display = d.style.display === "block" ? "none" : "block"; }
-    function toggleAttach(e) { e.stopPropagation(); const s = document.getElementById("attachSheet"); s.style.display = s.style.display === "grid" ? "none" : "grid"; }
-    document.addEventListener("click", () => { document.getElementById("waDropdown").style.display = "none"; document.getElementById("attachSheet").style.display = "none"; });
-    function openContactModal() { document.getElementById("cmDp").innerText = peerName.charAt(0).toUpperCase(); document.getElementById("cmName").innerText = peerName; document.getElementById("cmUser").innerText = "@" + peerUser; document.getElementById("contactModal").style.display = "flex"; }
-    function openWallpaperModal() { document.getElementById("wallpaperModal").style.display = "flex"; }
-    function setWall(c) { localStorage.setItem("cb_wall_" + peerUser, c); applyPrefs(); document.getElementById("wallpaperModal").style.display = "none"; }
-    function setWallImg(inp) { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { localStorage.setItem("cb_wall_" + peerUser, r.result); applyPrefs(); document.getElementById("wallpaperModal").style.display = "none"; }; r.readAsDataURL(f); }
-    function clearCurrentChat() { localStorage.removeItem(chatKey); renderAllBubbles(); }
-    function toggleBlockUser() { let a = JSON.parse(localStorage.getItem("cb_blocked") || "[]"); a = a.includes(peerUser) ? a.filter(x => x !== peerUser) : [...a, peerUser]; localStorage.setItem("cb_blocked", JSON.stringify(a)); applyPrefs(); }
-
-    const seenIds = new Set();
-    setInterval(() => {
-      if (window.socket) window.socket.emit("search_live_users", peerUser);
-      const inboxKey = "cb_final_msgs_" + peerUser;
-      const unread = JSON.parse(localStorage.getItem(inboxKey) || "[]");
-      if (unread.length) {
-        localStorage.removeItem(inboxKey);
-        unread.forEach(m => {
-          const sig = m.id || (m.text + m.time);
-          if (!seenIds.has(sig)) {
-            seenIds.add(sig);
-            const h = m.media ? `<img src="${m.media}" style="max-width:215px;border-radius:8px;display:block;margin-bottom:3px;" />` : m.text;
-            pushMessage(h, "in", m.text);
-          }
-        });
-      }
-      if (window.socket && !window.socket._v15Rx) {
-        window.socket._v15Rx = true;
-        window.socket.on("search_live_results", (list) => {
-          const found = (list || []).find(u => u.username === peerUser);
-          const wasOnline = isPeerOnline;
-          isPeerOnline = Boolean(found && found.online);
-          document.getElementById("peerSub").innerText = isPeerOnline ? "online" : "@" + peerUser + " • last seen recently";
-          if (isPeerOnline && !wasOnline) {
-            const hist = JSON.parse(localStorage.getItem(chatKey) || "[]").map(x => ({ ...x, seen: true }));
-            localStorage.setItem(chatKey, JSON.stringify(hist));
-            renderAllBubbles();
-          }
-        });
-        window.socket.on("receive_private_message", (m) => {
-          if (m && m.from && m.from.toLowerCase().replace("@", "") === peerUser) {
-            localStorage.removeItem(inboxKey);
-            const sig = m.id || (m.text + m.time);
-            if (!seenIds.has(sig)) {
-              seenIds.add(sig);
-              const h = m.media ? `<img src="${m.media}" style="max-width:215px;border-radius:8px;display:block;margin-bottom:3px;" />` : m.text;
-              pushMessage(h, "in", m.text);
-            }
-          }
-        });
-                window.socket.on("receive_reaction", (d) => {
-          if (d && d.from && d.from.toLowerCase().replace("@", "") === peerUser) {
-            const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-            if (list[d.msgIndex]) { list[d.msgIndex].reaction = d.emoji; localStorage.setItem(chatKey, JSON.stringify(list)); renderAllBubbles(); }
-          }
-        });
-        
-        window.socket.on("call_answered", async (d) => { if (pc && d.answer) await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); startCallClock(); });
-        window.socket.on("ice_candidate", async (d) => { if (pc && d.candidate) try { await pc.addIceCandidate(new RTCIceCandidate(d.candidate)); } catch (e) {} });
-        window.socket.on("call_ended", () => hangupCall(false));
-      }
-    }, 800);
-
-    let pc = null, localStream = null, callSec = 0, callClockInt = null;
-    function startCallClock() {
-      callSec = 0; clearInterval(callClockInt);
-      callClockInt = setInterval(() => {
-        callSec++;
-        const mm = String(Math.floor(callSec / 60)).padStart(2, "0");
-        const ss = String(callSec % 60).padStart(2, "0");
-        document.getElementById("callTimer").innerText = `${mm}:${ss}`;
-      }, 1000);
-    }
-    async function startLiveCall(type) {
-            document.getElementById("activeCallOverlay").style.display = "flex";
-      document.getElementById("callPeerName").innerText = peerName;
-      document.getElementById("callAvatar").innerText = peerName.charAt(0).toUpperCase();
-      document.getElementById("callTypeLabel").innerText = type === "video" ? "WHATSAPP VIDEO CALL" : "WHATSAPP VOICE CALL";
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
-        if (type === "video") { const lv = document.getElementById("localVideo"); lv.style.display = "block"; lv.srcObject = localStream; }
-        pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:://google.com" }] });
-        localStream.getTracks().forEach(tr => pc.addTrack(tr, localStream));
-        pc.ontrack = (ev) => {
-          if (type === "video") { const rv = document.getElementById("remoteVideo"); rv.style.display = "block"; rv.srcObject = ev.streams[0]; }
-          else { document.getElementById("remoteAudio").srcObject = ev.streams[0]; }
-        };
-        pc.onicecandidate = (ev) => { if (ev.candidate && window.socket) window.socket.emit("ice_candidate", { to: peerUser, candidate: ev.candidate }); };
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        if (window.socket) window.socket.emit("call_user", { from: myUser, fromName: myName, to: peerUser, type, offer });
-      } catch (e) { document.getElementById("callTimer").innerText = "Ringing..."; }
-    }
-    function toggleMicTrack(btn) { btn.classList.toggle("active"); if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = !btn.classList.contains("active")); }
-    function toggleCamTrack(btn) { btn.classList.toggle("active"); if (localStream) localStream.getVideoTracks().forEach(t => t.enabled = !btn.classList.contains("active")); }
-    function hangupCall(notify = true) {
-      clearInterval(callClockInt);
-      if (notify && window.socket) window.socket.emit("end_call", { to: peerUser });
-      if (localStream) localStream.getTracks().forEach(t => t.stop());
-      if (pc) pc.close();
-      document.getElementById("activeCallOverlay").style.display = "none";
-      document.getElementById("remoteVideo").style.display = "none";
-      document.getElementById("localVideo").style.display = "none";
-    }
-        // Fail-safe direct Send Button & Socket Bridge
-    
-            function directSendNow() {
-      const inp = document.getElementById("waInput");
-      const txt = inp ? inp.value.trim() : "";
-      if (!txt) return;
-
-      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const key = "cb_real_chat_" + (peerUser || "default");
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
-      list.push({ html: txt, side: "out", time: t, seen: false });
-      localStorage.setItem(key, JSON.stringify(list));
-
-      // Save thread to third.html chat list so it NEVER disappears on back
-      const threads = JSON.parse(localStorage.getItem("cb_chat_threads") || "[]");
-      const idx = threads.findIndex(x => String(x.user) === String(peerUser));
-      const entry = { user: peerUser, name: peerName, lastMsg: txt, time: t, unread: 0 };
-      if (idx > -1) threads[idx] = entry; else threads.unshift(entry);
-      localStorage.setItem("cb_chat_threads", JSON.stringify(threads));
-
-                  const msgId = "m_" + Date.now();
-      const key = "cb_real_chat_" + (peerUser || "default");
-      const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      if (saved.length) {
-        saved[saved.length - 1].id = msgId;
-        saved[saved.length - 1].status = "sent";
-        localStorage.setItem(key, JSON.stringify(saved));
-      }
-      paintChatClean();
-
-      if (window.socket && peerUser) {
-        window.socket.emit("private_message", {
-          id: msgId,
-          to: peerUser,
-          from: myUser || "user",
-          fromName: myName || "User",
-          text: txt,
-          time: t
-        });
-      }
-      inp.value = "";
-      inp.focus();
-    }
-
-    function paintChatClean() {
+    function renderChat() {
       const area = document.getElementById("chatArea");
       if (!area) return;
-      const key = "cb_real_chat_" + (peerUser || "default");
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
       area.style.display = "flex";
       area.style.flexDirection = "column";
+      area.style.padding = "12px";
       area.innerHTML = list.map(m => {
         const isOut = m.side === "out";
         const isRead = m.status === "read" || m.seen === true;
@@ -590,12 +224,54 @@
       area.scrollTop = area.scrollHeight;
     }
 
-    // Load full chat immediately & keep it painted even after old scripts run
-    paintChatClean();
-    setTimeout(paintChatClean, 250);
-    setTimeout(paintChatClean, 900);
+    function directSendNow() {
+      const inp = document.getElementById("waInput");
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
 
-    // Live incoming message + Real Blue Tick Read Receipt sync
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const msgId = "m_" + Date.now();
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      list.push({ id: msgId, html: txt, side: "out", time: t, status: "sent" });
+      localStorage.setItem(chatKey, JSON.stringify(list));
+
+      // Update Home Screen (third.html) recent chat card
+      const recents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]").filter(c => c.user !== peerUser);
+      recents.unshift({ user: peerUser, name: peerName, lastMsg: txt, time: t });
+      localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
+
+      inp.value = "";
+      inp.focus();
+      renderChat();
+
+      if (window.socket && peerUser) {
+        window.socket.emit("private_message", {
+          id: msgId,
+          to: peerUser,
+          from: myUser,
+          fromName: myName,
+          text: txt,
+          time: t
+        });
+      }
+    }
+
+    // Bind Send Button & Enter Key cleanly
+    const sendBtn = document.getElementById("sendBtn") || document.querySelector(".wa-send-btn, button[onclick*='Send'], button[onclick*='send']");
+    if (sendBtn) {
+      sendBtn.onclick = function (e) { e.preventDefault(); directSendNow(); };
+    }
+    const waInp = document.getElementById("waInput");
+    if (waInp) {
+      waInp.onkeydown = function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); directSendNow(); }
+      };
+    }
+
+    renderChat();
+
+    // Connect Live Socket for Incoming Messages & Real Blue Ticks
     setTimeout(() => {
       if (!window.socket) return;
       if (myUser) window.socket.emit("register_live_user", { username: myUser, name: myName });
@@ -603,34 +279,28 @@
 
       window.socket.on("receive_private_message", (m) => {
         if (!m || !m.from) return;
-        const fromClean = String(m.from).toLowerCase().trim();
-        const peerClean = String(peerUser || "").toLowerCase().trim();
-        if (fromClean === peerClean) {
-          const key = "cb_real_chat_" + peerUser;
-          const list = JSON.parse(localStorage.getItem(key) || "[]");
-          if (!list.some(x => x.id && x.id === m.id)) {
+        if (String(m.from).toLowerCase().trim() === peerUser.toLowerCase()) {
+          const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+          if (!list.some(x => x.id === m.id)) {
             list.push({ id: m.id, html: m.text, side: "in", time: m.time || "Now" });
-            localStorage.setItem(key, JSON.stringify(list));
-            paintChatClean();
+            localStorage.setItem(chatKey, JSON.stringify(list));
+            renderChat();
           }
           window.socket.emit("send_read_receipt", { to: peerUser, from: myUser });
         }
       });
 
       window.socket.on("receive_read_receipt", (d) => {
-        if (!d || !d.from) return;
-        if (String(d.from).toLowerCase().trim() === String(peerUser || "").toLowerCase().trim()) {
-          const key = "cb_real_chat_" + peerUser;
-          const list = JSON.parse(localStorage.getItem(key) || "[]");
+        if (d && String(d.from || "").toLowerCase().trim() === peerUser.toLowerCase()) {
+          const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
           list.forEach(x => { if (x.side === "out") x.status = "read"; });
-          localStorage.setItem(key, JSON.stringify(list));
-          paintChatClean();
+          localStorage.setItem(chatKey, JSON.stringify(list));
+          renderChat();
         }
       });
-    }, 500);
-        
+    }, 400);
   </script>
 </body>
 </html>
 
-    
+      
