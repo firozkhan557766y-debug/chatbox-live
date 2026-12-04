@@ -48,9 +48,19 @@ app.use((req, res, next) => {
 
 app.use(express.static(__dirname));
 
+app.post("/api/ask_ai", async (req, res) => {
+  const prompt = String((req.body && req.body.prompt) || "").trim();
+  if (!prompt) return res.json({ ok: false, reply: "Please ask something!" });
+
+  const k1 = "sk-or-v1-4967fc66d4485bd310b331d08ddfaa56";
+  const k2 = "b7a1e373c113385ec9bb9ca4442b2840";
+app.use(express.static(__dirname));
+
 // Smart AI Endpoint
 app.post("/api/ask_ai", async (req, res) => {
   try {
+const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  
     const prompt = String((req.body && req.body.prompt) || "").trim();
     if (!prompt) return res.json({ ok: true, reply: "Kuch likh kar bhejein!" });
     const k1 = "sk-or-v1-a8925be318b1c806a5c14f3d67312e5e";
@@ -59,29 +69,52 @@ app.post("/api/ask_ai", async (req, res) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + (k1 + k2),
-        "HTTP-Referer": "https://railway.app",
-        "X-Title": "ChatBox"
+@@ -32,302 +65,154 @@ const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       },
       body: JSON.stringify({
         model: "openrouter/free",
+        
+        
         messages: [
+          { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
           { role: "system", content: "You are Smart AI inside ChatBox app. Reply naturally in the user's language." },
           { role: "user", content: prompt }
         ]
       })
     });
+        const raw = await r.text();
     const raw = await r.text();
     let data = {};
+    try { data = JSON.parse(raw); } catch (e) { return res.json({ ok: true, reply: "API status " + r.status + ": " + raw.slice(0, 80) }); }
+    
     try { data = JSON.parse(raw); } catch (e) { return res.json({ ok: true, reply: "Please try again." }); }
     const msg = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
+    
+    
+const reply = (msg.content || msg.reasoning || data?.error?.message || "Please try again.").trim();
+    
+    return res.json({ ok: true, reply });
+  } catch (e) {
+    return res.json({ ok: true, reply: "Error: " + e.message });
+  }
+});
+app.use((req, res, next) => {
+  if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
+    const file = req.path === "/" ? "index.html" : req.path.slice(1);
+    const full = path.join(__dirname, file);
+    if (fs.existsSync(full)) {
+      let html = fs.readFileSync(full, "utf8");
+      const inject = `\n<script src="/socket.io/socket.io.js"></script>\n<script src="/app_global.js?v=11"></script>\n</body>`;
+      html = html.includes("</body>") ? html.replace("</body>", inject) : html + inject;
+      return res.type("html").send(html);
+    }
     const reply = (msg.content || msg.reasoning || "Please try again.").trim();
     res.json({ ok: true, reply });
   } catch (err) {
     res.json({ ok: true, reply: "AI network busy, try again." });
   }
+  next();
 });
-
 // User Registration & Directory
 app.post("/api/quick_register", (req, res) => {
   const { id, name, phone, dp, about } = req.body || {};
