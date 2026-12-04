@@ -406,6 +406,30 @@
   setInterval(pullHomeThreads, 2500);
 })();
   </script>
+  <div id="waTopMenu" style="display:none;position:fixed;top:52px;right:12px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,0.22);min-width:195px;padding:6px 0;z-index:9999;font-family:sans-serif;">
+  <div onclick="location.href='profile.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">Profile & DP</div>
+  <div onclick="location.href='groups.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">New group</div>
+  <div onclick="location.href='communities.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">New community</div>
+  <div onclick="location.href='starred.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">Starred messages</div>
+  <div onclick="location.href='settings.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">Settings</div>
+</div>
+<script>
+document.addEventListener("click", function(e) {
+  const menu = document.getElementById("waTopMenu");
+  if (!menu) return;
+  const hitDot = e.target.closest("#menuBtn, .dots-btn, .menu-btn, [data-menu]") ||
+    (e.clientY < 68 && e.clientX > window.innerWidth - 65);
+  if (hitDot) {
+    e.preventDefault();
+    e.stopPropagation();
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+    return;
+  }
+  if (!e.target.closest("#waTopMenu")) {
+    menu.style.display = "none";
+  }
+}, true);
+</script>
   
   
   
