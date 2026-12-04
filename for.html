@@ -299,6 +299,78 @@
         }
       });
     }, 400);
+        let pc = null, localStream = null, callSec = 0, callClockInt = null;
+    function startCallClock() {
+      callSec = 0; clearInterval(callClockInt);
+      callClockInt = setInterval(() => {
+        callSec++;
+        const mm = String(Math.floor(callSec / 60)).padStart(2, "0");
+        const ss = String(callSec % 60).padStart(2, "0");
+        const el = document.getElementById("callTimer");
+        if (el) el.innerText = mm + ":" + ss;
+      }, 1000);
+    }
+
+    async function startLiveCall(type) {
+      if (window.startLiveCall && window.startLiveCall !== startLiveCall) {
+        return window.startLiveCall(peerUser, peerName, type);
+      }
+      const ov = document.getElementById("activeCallOverlay");
+      if (ov) ov.style.display = "flex";
+      const pn = document.getElementById("callPeerName");
+      if (pn) pn.innerText = peerName;
+      const av = document.getElementById("callAvatar");
+      if (av) av.innerText = (peerName || "U")[0].toUpperCase();
+      const tl = document.getElementById("callTypeLabel");
+      if (tl) tl.innerText = type === "video" ? "VIDEO CALL" : "VOICE CALL";
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
+        const lv = document.getElementById("localVideo");
+        if (lv) { lv.srcObject = localStream; lv.style.display = type === "video" ? "block" : "none"; }
+        pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:://google.com" }] });
+        localStream.getTracks().forEach(tr => pc.addTrack(tr, localStream));
+        pc.ontrack = (ev) => {
+          if (type === "video") {
+            const rv = document.getElementById("remoteVideo");
+            if (rv) { rv.srcObject = ev.streams[0]; rv.style.display = "block"; }
+          } else {
+            const ra = document.getElementById("remoteAudio");
+            if (ra) ra.srcObject = ev.streams[0];
+          }
+        };
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate && window.socket) window.socket.emit("call_ice", { to: peerUser, from: myUser, candidate: ev.candidate });
+        };
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        if (window.socket) window.socket.emit("call_offer", { to: peerUser, from: myUser, fromName: myName, type, offer });
+        startCallClock();
+      } catch (e) {
+        alert("Mic/Camera permission needed");
+        hangupCall(false);
+      }
+    }
+
+    function toggleMicTrack(btn) {
+      if (btn) btn.classList.toggle("off");
+      if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = !t.enabled; });
+    }
+
+    function toggleCamTrack(btn) {
+      if (btn) btn.classList.toggle("off");
+      if (localStream) localStream.getVideoTracks().forEach(t => { t.enabled = !t.enabled; });
+    }
+
+    function hangupCall(notify = true) {
+      clearInterval(callClockInt);
+      if (notify && window.socket) window.socket.emit("call_end", { to: peerUser, from: myUser });
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      if (pc) { pc.close(); pc = null; }
+      const ov = document.getElementById("activeCallOverlay");
+      if (ov) ov.style.display = "none";
+    }
+    
   </script>
 </body>
 </html>
