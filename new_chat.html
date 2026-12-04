@@ -82,7 +82,12 @@
     let allUsers = [];
     const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
     const myId = String(me.username || me.user || me.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "").trim();
-
+    const myName = String(localStorage.getItem("chatbox_name") || me.name || localStorage.getItem("cb_name") || myId || "").trim();
+    if (myId) {
+      fetch("/api/quick_register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: myId, name: myName, phone: myId }) }).catch(() => {});
+    }
+    setInterval(loadAllUsers, 4000);
+    
     async function loadAllUsers() {
       try {
         const res = await fetch("/api/all_users");
