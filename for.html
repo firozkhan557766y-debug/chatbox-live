@@ -529,6 +529,38 @@
       document.getElementById("remoteVideo").style.display = "none";
       document.getElementById("localVideo").style.display = "none";
     }
+        // Fail-safe direct Send Button & Socket Bridge
+    document.addEventListener("click", function (e) {
+      const sendBtn = e.target.closest("#sendBtn, .send-btn, button[onclick*='sendChat']");
+      if (!sendBtn) return;
+      const inp = document.getElementById("waInput") || document.querySelector("input[type='text'], textarea");
+      const txt = inp ? inp.value.trim() : "";
+      if (!txt) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      if (typeof pushMessage === "function") {
+        pushMessage(txt, "out", txt);
+      } else {
+        const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+        list.push({ html: txt, side: "out", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), seen: false });
+        localStorage.setItem(chatKey, JSON.stringify(list));
+        if (typeof renderAllBubbles === "function") renderAllBubbles();
+      }
+
+      if (window.socket && peerUser) {
+        window.socket.emit("private_message", {
+          to: peerUser,
+          from: myUser || "user",
+          fromName: myName || "User",
+          text: txt,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+      }
+      inp.value = "";
+      inp.focus();
+    }, true);
+    
   </script>
 </body>
 </html>
