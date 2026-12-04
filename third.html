@@ -306,27 +306,25 @@
   <script>
 (function syncHomeChats() {
   const uObj = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
-  const candidates = [
+  const myIds = [...new Set([
     localStorage.getItem("chatbox_user"),
-    uObj.username,
-    uObj.user,
-    uObj.phone,
-    localStorage.getItem("cb_username"),
-    localStorage.getItem("cb_phone"),
-    localStorage.getItem("username"),
-    localStorage.getItem("phone")
-  ].map(x => String(x || "").toLowerCase().replace(/\D/g, "") || String(x || "").toLowerCase().trim()).filter(Boolean);
+    uObj.username, uObj.user, uObj.phone,
+    localStorage.getItem("cb_username"), localStorage.getItem("cb_phone"),
+    localStorage.getItem("username"), localStorage.getItem("phone")
+  ].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
 
-  const myIds = [...new Set(candidates)];
-
+  // Place chat list directly right below the Smart AI row
   let box = document.getElementById("liveSyncedThreads");
   if (!box) {
     box = document.createElement("div");
     box.id = "liveSyncedThreads";
     box.style.cssText = "display:flex;flex-direction:column;width:100%;background:#fff;";
-    const botBar = document.querySelector(".bot-bar");
-    if (botBar && botBar.parentNode) botBar.parentNode.insertBefore(box, botBar);
-    else document.body.appendChild(box);
+    const aiRow = Array.from(document.querySelectorAll("div")).find(el => el.innerText && el.innerText.includes("Smart AI") && el.offsetHeight > 45 && el.offsetHeight < 110);
+    if (aiRow && aiRow.parentNode) {
+      aiRow.parentNode.insertBefore(box, aiRow.nextSibling);
+    } else {
+      document.body.appendChild(box);
+    }
   }
 
   window.openSyncedChat = function(peer, name, dp) {
@@ -338,55 +336,69 @@
     location.href = "for.html?user=" + encodeURIComponent(peer) + "&name=" + encodeURIComponent(name);
   };
 
+  function renderThreadList(list) {
+    if (!list.length) return;
+    box.innerHTML = list.map(t => {
+      const peer = String(t.user || t.username || t.phone || "").trim();
+      const name = String(t.name || peer || "User").trim();
+      const last = String(t.lastMsg || t.text || "Tap to chat").trim();
+      const time = String(t.time || "Now").trim();
+      const dp = t.dp || "";
+      const av = dp
+        ? `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;">`
+        : (name[0] || "U").toUpperCase();
+      return `
+        <div onclick="openSyncedChat('${peer.replace(/'/g,"")}','${name.replace(/'/g,"")}','${dp}')" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;">
+          <div style="width:50px;height:50px;border-radius:50%;background:#dfe5e7;color:#54656f;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${av}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:16px;font-weight:600;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</span>
+              <span style="font-size:12px;color:#00a884;font-weight:600;">${time}</span>
+            </div>
+            <div style="font-size:13.5px;color:#667781;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
   async function pullHomeThreads() {
+    // 1. Immediately show local recent chats saved by for.html
+    const localRecents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
+    const map = {};
+    localRecents.forEach(r => {
+      const k = String(r.user || r.username || "").toLowerCase().trim();
+      if (k && !map[k]) map[k] = r;
+    });
+    renderThreadList(Object.values(map));
+
+    // 2. Also merge live messages from server
     try {
       const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
       const users = Array.isArray(uRes.users) ? uRes.users : [];
       let allMsgs = [];
-
       for (const id of myIds.slice(0, 3)) {
         const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
         if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
       }
-
-      const threads = {};
       allMsgs.forEach(m => {
         const isMe = myIds.includes(String(m.from || "").toLowerCase().trim());
         const peer = isMe ? String(m.to || "").toLowerCase().trim() : String(m.from || "").toLowerCase().trim();
         if (!peer || myIds.includes(peer)) return;
-        const found = users.find(u => {
-          const uIds = [u.username, u.user, u.phone].map(v => String(v || "").toLowerCase().trim());
-          return uIds.includes(peer);
-        });
-        threads[peer] = {
+        const found = users.find(u => [u.username, u.user, u.phone].map(v => String(v || "").toLowerCase().trim()).includes(peer));
+        map[peer] = {
           user: peer,
-          name: (found && found.name) || peer,
-          dp: (found && found.dp) || "",
+          name: (found && found.name) || (map[peer] && map[peer].name) || peer,
+          dp: (found && found.dp) || (map[peer] && map[peer].dp) || "",
           lastMsg: m.text || (m.media ? "Photo" : "Message"),
           time: m.time || "Now"
         };
       });
-
-      const list = Object.values(threads).reverse();
-      if (!list.length) return;
-
-      box.innerHTML = list.map(t => {
-        const av = t.dp
-          ? `<img src="${t.dp}" style="width:100%;height:100%;object-fit:cover;">`
-          : (t.name || "U")[0].toUpperCase();
-        return `
-          <div onclick="openSyncedChat('${t.user.replace(/'/g,"")}','${t.name.replace(/'/g,"")}','${t.dp || ""}')" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;">
-            <div style="width:50px;height:50px;border-radius:50%;background:#dfe5e7;color:#54656f;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${av}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:16px;font-weight:600;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</span>
-                <span style="font-size:12px;color:#00a884;font-weight:600;">${t.time}</span>
-              </div>
-              <div style="font-size:13.5px;color:#667781;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.lastMsg}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const merged = Object.values(map);
+      if (merged.length) {
+        localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
+        renderThreadList(merged);
+      }
     } catch (e) {}
   }
 
@@ -394,6 +406,7 @@
   setInterval(pullHomeThreads, 2500);
 })();
   </script>
+  
   
   
   
