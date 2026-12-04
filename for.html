@@ -374,19 +374,38 @@
   </script>
   <script>
 (async function syncChatHeaderDp() {
-  const peer = (new URLSearchParams(location.search).get("user") || localStorage.getItem("activeChatUser") || "").toLowerCase().trim();
-  const peerName = (new URLSearchParams(location.search).get("name") || localStorage.getItem("activeChatName") || "").toLowerCase().trim();
+  const params = new URLSearchParams(location.search);
+  const peer = (params.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").toLowerCase().trim();
+  const peerName = (params.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || "").toLowerCase().trim();
   let dp = localStorage.getItem("activeChatDp") || "";
+
   try {
     const res = await fetch("/api/all_users").then(r => r.json());
     if (res && Array.isArray(res.users)) {
-      const found = res.users.find(u => [u.username, u.user, u.phone, u.name].map(v => String(v || "").toLowerCase().trim()).some(k => k && (k === peer || k === peerName)));
+      const found = res.users.find(u =>
+        [u.username, u.user, u.phone, u.name]
+          .map(v => String(v || "").toLowerCase().trim())
+          .some(k => k && (k === peer || k === peerName))
+      );
       if (found && found.dp) dp = found.dp;
     }
   } catch (e) {}
-  if (dp) {
-    const avEl = document.querySelector(".hdr-av, .peer-av, #peerAv, .avatar");
-    if (avEl) avEl.innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+
+  if (!dp) return;
+
+  // Find circular avatar element in top header (within top 65px)
+  const headerEls = Array.from(document.querySelectorAll("header div, header img, .chat-hdr div, .chat-hdr img, .wa-hdr div, .wa-hdr img, div, img")).filter(el => {
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.top < 55 && r.left > 25 && r.left < 110 && r.width >= 32 && r.width <= 52 && Math.abs(r.width - r.height) < 6;
+  });
+
+  if (headerEls.length) {
+    const av = headerEls[0];
+    if (av.tagName === "IMG") {
+      av.src = dp;
+    } else {
+      av.innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
   }
 })();
   </script>
