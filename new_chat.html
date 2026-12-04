@@ -7,27 +7,21 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; }
-
-    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
+    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
     .hdr-l { display: flex; align-items: center; gap: 12px; }
     .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .hdr-title { font-size: 18px; font-weight: 700; }
     .hdr-sub { font-size: 12px; opacity: 0.85; }
-
-    .srch-wrap { padding: 8px 14px; border-bottom: 1px solid #f0f2f5; background: #fff; }
+    .srch-wrap { padding: 8px 14px; border-bottom: 1px solid #f0f2f5; }
     .srch-inp { width: 100%; background: #f0f2f5; border: none; border-radius: 20px; padding: 9px 14px; font-size: 14.5px; outline: none; }
-
     .act-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
     .act-row:active { background: #f5f6f6; }
     .act-ic { width: 46px; height: 46px; border-radius: 50%; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .sec-lbl { padding: 12px 16px 6px; font-size: 13px; font-weight: 700; color: #667781; }
-
     .u-row { display: flex; align-items: center; gap: 14px; padding: 11px 16px; cursor: pointer; }
     .u-row:active { background: #f5f6f6; }
     .av { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
     .on-dot { position: absolute; right: 2px; bottom: 2px; width: 11px; height: 11px; border-radius: 50%; background: #00a884; border: 2px solid #fff; }
-    .u-name { font-size: 16px; font-weight: 600; color: #111b21; }
-    .u-about { font-size: 13px; color: #667781; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -38,102 +32,85 @@
       </button>
       <div>
         <div class="hdr-title">Select contact</div>
-        <div id="cntLbl" class="hdr-sub">Loading contacts...</div>
+        <div id="cntLbl" class="hdr-sub">Loading...</div>
       </div>
     </div>
-    <button class="ic-btn" onclick="loadAllUsers()" title="Refresh">
+    <button class="ic-btn" onclick="loadAllUsers()">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
     </button>
   </div>
 
   <div class="srch-wrap">
-    <input type="text" id="srchBox" class="srch-inp" placeholder="Search name or phone number..." oninput="renderUsers()" />
+    <input type="text" id="srchBox" class="srch-inp" placeholder="Search name or phone..." oninput="renderUsers()" />
   </div>
 
-  <!-- Quick Actions -->
   <div class="act-row" onclick="location.href='groups.html'">
-    <div class="act-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    </div>
+    <div class="act-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
     <div style="font-size:16px;font-weight:700;">New group</div>
   </div>
-
   <div class="act-row" onclick="location.href='communities.html'">
-    <div class="act-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-    </div>
+    <div class="act-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
     <div style="font-size:16px;font-weight:700;">New community</div>
   </div>
-
   <div class="act-row" onclick="location.href='ai.html'">
-    <div class="act-ic" style="background:linear-gradient(135deg,#00a884,#2563eb);">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
-    </div>
-    <div>
-      <div style="font-size:16px;font-weight:700;">Chat with Smart AI</div>
-      <div style="font-size:12.5px;color:#667781;">Ask anything instantly</div>
-    </div>
+    <div class="act-ic" style="background:linear-gradient(135deg,#00a884,#2563eb);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg></div>
+    <div><div style="font-size:16px;font-weight:700;">Chat with Smart AI</div><div style="font-size:12.5px;color:#667781;">Ask anything instantly</div></div>
   </div>
 
   <div class="sec-lbl">Contacts on ChatBox</div>
   <div id="userList"></div>
 
   <script>
-    let allUsers = [];
     const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
-    const myId = String(me.username || me.user || me.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "").trim();
-    const myName = String(localStorage.getItem("chatbox_name") || me.name || localStorage.getItem("cb_name") || myId || "").trim();
+    const myId = String(localStorage.getItem("cb_unique_uid") || localStorage.getItem("chatbox_user") || me.phone || "").replace(/\D/g, "");
+    const myName = String(localStorage.getItem("chatbox_name") || me.name || "User").trim();
+    let allUsers = [];
+
     if (myId) {
-      fetch("/api/quick_register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: myId, name: myName, phone: myId }) }).catch(() => {});
+      fetch("/api/quick_register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: myId, name: myName, phone: myId, dp: me.dp || "" }) }).catch(() => {});
     }
-    setInterval(loadAllUsers, 4000);
-    
+
     async function loadAllUsers() {
       try {
         const res = await fetch("/api/all_users");
         const data = await res.json();
         if (data && Array.isArray(data.users)) {
-          allUsers = data.users.filter(u => String(u.username || u.user || u.phone) !== myId);
+          allUsers = data.users.filter(u => String(u.phone || u.username || "").replace(/\D/g, "") !== myId);
           localStorage.setItem("cb_contacts", JSON.stringify(allUsers));
         }
-      } catch (e) {
-        allUsers = JSON.parse(localStorage.getItem("cb_contacts") || "[]");
-      }
+      } catch (e) { allUsers = JSON.parse(localStorage.getItem("cb_contacts") || "[]"); }
       renderUsers();
     }
 
-        function openChat(u) {
-      const id = String(u.username || u.user || u.phone || "").trim();
-      const name = String(u.name || id).trim();
-      localStorage.setItem("activeChatUser", id);
+    function openChat(id, name, dp) {
+      const cleanId = String(id).replace(/\D/g, "");
+      const del = JSON.parse(localStorage.getItem("cb_deleted_peers") || "[]").filter(x => x !== cleanId);
+      localStorage.setItem("cb_deleted_peers", JSON.stringify(del));
+      localStorage.setItem("activeChatUser", cleanId);
       localStorage.setItem("activeChatName", name);
-      localStorage.setItem("cb_active_chat_user", id);
-      localStorage.setItem("cb_active_chat_name", name);
-      if (u.dp) localStorage.setItem("activeChatDp", u.dp);
-      location.href = "for.html?user=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(name);
-        }
-    
+      if (dp) localStorage.setItem("activeChatDp", dp);
+      location.href = "for.html?user=" + encodeURIComponent(cleanId) + "&name=" + encodeURIComponent(name);
+    }
 
     function renderUsers() {
       const q = (document.getElementById("srchBox").value || "").toLowerCase().trim();
-      const filtered = allUsers.filter(u =>
-        !q || String(u.name || "").toLowerCase().includes(q) || String(u.phone || u.username || "").toLowerCase().includes(q)
-      );
+      const filtered = allUsers.filter(u => !q || String(u.name || "").toLowerCase().includes(q) || String(u.phone || "").includes(q));
       document.getElementById("cntLbl").innerText = filtered.length + " contacts";
       const box = document.getElementById("userList");
       if (!filtered.length) {
-        box.innerHTML = `<div style="text-align:center;padding:32px 20px;color:#667781;font-size:14px;">No other users found yet. Open an Incognito tab and sign up a second user to chat & call live!</div>`;
+        box.innerHTML = `<div style="text-align:center;padding:32px 20px;color:#667781;font-size:14px;">No contacts yet. Open another tab/phone and set your name in Profile!</div>`;
         return;
       }
       box.innerHTML = filtered.map(u => {
-        const name = u.name || u.username || u.phone || "User";
-        const avHtml = u.dp ? `<img src="${u.dp}" style="width:100%;height:100%;object-fit:cover;" />` : name[0].toUpperCase();
+        const cleanId = String(u.phone || u.username || "").replace(/\D/g, "");
+        const name = u.name || cleanId;
+        const av = u.dp ? `<img src="${u.dp}" style="width:100%;height:100%;object-fit:cover;" />` : name[0].toUpperCase();
         return `
-          <div class="u-row" onclick='openChat(${JSON.stringify(u).replace(/'/g, "&#39;")})'>
-            <div class="av">${avHtml}${u.online ? '<span class="on-dot"></span>' : ''}</div>
+          <div class="u-row" onclick="openChat('${cleanId}','${name.replace(/'/g, "\\'")}','')">
+            <div class="av">${av}<span class="on-dot"></span></div>
             <div>
-              <div class="u-name">${name}</div>
-              <div class="u-about">${u.about || u.phone || "Hey there! I am using ChatBox."}</div>
+              <div style="font-size:16px;font-weight:600;">${name}</div>
+              <div style="font-size:13px;color:#667781;">${u.about || "+" + cleanId}</div>
             </div>
           </div>
         `;
@@ -141,6 +118,7 @@
     }
 
     loadAllUsers();
+    setInterval(loadAllUsers, 4000);
   </script>
 </body>
 </html>
