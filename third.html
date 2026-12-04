@@ -313,18 +313,14 @@
     localStorage.getItem("username"), localStorage.getItem("phone")
   ].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
 
-  // Place chat list directly right below the Smart AI row
   let box = document.getElementById("liveSyncedThreads");
   if (!box) {
     box = document.createElement("div");
     box.id = "liveSyncedThreads";
     box.style.cssText = "display:flex;flex-direction:column;width:100%;background:#fff;";
     const aiRow = Array.from(document.querySelectorAll("div")).find(el => el.innerText && el.innerText.includes("Smart AI") && el.offsetHeight > 45 && el.offsetHeight < 110);
-    if (aiRow && aiRow.parentNode) {
-      aiRow.parentNode.insertBefore(box, aiRow.nextSibling);
-    } else {
-      document.body.appendChild(box);
-    }
+    if (aiRow && aiRow.parentNode) aiRow.parentNode.insertBefore(box, aiRow.nextSibling);
+    else document.body.appendChild(box);
   }
 
   window.openSyncedChat = function(peer, name, dp) {
@@ -335,6 +331,15 @@
     if (dp) localStorage.setItem("activeChatDp", dp);
     location.href = "for.html?user=" + encodeURIComponent(peer) + "&name=" + encodeURIComponent(name);
   };
+
+  function matchUser(users, peer, name) {
+    const p = String(peer || "").toLowerCase().trim();
+    const n = String(name || "").toLowerCase().trim();
+    return users.find(u => {
+      const keys = [u.username, u.user, u.phone, u.name].map(v => String(v || "").toLowerCase().trim()).filter(Boolean);
+      return (p && keys.includes(p)) || (n && keys.includes(n));
+    });
+  }
 
   function renderThreadList(list) {
     if (!list.length) return;
@@ -363,19 +368,26 @@
   }
 
   async function pullHomeThreads() {
-    // 1. Immediately show local recent chats saved by for.html
     const localRecents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
     const map = {};
     localRecents.forEach(r => {
       const k = String(r.user || r.username || "").toLowerCase().trim();
       if (k && !map[k]) map[k] = r;
     });
-    renderThreadList(Object.values(map));
 
-    // 2. Also merge live messages from server
     try {
       const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
       const users = Array.isArray(uRes.users) ? uRes.users : [];
+
+      // Attach live DP from /api/all_users to existing local chats immediately
+      Object.keys(map).forEach(k => {
+        const found = matchUser(users, k, map[k].name);
+        if (found) {
+          if (found.dp) map[k].dp = found.dp;
+          if (found.name) map[k].name = found.name;
+        }
+      });
+
       let allMsgs = [];
       for (const id of myIds.slice(0, 3)) {
         const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
@@ -385,7 +397,7 @@
         const isMe = myIds.includes(String(m.from || "").toLowerCase().trim());
         const peer = isMe ? String(m.to || "").toLowerCase().trim() : String(m.from || "").toLowerCase().trim();
         if (!peer || myIds.includes(peer)) return;
-        const found = users.find(u => [u.username, u.user, u.phone].map(v => String(v || "").toLowerCase().trim()).includes(peer));
+        const found = matchUser(users, peer, map[peer]?.name);
         map[peer] = {
           user: peer,
           name: (found && found.name) || (map[peer] && map[peer].name) || peer,
@@ -394,41 +406,21 @@
           time: m.time || "Now"
         };
       });
+
       const merged = Object.values(map);
       if (merged.length) {
         localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
         renderThreadList(merged);
       }
-    } catch (e) {}
+    } catch (e) {
+      renderThreadList(Object.values(map));
+    }
   }
 
   pullHomeThreads();
   setInterval(pullHomeThreads, 2500);
 })();
-  </script>
-  <div id="waTopMenu" style="display:none;position:fixed;top:52px;right:12px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,0.22);min-width:195px;padding:6px 0;z-index:9999;font-family:sans-serif;">
-  <div onclick="location.href='profile.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">Profile & DP</div>
-  <div onclick="location.href='groups.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">New group</div>
-  <div onclick="location.href='communities.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">New community</div>
-  <div onclick="location.href='starred.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">Starred messages</div>
-  <div onclick="location.href='settings.html'" style="padding:12px 18px;font-size:15px;color:#111b21;cursor:pointer;font-weight:500;">Settings</div>
-</div>
-<script>
-document.addEventListener("click", function(e) {
-  const menu = document.getElementById("waTopMenu");
-  if (!menu) return;
-  const hitDot = e.target.closest("#menuBtn, .dots-btn, .menu-btn, [data-menu]") ||
-    (e.clientY < 68 && e.clientX > window.innerWidth - 65);
-  if (hitDot) {
-    e.preventDefault();
-    e.stopPropagation();
-    menu.style.display = menu.style.display === "block" ? "none" : "block";
-    return;
-  }
-  if (!e.target.closest("#waTopMenu")) {
-    menu.style.display = "none";
-  }
-}, true);
+    
 </script>
   
   
