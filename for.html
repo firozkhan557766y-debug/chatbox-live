@@ -273,7 +273,9 @@
 
     // Connect Live Socket for Incoming Messages & Real Blue Ticks
     setTimeout(() => {
+          if (!window.socket && typeof io !== "undefined") window.socket = io();
       if (!window.socket) return;
+      
       if (myUser) window.socket.emit("register_live_user", { username: myUser, name: myName });
       if (peerUser) window.socket.emit("send_read_receipt", { to: peerUser, from: myUser });
 
