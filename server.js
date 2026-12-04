@@ -6,14 +6,27 @@ const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: "*" },
-  maxHttpBufferSize: 15 * 1024 * 1024
-});
+const io = new Server(server, { cors: { origin: "*" }, maxHttpBufferSize: 15e6 });
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
 
+const USERS_FILE = path.join(__dirname, "users.json");
+const MSGS_FILE = path.join(__dirname, "messages.json");
+
+function readJson(file, fallback) {
+  try {
+    if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8") || "null") || fallback;
+  } catch (e) {}
+  return fallback;
+}
+function writeJson(file, data) {
+  try { fs.writeFileSync(file, JSON.stringify(data, null, 2)); } catch (e) {}
+}
+
+global.liveUsers = readJson(USERS_FILE, {});
+global.chatBoxStore = readJson(MSGS_FILE, []);
+global.blockedMap = {};
 // Auto-inject socket.io, app_global.js & live_call.js into every HTML page
 app.use((req, res, next) => {
   if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
