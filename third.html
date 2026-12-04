@@ -395,6 +395,24 @@
       <span>Calls</span>
     </div>
   </div>
+  <script>
+  // Fix row click so each chat opens its OWN real contact instead of Shennu, and stop list jumping
+  document.addEventListener("click", function (e) {
+    const row = e.target.closest(".chat-item, .chat-row, [data-user], [data-phone]");
+    if (!row) return;
+    const rawUser = row.dataset.user || row.dataset.phone || "";
+    const nameEl = row.querySelector(".chat-name, .name, b, strong");
+    const rawName = (nameEl ? nameEl.innerText : rawUser).trim();
+    const cleanId = (rawUser || rawName).replace(/^\+/, "").trim();
+    if (cleanId) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      localStorage.setItem("activeChatUser", cleanId);
+      localStorage.setItem("activeChatName", rawName || cleanId);
+      location.href = "for.html?user=" + encodeURIComponent(cleanId) + "&name=" + encodeURIComponent(rawName || cleanId);
+    }
+  }, true);
+  </script>
   
 </body>
 </html>
