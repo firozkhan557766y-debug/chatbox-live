@@ -372,20 +372,36 @@
       });
     }, 300);
   </script>
-  <script>
+  <div id="forDpViewer" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;flex-direction:column;justify-content:center;align-items:center;font-family:sans-serif;">
+  <div style="position:absolute;top:0;left:0;right:0;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:rgba(0,0,0,0.5);">
+    <span id="forDpName" style="font-size:18px;font-weight:700;">Profile Photo</span>
+    <button onclick="document.getElementById('forDpViewer').style.display='none'" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;">&times;</button>
+  </div>
+  <img id="forDpImg" src="" style="max-width:92vw;max-height:76vh;border-radius:12px;object-fit:contain;" />
+</div>
+
+<script>
 (async function syncChatHeaderDp() {
   const params = new URLSearchParams(location.search);
   const peer = (params.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").toLowerCase().trim();
-  const peerName = (params.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || "").toLowerCase().trim();
-  let dp = localStorage.getItem("activeChatDp") || "";
+  const peerName = params.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peer;
 
+  // Mark this chat's incoming messages as seen so third.html clears unread count
+  if (peer) {
+    const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+    const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
+    seenMap[peer] = totalMap[peer] || 999999;
+    localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
+  }
+
+  let dp = localStorage.getItem("activeChatDp") || "";
   try {
     const res = await fetch("/api/all_users").then(r => r.json());
     if (res && Array.isArray(res.users)) {
       const found = res.users.find(u =>
         [u.username, u.user, u.phone, u.name]
           .map(v => String(v || "").toLowerCase().trim())
-          .some(k => k && (k === peer || k === peerName))
+          .some(k => k && (k === peer || k === peerName.toLowerCase().trim()))
       );
       if (found && found.dp) dp = found.dp;
     }
@@ -393,7 +409,6 @@
 
   if (!dp) return;
 
-  // Find circular avatar element in top header (within top 65px)
   const headerEls = Array.from(document.querySelectorAll("header div, header img, .chat-hdr div, .chat-hdr img, .wa-hdr div, .wa-hdr img, div, img")).filter(el => {
     const r = el.getBoundingClientRect();
     return r.top >= 0 && r.top < 55 && r.left > 25 && r.left < 110 && r.width >= 32 && r.width <= 52 && Math.abs(r.width - r.height) < 6;
@@ -401,14 +416,21 @@
 
   if (headerEls.length) {
     const av = headerEls[0];
-    if (av.tagName === "IMG") {
-      av.src = dp;
-    } else {
-      av.innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-    }
+    av.style.cursor = "pointer";
+    if (av.tagName === "IMG") av.src = dp;
+    else av.innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+
+    av.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById("forDpName").innerText = peerName || "Profile Photo";
+      document.getElementById("forDpImg").src = dp;
+      document.getElementById("forDpViewer").style.display = "flex";
+    };
   }
 })();
-  </script>
+</script>
+  
   
 </body>
 </html>
