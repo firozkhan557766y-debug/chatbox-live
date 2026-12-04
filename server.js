@@ -59,7 +59,8 @@ app.post("/api/ask_ai", async (req, res) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + (k1 + k2),
+        "Authorization": "Bearer " + (process.env.OPENROUTER_API_KEY || (k1 + k2)),
+        
         "HTTP-Referer": "https://railway.app",
         "X-Title": "ChatBox"
       },
