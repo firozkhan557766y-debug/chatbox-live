@@ -160,33 +160,26 @@
         </div>
       `).join("");
     }
-    function syncUser(patch) {
+        function syncUser(patch) {
       const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
-      Object.assign(me, patch);
-      let uid = me.phone && me.phone !== "+971 50 000 0000" ? me.phone : localStorage.getItem("cb_unique_uid");
-      if (!uid) {
-        uid = "9715" + Math.floor(10000000 + Math.random() * 89999999);
-        localStorage.setItem("cb_unique_uid", uid);
-      }
-      me.phone = uid;
+      const uid = String(
+        localStorage.getItem("chatbox_user") || me.username || me.user || me.phone ||
+        localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || ""
+      ).toLowerCase().trim();
+
+      Object.assign(me, patch, { username: uid, user: uid });
       localStorage.setItem("cb_user", JSON.stringify(me));
-      localStorage.setItem("chatbox_user", uid);
-      if (patch.name) {
-        localStorage.setItem("cb_name", patch.name);
-        localStorage.setItem("chatbox_name", patch.name);
-      }
+      if (patch.name) { localStorage.setItem("cb_name", patch.name); localStorage.setItem("chatbox_name", patch.name); }
       if (patch.about) localStorage.setItem("cb_about", patch.about);
-      if (patch.dp) localStorage.setItem("cb_dp", patch.dp);
+      if (patch.dp) { localStorage.setItem("cb_dp", patch.dp); localStorage.setItem("chatbox_dp", patch.dp); }
 
-      const finalName = me.name || document.getElementById("profName").innerText || "User";
-      document.getElementById("profPhone").innerText = "+" + uid;
-
-      fetch("/api/quick_register", {
+      fetch("/api/update_profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: uid, name: finalName, phone: "+" + uid, dp: me.dp || "" })
+        body: JSON.stringify({ user: uid, username: uid, phone: me.phone || uid, ...patch })
       }).catch(() => {});
-    }
+        }
+    
     
     
     function setAbout(val) {
