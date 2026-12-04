@@ -12,25 +12,20 @@
   ).trim();
   
 
-  if (myId) {
+    // Auto-sync EVERY signed-up user to server so ALL users see them immediately
+  if (myId && myId !== "me") {
     fetch("/api/quick_register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: myId, name: myName, phone: me.phone || myId })
+      body: JSON.stringify({
+        id: myId,
+        name: myName,
+        phone: me.phone || localStorage.getItem("chatbox_phone") || myId,
+        dp: me.dp || localStorage.getItem("cb_dp") || ""
+      })
     }).catch(() => {});
   }
-
-  fetch("/api/all_users")
-    .then(r => r.json())
-    .then(d => {
-      if (d && Array.isArray(d.users)) {
-        const others = d.users.filter(u => String(u.username || u.user || u.phone) !== myId);
-        if (others.length) {
-          localStorage.setItem("cb_contacts", JSON.stringify(others));
-          if (typeof renderCalls === "function") renderCalls();
-        }
-      }
-    }).catch(() => {});
+  
   
   
   // Inject Call UI (Incoming Ring Popup + Live WebRTC Video/Audio Screen)
