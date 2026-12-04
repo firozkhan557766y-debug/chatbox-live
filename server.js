@@ -80,8 +80,8 @@ app.post("/api/ask_ai", async (req, res) => {
     const prompt = String((req.body && req.body.prompt) || "").trim();
     if (!prompt) return res.json({ ok: true, reply: "Please ask something!" });
 
-    const k1 = "sk-or-v1-a8925be318b1c806a5c14f3d67312e5e";
-    const k2 = "6f16d4375741086b5eddecf6c4a0a5e9";
+    const k1 = "sk-or-v1-c254580b5782e209ac2b7f940f8a4b172";
+    const k2 = "daab5453d50ab11eba9f02d7c2974de";
     const apiKey = String(process.env.OPENROUTER_API_KEY || (k1 + k2)).trim();
 
     const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
