@@ -281,6 +281,8 @@
         window.socket.emit("register_live_user", { username: cleanMe, phone: cleanMe, name: myName });
         window.socket.emit("register_call_user", cleanMe);
       }
+          window.socket.emit("join_chat_room", cleanMe);
+
       if (cleanPeer) window.socket.emit("send_read_receipt", { to: cleanPeer, from: cleanMe });
 
       window.socket.on("receive_private_message", (m) => {
