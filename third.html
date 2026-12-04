@@ -303,5 +303,54 @@
     syncHomeData();
     setInterval(syncHomeData, 3500);
   </script>
+  <script>
+(function syncHomeChats() {
+  const me = String(
+    localStorage.getItem("chatbox_user") ||
+    JSON.parse(localStorage.getItem("cb_user") || "{}").username ||
+    localStorage.getItem("cb_username") ||
+    localStorage.getItem("cb_phone") || ""
+  ).toLowerCase().trim();
+  if (!me) return;
+
+  async function pullHomeThreads() {
+    try {
+      const [uRes, mRes] = await Promise.all([
+        fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] })),
+        fetch("/api/pull_msg?u1=" + encodeURIComponent(me)).then(r => r.json()).catch(() => ({ messages: [] }))
+      ]);
+      const users = Array.isArray(uRes.users) ? uRes.users : [];
+      const msgs = Array.isArray(mRes.messages) ? mRes.messages : [];
+      if (!msgs.length) return;
+
+      const threads = {};
+      msgs.forEach(m => {
+        const peer = m.from === me ? m.to : m.from;
+        if (!peer || peer === me) return;
+        const found = users.find(u => String(u.username || u.user || u.phone || "").toLowerCase() === peer);
+        threads[peer] = {
+          user: peer,
+          username: peer,
+          name: (found && found.name) || peer,
+          dp: (found && found.dp) || "",
+          lastMsg: m.text || (m.media ? "Photo" : ""),
+          time: m.time || "Now",
+          unread: m.from !== me && !m.read ? (threads[peer]?.unread || 0) + 1 : 0
+        };
+      });
+
+      const list = Object.values(threads).reverse();
+      localStorage.setItem("cb_recent_chats", JSON.stringify(list));
+      localStorage.setItem("chatbox_chats", JSON.stringify(list));
+      if (typeof renderChats === "function") renderChats();
+      if (typeof loadChats === "function") loadChats();
+    } catch (e) {}
+  }
+
+  pullHomeThreads();
+  setInterval(pullHomeThreads, 2500);
+})();
+  </script>
+  
 </body>
 </html>
