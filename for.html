@@ -549,15 +549,7 @@
       if (idx > -1) threads[idx] = entry; else threads.unshift(entry);
       localStorage.setItem("cb_chat_threads", JSON.stringify(threads));
 
-      if (typeof renderAllBubbles === "function") {
-        renderAllBubbles();
-      } else {
-        const area = document.getElementById("chatArea");
-        if (area) {
-          area.insertAdjacentHTML("beforeend", `<div style="align-self:flex-end;background:#d9fdd3;color:#111b21;padding:8px 12px;border-radius:12px 12px 0 12px;margin:4px 0;max-width:78%;box-shadow:0 1px 1px rgba(0,0,0,0.12);">${txt}<span style="font-size:10.5px;color:#667781;margin-left:6px;">${t} ✓</span></div>`);
-          area.scrollTop = area.scrollHeight;
-        }
-      }
+            paintChatClean();
 
       if (window.socket && peerUser) {
         window.socket.emit("private_message", {
@@ -572,8 +564,21 @@
       inp.value = "";
       inp.focus();
     }
-    if (typeof renderAllBubbles === "function") renderAllBubbles();
-    
+
+    function paintChatClean() {
+      const area = document.getElementById("chatArea");
+      if (!area) return;
+      const key = "cb_real_chat_" + (peerUser || "default");
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      area.style.display = "flex";
+      area.style.flexDirection = "column";
+      area.innerHTML = list.map(m => {
+        const isOut = m.side === "out";
+        return `<div style="align-self:${isOut ? "flex-end" : "flex-start"};background:${isOut ? "#d9fdd3" : "#ffffff"};color:#111b21;padding:8px 12px;border-radius:${isOut ? "12px 12px 0 12px" : "12px 12px 12px 0"};margin:4px 0;max-width:78%;box-shadow:0 1px 1px rgba(0,0,0,0.12);font-size:15px;word-break:break-word;">${m.html || m.text || ""}<span style="font-size:10.5px;color:#667781;margin-left:8px;float:right;margin-top:4px;">${m.time || ""}${isOut ? " ✓✓" : ""}</span></div>`;
+      }).join("");
+      area.scrollTop = area.scrollHeight;
+    }
+    paintChatClean();
     
   </script>
 </body>
