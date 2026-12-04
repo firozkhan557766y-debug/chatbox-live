@@ -419,20 +419,44 @@ window.openFullDp = function(e, dp, name) {
         }
       });
 
+            // Ensure both username AND phone from /api/all_users are included in myIds
+      users.forEach(u => {
+        const uKeys = [u.username, u.user, u.phone].map(v => String(v || "").toLowerCase().trim()).filter(Boolean);
+        if (uKeys.some(k => myIds.includes(k))) {
+          uKeys.forEach(k => { if (!myIds.includes(k)) myIds.push(k); });
+        }
+      });
+
       let allMsgs = [];
-      for (const id of myIds.slice(0, 3)) {
+      for (const id of myIds) {
         const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
         if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
       }
 
-      const incomingCounts = {};
+      // Deduplicate messages by id/timestamp
+      const uniqMsgs = [];
+      const seenMsgIds = new Set();
       allMsgs.forEach(m => {
-        const isMe = myIds.includes(String(m.from || "").toLowerCase().trim());
-        const peer = isMe ? String(m.to || "").toLowerCase().trim() : String(m.from || "").toLowerCase().trim();
-        if (!peer || myIds.includes(peer)) return;
+        const mid = m.id || (m.from + "_" + m.to + "_" + m.time + "_" + m.text);
+        if (!seenMsgIds.has(mid)) { seenMsgIds.add(mid); uniqMsgs.push(m); }
+      });
+
+      const incomingCounts = {};
+      uniqMsgs.forEach(m => {
+        const fromId = String(m.from || "").toLowerCase().trim();
+        const toId = String(m.to || "").toLowerCase().trim();
+        const isMe = myIds.includes(fromId);
+        const peerRaw = isMe ? toId : fromId;
+        if (!peerRaw || myIds.includes(peerRaw)) return;
+
+        // Normalize peer key to match existing map entry if possible
+        const found = matchUser(users, peerRaw, map[peerRaw]?.name);
+        const peer = Object.keys(map).find(k => {
+          const f2 = matchUser(users, k, map[k]?.name);
+          return k === peerRaw || (found && f2 && found.username === f2.username);
+        }) || peerRaw;
 
         if (!isMe) incomingCounts[peer] = (incomingCounts[peer] || 0) + 1;
-        const found = matchUser(users, peer, map[peer]?.name);
         map[peer] = {
           user: peer,
           name: (found && found.name) || (map[peer] && map[peer].name) || peer,
@@ -450,6 +474,7 @@ window.openFullDp = function(e, dp, name) {
         if (map[peer]) map[peer].unread = diff;
       });
       localStorage.setItem("cb_total_in_counts", JSON.stringify(totalMap));
+      
 
       const merged = Object.values(map);
       if (merged.length) {
