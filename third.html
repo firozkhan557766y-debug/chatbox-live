@@ -309,11 +309,36 @@
     localStorage.getItem("chatbox_user") ||
     JSON.parse(localStorage.getItem("cb_user") || "{}").username ||
     localStorage.getItem("cb_username") ||
-    localStorage.getItem("cb_phone") || ""
+    localStorage.getItem("cb_phone") ||
+    localStorage.getItem("username") ||
+    localStorage.getItem("phone") || ""
   ).toLowerCase().trim();
-  if (!me) return;
+
+  // Create container right below Smart AI row if not present
+  let box = document.getElementById("liveSyncedThreads");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "liveSyncedThreads";
+    box.style.cssText = "display:flex;flex-direction:column;width:100%;background:#fff;";
+    const botBar = document.querySelector(".bot-bar");
+    if (botBar && botBar.parentNode) {
+      botBar.parentNode.insertBefore(box, botBar);
+    } else {
+      document.body.appendChild(box);
+    }
+  }
+
+  window.openSyncedChat = function(peer, name, dp) {
+    localStorage.setItem("activeChatUser", peer);
+    localStorage.setItem("activeChatName", name);
+    localStorage.setItem("cb_active_chat_user", peer);
+    localStorage.setItem("cb_active_chat_name", name);
+    if (dp) localStorage.setItem("activeChatDp", dp);
+    location.href = "for.html?user=" + encodeURIComponent(peer) + "&name=" + encodeURIComponent(name);
+  };
 
   async function pullHomeThreads() {
+    if (!me) return;
     try {
       const [uRes, mRes] = await Promise.all([
         fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] })),
@@ -330,20 +355,31 @@
         const found = users.find(u => String(u.username || u.user || u.phone || "").toLowerCase() === peer);
         threads[peer] = {
           user: peer,
-          username: peer,
           name: (found && found.name) || peer,
           dp: (found && found.dp) || "",
-          lastMsg: m.text || (m.media ? "Photo" : ""),
-          time: m.time || "Now",
-          unread: m.from !== me && !m.read ? (threads[peer]?.unread || 0) + 1 : 0
+          lastMsg: m.text || (m.media ? "Photo" : "Message"),
+          time: m.time || "Now"
         };
       });
 
       const list = Object.values(threads).reverse();
-      localStorage.setItem("cb_recent_chats", JSON.stringify(list));
-      localStorage.setItem("chatbox_chats", JSON.stringify(list));
-      if (typeof renderChats === "function") renderChats();
-      if (typeof loadChats === "function") loadChats();
+      box.innerHTML = list.map(t => {
+        const av = t.dp
+          ? `<img src="${t.dp}" style="width:100%;height:100%;object-fit:cover;">`
+          : (t.name || "U")[0].toUpperCase();
+        return `
+          <div onclick="openSyncedChat('${t.user.replace(/'/g,"")}','${t.name.replace(/'/g,"")}','${t.dp || ""}')" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;">
+            <div style="width:50px;height:50px;border-radius:50%;background:#dfe5e7;color:#54656f;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${av}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:600;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</span>
+                <span style="font-size:12px;color:#00a884;font-weight:600;">${t.time}</span>
+              </div>
+              <div style="font-size:13.5px;color:#667781;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.lastMsg}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
     } catch (e) {}
   }
 
@@ -351,6 +387,7 @@
   setInterval(pullHomeThreads, 2500);
 })();
   </script>
+  
   
 </body>
 </html>
