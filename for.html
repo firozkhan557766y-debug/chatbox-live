@@ -324,6 +324,7 @@
       const tl = document.getElementById("callTypeLabel");
       if (tl) tl.innerText = type === "video" ? "VIDEO CALL" : "VOICE CALL";
 
+            let offer = null;
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
         const lv = document.getElementById("localVideo");
@@ -342,15 +343,16 @@
         pc.onicecandidate = (ev) => {
           if (ev.candidate && window.socket) window.socket.emit("call_ice", { to: peerUser, from: myUser, candidate: ev.candidate });
         };
-        const offer = await pc.createOffer();
+        offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        if (window.socket) window.socket.emit("call_offer", { to: peerUser, from: myUser, fromName: myName, type, offer });
-        startCallClock();
-      } catch (e) {
-        alert("Mic/Camera permission needed");
-        hangupCall(false);
+      } catch (e) {}
+
+      if (window.socket && peerUser) {
+        window.socket.emit("call_offer", { to: peerUser, from: myUser, fromName: myName, type, offer });
       }
+      startCallClock();
     }
+    
 
     function toggleMicTrack(btn) {
       if (btn) btn.classList.toggle("off");
