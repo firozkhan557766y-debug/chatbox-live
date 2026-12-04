@@ -304,6 +304,24 @@
     setInterval(syncHomeData, 3500);
   </script>
   <script>
+    <!-- Full-Screen DP Viewer Modal -->
+<div id="waDpViewer" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;flex-direction:column;justify-content:center;align-items:center;font-family:sans-serif;">
+  <div style="position:absolute;top:0;left:0;right:0;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:rgba(0,0,0,0.5);">
+    <span id="waDpViewerName" style="font-size:18px;font-weight:700;">Profile Photo</span>
+    <button onclick="document.getElementById('waDpViewer').style.display='none'" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;">&times;</button>
+  </div>
+  <img id="waDpViewerImg" src="" style="max-width:92vw;max-height:76vh;border-radius:12px;object-fit:contain;box-shadow:0 6px 28px rgba(0,0,0,0.5);" />
+</div>
+
+<script>
+window.openFullDp = function(e, dp, name) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (!dp) return;
+  document.getElementById("waDpViewerName").innerText = name || "Profile Photo";
+  document.getElementById("waDpViewerImg").src = dp;
+  document.getElementById("waDpViewer").style.display = "flex";
+};
+
 (function syncHomeChats() {
   const uObj = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
   const myIds = [...new Set([
@@ -324,6 +342,11 @@
   }
 
   window.openSyncedChat = function(peer, name, dp) {
+    const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+    const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
+    seenMap[peer.toLowerCase()] = totalMap[peer.toLowerCase()] || Date.now();
+    localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
+
     localStorage.setItem("activeChatUser", peer);
     localStorage.setItem("activeChatName", name);
     localStorage.setItem("cb_active_chat_user", peer);
@@ -346,21 +369,28 @@
     box.innerHTML = list.map(t => {
       const peer = String(t.user || t.username || t.phone || "").trim();
       const name = String(t.name || peer || "User").trim();
-      const last = String(t.lastMsg || t.text || "Tap to chat").trim();
-      const time = String(t.time || "Now").trim();
       const dp = t.dp || "";
+      const unread = Number(t.unread || 0);
+      const rawLast = String(t.lastMsg || t.text || "Tap to chat").trim();
+      const subText = unread > 1 ? `${unread}+ new msgs` : rawLast;
+      const time = String(t.time || "Now").trim();
+
       const av = dp
         ? `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;">`
         : (name[0] || "U").toUpperCase();
+
       return `
         <div onclick="openSyncedChat('${peer.replace(/'/g,"")}','${name.replace(/'/g,"")}','${dp}')" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;">
-          <div style="width:50px;height:50px;border-radius:50%;background:#dfe5e7;color:#54656f;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${av}</div>
+          <div onclick="openFullDp(event,'${dp}','${name.replace(/'/g,"")}')" style="width:50px;height:50px;border-radius:50%;background:#dfe5e7;color:#54656f;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${av}</div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span style="font-size:16px;font-weight:600;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</span>
-              <span style="font-size:12px;color:#00a884;font-weight:600;">${time}</span>
+              <span style="font-size:12px;color:${unread > 0 ? '#00a884' : '#667781'};font-weight:${unread > 0 ? '700' : '500'};">${time}</span>
             </div>
-            <div style="font-size:13.5px;color:#667781;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;gap:8px;">
+              <div style="font-size:13.5px;color:${unread > 0 ? '#008069' : '#667781'};font-weight:${unread > 0 ? '700' : '400'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subText}</div>
+              ${unread > 0 ? `<span style="background:#25d366;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${unread}</span>` : ""}
+            </div>
           </div>
         </div>
       `;
@@ -369,17 +399,18 @@
 
   async function pullHomeThreads() {
     const localRecents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
+    const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+    const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
     const map = {};
     localRecents.forEach(r => {
       const k = String(r.user || r.username || "").toLowerCase().trim();
-      if (k && !map[k]) map[k] = r;
+      if (k && !map[k]) map[k] = { ...r, unread: 0 };
     });
 
     try {
       const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
       const users = Array.isArray(uRes.users) ? uRes.users : [];
 
-      // Attach live DP from /api/all_users to existing local chats immediately
       Object.keys(map).forEach(k => {
         const found = matchUser(users, k, map[k].name);
         if (found) {
@@ -393,19 +424,32 @@
         const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
         if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
       }
+
+      const incomingCounts = {};
       allMsgs.forEach(m => {
         const isMe = myIds.includes(String(m.from || "").toLowerCase().trim());
         const peer = isMe ? String(m.to || "").toLowerCase().trim() : String(m.from || "").toLowerCase().trim();
         if (!peer || myIds.includes(peer)) return;
+
+        if (!isMe) incomingCounts[peer] = (incomingCounts[peer] || 0) + 1;
         const found = matchUser(users, peer, map[peer]?.name);
         map[peer] = {
           user: peer,
           name: (found && found.name) || (map[peer] && map[peer].name) || peer,
           dp: (found && found.dp) || (map[peer] && map[peer].dp) || "",
           lastMsg: m.text || (m.media ? "Photo" : "Message"),
-          time: m.time || "Now"
+          time: m.time || "Now",
+          unread: 0
         };
       });
+
+      Object.keys(incomingCounts).forEach(peer => {
+        totalMap[peer] = incomingCounts[peer];
+        const prevSeen = Number(seenMap[peer] || 0);
+        const diff = Math.max(0, incomingCounts[peer] - prevSeen);
+        if (map[peer]) map[peer].unread = diff;
+      });
+      localStorage.setItem("cb_total_in_counts", JSON.stringify(totalMap));
 
       const merged = Object.values(map);
       if (merged.length) {
@@ -420,8 +464,8 @@
   pullHomeThreads();
   setInterval(pullHomeThreads, 2500);
 })();
-    
 </script>
+  
   
   
   
