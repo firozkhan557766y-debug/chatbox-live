@@ -390,7 +390,11 @@
   if (peer) {
     const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
     const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
-    seenMap[peer] = totalMap[peer] || 999999;
+        if (totalMap[peer]) {
+      seenMap[peer] = totalMap[peer];
+      localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
+        }
+    
     localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
   }
 
