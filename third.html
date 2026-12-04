@@ -469,7 +469,9 @@ window.openFullDp = function(e, dp, name) {
 
       Object.keys(incomingCounts).forEach(peer => {
         totalMap[peer] = incomingCounts[peer];
-        const prevSeen = Number(seenMap[peer] || 0);
+        let prevSeen = Number(seenMap[peer] || 0);
+if (prevSeen > incomingCounts[peer]) { prevSeen = 0; seenMap[peer] = 0; localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap)); }
+        
         const diff = Math.max(0, incomingCounts[peer] - prevSeen);
         if (map[peer]) map[peer].unread = diff;
       });
