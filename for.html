@@ -186,12 +186,12 @@
 
   <script>
       
-    const q = new URLSearchParams(location.search);
-    const peerUser = String(q.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").trim();
+        const q = new URLSearchParams(location.search);
+    const peerUser = String(q.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").replace(/^\+/, "").trim();
     const peerName = String(q.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peerUser || "Chat").trim();
-    const myUser = String(localStorage.getItem("chatbox_user") || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "me").trim();
+    const myUser = String(localStorage.getItem("cb_unique_uid") || localStorage.getItem("chatbox_user") || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "me").replace(/^\+/, "").trim();
     const myName = String(localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || myUser).trim();
-
+    
     if (peerUser) {
       localStorage.setItem("activeChatUser", peerUser);
       localStorage.setItem("activeChatName", peerName);
