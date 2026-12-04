@@ -280,18 +280,18 @@ io.on("connection", (socket) => {
     if (t && t.socketId) io.to(t.socketId).emit("follow_request_accepted", { by: acc, byName: fromName || acc });
   });
 
-  socket.on("private_message", (d) => {
-    if (!d || !d.to) return;
-    const toUser = d.to.toLowerCase().replace("@", "").trim();
-    const fromUser = (d.from || socket.username || "user").toLowerCase().replace("@", "").trim();
-    const txt = d.text || d.content || "";
-    if (!txt && !d.media) return;
-    const msg = { id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), from: fromUser, fromName: d.fromName || fromUser, to: toUser, text: txt, media: d.media || null, time: d.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
-    global.offlineMessages[toUser] = global.offlineMessages[toUser] || [];
-    global.offlineMessages[toUser].push(msg);
-    const t = global.liveUsers[toUser];
-    if (t && t.socketId) io.to(t.socketId).emit("receive_private_message", msg);
+    socket.on("private_message", (m) => {
+    if (!m) return;
+    const fromClean = String(m.from || "").replace(/\D/g, "");
+    socket.broadcast.emit("receive_private_message", { ...m, from: fromClean || m.from });
   });
+
+  socket.on("send_read_receipt", (d) => {
+    if (!d) return;
+    const fromClean = String(d.from || "").replace(/\D/g, "");
+    socket.broadcast.emit("receive_read_receipt", { ...d, from: fromClean || d.from });
+  });
+  
   socket.on("message_reaction", ({ to, from, msgIndex, emoji }) => {
     const t = global.liveUsers[(to || "").toLowerCase().replace("@", "").trim()];
     if (t && t.socketId) io.to(t.socketId).emit("receive_reaction", { from, msgIndex, emoji });
