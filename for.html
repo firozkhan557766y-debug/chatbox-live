@@ -549,11 +549,19 @@
       if (idx > -1) threads[idx] = entry; else threads.unshift(entry);
       localStorage.setItem("cb_chat_threads", JSON.stringify(threads));
 
-            paintChatClean();
+                  const msgId = "m_" + Date.now();
+      const key = "cb_real_chat_" + (peerUser || "default");
+      const saved = JSON.parse(localStorage.getItem(key) || "[]");
+      if (saved.length) {
+        saved[saved.length - 1].id = msgId;
+        saved[saved.length - 1].status = "sent";
+        localStorage.setItem(key, JSON.stringify(saved));
+      }
+      paintChatClean();
 
       if (window.socket && peerUser) {
         window.socket.emit("private_message", {
-          id: "m_" + Date.now(),
+          id: msgId,
           to: peerUser,
           from: myUser || "user",
           fromName: myName || "User",
@@ -574,12 +582,53 @@
       area.style.flexDirection = "column";
       area.innerHTML = list.map(m => {
         const isOut = m.side === "out";
-        return `<div style="align-self:${isOut ? "flex-end" : "flex-start"};background:${isOut ? "#d9fdd3" : "#ffffff"};color:#111b21;padding:8px 12px;border-radius:${isOut ? "12px 12px 0 12px" : "12px 12px 12px 0"};margin:4px 0;max-width:78%;box-shadow:0 1px 1px rgba(0,0,0,0.12);font-size:15px;word-break:break-word;">${m.html || m.text || ""}<span style="font-size:10.5px;color:#667781;margin-left:8px;float:right;margin-top:4px;">${m.time || ""}${isOut ? " ✓✓" : ""}</span></div>`;
+        const isRead = m.status === "read" || m.seen === true;
+        const tickColor = isRead ? "#53bdeb" : "#667781";
+        const tickSym = m.status === "sent" && !isRead ? "✓" : "✓✓";
+        return `<div style="align-self:${isOut ? "flex-end" : "flex-start"};background:${isOut ? "#d9fdd3" : "#ffffff"};color:#111b21;padding:8px 12px;border-radius:${isOut ? "12px 12px 0 12px" : "12px 12px 12px 0"};margin:4px 0;max-width:78%;box-shadow:0 1px 1px rgba(0,0,0,0.12);font-size:15px;word-break:break-word;">${m.html || m.text || ""}<span style="font-size:11px;color:#667781;margin-left:8px;float:right;margin-top:4px;">${m.time || ""}${isOut ? ` <b style="color:${tickColor};font-weight:800;">${tickSym}</b>` : ""}</span></div>`;
       }).join("");
       area.scrollTop = area.scrollHeight;
     }
+
+    // Load full chat immediately & keep it painted even after old scripts run
     paintChatClean();
-    
+    setTimeout(paintChatClean, 250);
+    setTimeout(paintChatClean, 900);
+
+    // Live incoming message + Real Blue Tick Read Receipt sync
+    setTimeout(() => {
+      if (!window.socket) return;
+      if (myUser) window.socket.emit("register_live_user", { username: myUser, name: myName });
+      if (peerUser) window.socket.emit("send_read_receipt", { to: peerUser, from: myUser });
+
+      window.socket.on("receive_private_message", (m) => {
+        if (!m || !m.from) return;
+        const fromClean = String(m.from).toLowerCase().trim();
+        const peerClean = String(peerUser || "").toLowerCase().trim();
+        if (fromClean === peerClean) {
+          const key = "cb_real_chat_" + peerUser;
+          const list = JSON.parse(localStorage.getItem(key) || "[]");
+          if (!list.some(x => x.id && x.id === m.id)) {
+            list.push({ id: m.id, html: m.text, side: "in", time: m.time || "Now" });
+            localStorage.setItem(key, JSON.stringify(list));
+            paintChatClean();
+          }
+          window.socket.emit("send_read_receipt", { to: peerUser, from: myUser });
+        }
+      });
+
+      window.socket.on("receive_read_receipt", (d) => {
+        if (!d || !d.from) return;
+        if (String(d.from).toLowerCase().trim() === String(peerUser || "").toLowerCase().trim()) {
+          const key = "cb_real_chat_" + peerUser;
+          const list = JSON.parse(localStorage.getItem(key) || "[]");
+          list.forEach(x => { if (x.side === "out") x.status = "read"; });
+          localStorage.setItem(key, JSON.stringify(list));
+          paintChatClean();
+        }
+      });
+    }, 500);
+        
   </script>
 </body>
 </html>
