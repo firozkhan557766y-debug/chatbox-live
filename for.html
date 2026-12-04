@@ -288,24 +288,29 @@
       window.socket.on("receive_private_message", (m) => {
         if (!m || !m.from) return;
         const fromId = String(m.from).replace(/^\+/, "").toLowerCase().trim();
-        if (fromId === cleanPeer.toLowerCase()) {
+                const isMatch = fromId === cleanPeer.toLowerCase() || (m.fromName && m.fromName.toLowerCase().trim() === peerName.toLowerCase());
+        if (isMatch) {
           const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
           if (!list.some(x => x.id === m.id)) {
             list.push({ id: m.id, html: m.text, side: "in", time: m.time || "Now" });
             localStorage.setItem(chatKey, JSON.stringify(list));
             renderChat();
           }
-          window.socket.emit("send_read_receipt", { to: cleanPeer, from: cleanMe });
+          window.socket.emit("send_read_receipt", { to: peerUser, from: cleanMe, fromName: myName });
         }
       });
 
       window.socket.on("receive_read_receipt", (d) => {
-        if (d && String(d.from || "").replace(/^\+/, "").toLowerCase().trim() === cleanPeer.toLowerCase()) {
+        if (!d) return;
+        const rFrom = String(d.from || "").replace(/^\+/, "").toLowerCase().trim();
+        const rMatch = rFrom === cleanPeer.toLowerCase() || (d.fromName && d.fromName.toLowerCase().trim() === peerName.toLowerCase());
+        if (rMatch) {
           const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
           list.forEach(x => { if (x.side === "out") x.status = "read"; });
           localStorage.setItem(chatKey, JSON.stringify(list));
           renderChat();
         }
+        
       });
     }, 300);
     
