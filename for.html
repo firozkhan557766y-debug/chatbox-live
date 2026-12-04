@@ -372,5 +372,24 @@
       });
     }, 300);
   </script>
+  <script>
+(async function syncChatHeaderDp() {
+  const peer = (new URLSearchParams(location.search).get("user") || localStorage.getItem("activeChatUser") || "").toLowerCase().trim();
+  const peerName = (new URLSearchParams(location.search).get("name") || localStorage.getItem("activeChatName") || "").toLowerCase().trim();
+  let dp = localStorage.getItem("activeChatDp") || "";
+  try {
+    const res = await fetch("/api/all_users").then(r => r.json());
+    if (res && Array.isArray(res.users)) {
+      const found = res.users.find(u => [u.username, u.user, u.phone, u.name].map(v => String(v || "").toLowerCase().trim()).some(k => k && (k === peer || k === peerName)));
+      if (found && found.dp) dp = found.dp;
+    }
+  } catch (e) {}
+  if (dp) {
+    const avEl = document.querySelector(".hdr-av, .peer-av, #peerAv, .avatar");
+    if (avEl) avEl.innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+  }
+})();
+  </script>
+  
 </body>
 </html>
