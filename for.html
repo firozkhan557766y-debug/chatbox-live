@@ -7,446 +7,314 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overflow: hidden; background: #efeae2; }
-    .shell { position: fixed; inset: 0; display: flex; flex-direction: column; background: #efeae2; }
+    #chatShell { position: fixed; inset: 0; display: flex; flex-direction: column; background: #efeae2; }
 
-    /* Header */
-    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.18); z-index: 10; }
     .hdr-l { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
     .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .av { width: 38px; height: 38px; border-radius: 50%; background: #dfe5e7; color: #008069; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-    .peer-meta { min-width: 0; flex: 1; margin-left: 4px; }
+    .peer-av { width: 40px; height: 40px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; cursor: pointer; }
+    .peer-meta { min-width: 0; flex: 1; padding-left: 4px; cursor: pointer; }
     .peer-name { font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .peer-sub { font-size: 12px; opacity: 0.88; }
-    .hdr-r { display: flex; align-items: center; gap: 2px; position: relative; }
+    .peer-sub { font-size: 12px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-r { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 
-    /* Menu */
-    .menu-box { position: absolute; right: 4px; top: 46px; background: #fff; color: #111b21; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); min-width: 175px; display: none; flex-direction: column; z-index: 50; overflow: hidden; }
-    .menu-item { padding: 13px 16px; font-size: 14.5px; cursor: pointer; }
-    .menu-item:active { background: #f0f2f5; }
+    #chatArea { flex: 1; overflow-y: auto; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .msg { max-width: 80%; padding: 7px 11px 6px; border-radius: 10px; font-size: 15px; line-height: 1.38; position: relative; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+    .msg-in { align-self: flex-start; background: #ffffff; color: #111b21; border-top-left-radius: 2px; }
+    .msg-out { align-self: flex-end; background: #d9fdd3; color: #111b21; border-top-right-radius: 2px; }
+    .reply-quote { background: rgba(0,0,0,0.06); border-left: 3px solid #00a884; padding: 4px 8px; border-radius: 6px; font-size: 12.5px; color: #54656f; margin-bottom: 4px; }
+    .msg-img { max-width: 230px; max-height: 260px; border-radius: 8px; display: block; margin-bottom: 4px; object-fit: cover; }
+    .msg-foot { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10.5px; color: #667781; margin-top: 2px; }
+    .ticks { color: #53bdeb; font-weight: 700; }
 
-    /* Chat Area */
-    .chat-area { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-    .msg-row { display: flex; flex-direction: column; max-width: 80%; position: relative; transition: transform 0.15s ease; user-select: none; }
-    .msg-row.out { align-self: flex-end; }
-    .msg-row.in { align-self: flex-start; }
-    .bubble { padding: 8px 11px 6px; border-radius: 12px; font-size: 15px; line-height: 1.38; color: #111b21; box-shadow: 0 1px 1px rgba(0,0,0,0.12); word-break: break-word; }
-    .msg-row.out .bubble { background: #d9fdd3; border-top-right-radius: 2px; }
-    .msg-row.in .bubble { background: #ffffff; border-top-left-radius: 2px; }
-    .quote-box { background: rgba(0,0,0,0.06); border-left: 3.5px solid #00a884; padding: 5px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 12.5px; color: #54656f; }
-    .msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10.5px; color: #667781; margin-top: 3px; }
-    .del-txt { font-style: italic; color: #667781; }
+    #replyBar { display: none; background: #f0f2f5; padding: 8px 14px; border-top: 1px solid #d1d7db; align-items: center; justify-content: space-between; font-size: 13px; }
+    .wa-foot { padding: 6px 8px; background: #efeae2; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .inp-pill { flex: 1; background: #fff; border-radius: 24px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    #waInput { flex: 1; border: none; outline: none; font-size: 15.5px; padding: 8px 0; background: transparent; color: #111b21; }
+    .foot-ic { background: none; border: none; color: #54656f; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .send-fab { width: 46px; height: 46px; border-radius: 50%; background: #00a884; color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
-    /* Reply Preview Bar */
-    .reply-bar { background: #f0f2f5; padding: 8px 12px; display: none; align-items: center; justify-content: space-between; border-top: 1px solid #d1d7db; }
-    .reply-inner { border-left: 4px solid #00a884; padding-left: 10px; flex: 1; min-width: 0; }
-
-    /* Block Banner */
-    .blk-banner { background: #fff; color: #667781; text-align: center; padding: 12px; font-size: 13.5px; border-top: 1px solid #e9edef; display: none; cursor: pointer; }
-
-    /* Footer */
-    .wa-ftr { padding: 6px 8px; display: flex; align-items: center; gap: 6px; background: #efeae2; flex-shrink: 0; }
-    .inp-pill { flex: 1; background: #fff; border-radius: 24px; display: flex; align-items: center; padding: 4px 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-    .wa-inp { flex: 1; border: none; outline: none; font-size: 15.5px; padding: 7px 6px; background: transparent; }
-    .pill-ic { background: none; border: none; color: #54656f; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .send-fab { width: 46px; height: 46px; border-radius: 50%; border: none; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-
-    /* Message Action Popup (Reply / Star / Delete for Me / Delete for Everyone) */
-    .pop-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.48); display: none; align-items: flex-end; z-index: 90; }
-    .pop-sheet { background: #fff; width: 100%; border-radius: 18px 18px 0 0; padding: 14px 18px 24px; }
-    .pop-btn { width: 100%; background: none; border: none; text-align: left; padding: 14px 4px; font-size: 15.5px; font-weight: 500; color: #111b21; display: flex; align-items: center; gap: 14px; cursor: pointer; }
-    .pop-btn:active { background: #f5f6f6; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: flex-end; }
+    .act-sheet { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 10px 0 18px; }
+    .act-item { padding: 14px 20px; font-size: 15.5px; color: #111b21; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div id="chatShell" class="shell">
+  <div id="chatShell">
     <div class="wa-hdr">
       <div class="hdr-l">
         <button class="ic-btn" onclick="location.href='third.html'">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
-        <div id="peerDp" class="av">U</div>
-        <div class="peer-meta">
-          <div id="peerTitle" class="peer-name">Chat</div>
+        <div id="peerAv" class="peer-av" onclick="openPeerDp()">U</div>
+        <div class="peer-meta" onclick="openPeerDp()">
+          <div id="peerName" class="peer-name">Contact</div>
           <div id="peerSub" class="peer-sub">online</div>
         </div>
       </div>
       <div class="hdr-r">
-        <button class="ic-btn" onclick="triggerCall('video')" title="Video Call">
+        <button class="ic-btn" onclick="triggerCall('video')">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
         </button>
-        <button class="ic-btn" onclick="triggerCall('audio')" title="Voice Call">
+        <button class="ic-btn" onclick="triggerCall('audio')">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </button>
-        <button class="ic-btn" onclick="toggleChatMenu(event)">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-        </button>
-        <div id="chatMenu" class="menu-box">
-          <div class="menu-item" onclick="clearChatLocal()">Clear chat</div>
-          <div id="blkMenuBtn" class="menu-item" style="color:#dc2626;" onclick="toggleBlockPeer()">Block contact</div>
-        </div>
       </div>
     </div>
 
-    <div id="chatArea" class="chat-area"></div>
+    <div id="chatArea"></div>
 
-    <!-- Reply Quote Preview -->
-    <div id="replyBar" class="reply-bar">
-      <div class="reply-inner">
-        <div id="replyWho" style="font-size:12.5px;font-weight:700;color:#008069;">Replying to</div>
-        <div id="replyTxt" style="font-size:13px;color:#54656f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+    <div id="replyBar">
+      <div style="border-left:3px solid #00a884;padding-left:8px;overflow:hidden;">
+        <div style="font-weight:700;color:#008069;font-size:12px;">Replying to</div>
+        <div id="replyTxt" style="color:#54656f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
       </div>
-      <button class="pill-ic" onclick="cancelReply()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <button onclick="cancelReply()" style="background:none;border:none;font-size:20px;color:#667781;padding:4px 8px;">&times;</button>
     </div>
 
-    <div id="blkBanner" class="blk-banner" onclick="toggleBlockPeer()">You blocked this contact. Tap to unblock.</div>
-
-    <div id="waFooter" class="wa-ftr">
+    <div class="wa-foot">
       <div class="inp-pill">
-        <input type="file" id="imgPick" accept="image/*" style="display:none" onchange="sendImageMsg(this)" />
-        <button class="pill-ic" onclick="document.getElementById('imgPick').click()" title="Send Photo">
+        <input type="text" id="waInput" placeholder="Message" autocomplete="off" onkeydown="if(event.key==='Enter')sendNow()" />
+        <input type="file" id="imgPick" accept="image/*" style="display:none" onchange="sendPhoto(this)" />
+        <button class="foot-ic" onmousedown="event.preventDefault()" onclick="document.getElementById('imgPick').click()">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
-        <input type="text" id="waInput" class="wa-inp" placeholder="Message" oninput="notifyTyping()" onkeydown="if(event.key==='Enter'){event.preventDefault();sendNow();}" />
       </div>
-      <button class="send-fab" onmousedown="event.preventDefault()" onclick="sendNow()">
+      <button class="send-fab" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();sendNow()" onclick="sendNow()">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
     </div>
   </div>
 
-  <!-- Message Action Popup (Reply / Star / Delete for Me / Delete for Everyone) -->
-  <div id="msgPop" class="pop-bg" onclick="if(event.target===this)closeMsgPop()">
-    <div class="pop-sheet">
-      <button class="pop-btn" onclick="actionReply()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#008069" stroke-width="2.2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
-        <span>Reply</span>
-      </button>
-      <button class="pop-btn" onclick="actionStar()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Star message</span>
-      </button>
-      <button class="pop-btn" style="color:#dc2626;" onclick="actionDeleteMe()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        <span>Delete for me</span>
-      </button>
-      <button id="delEveryoneBtn" class="pop-btn" style="color:#dc2626;" onclick="actionDeleteEveryone()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-        <span>Delete for everyone</span>
-      </button>
+  <div id="msgSheet" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+    <div class="act-sheet">
+      <div class="act-item" onclick="actReply()">Reply</div>
+      <div class="act-item" onclick="actStar()">Star message</div>
+      <div class="act-item" style="color:#dc2626;" onclick="actDeleteEveryone()">Delete for everyone</div>
     </div>
   </div>
 
+  <div id="dpModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;flex-direction:column;justify-content:center;align-items:center;">
+    <img id="dpModalImg" src="" style="max-width:92vw;max-height:78vh;border-radius:12px;object-fit:contain;" />
+  </div>
+
   <script>
-    const q = new URLSearchParams(location.search);
-    const peerUser = String(q.get("user") || localStorage.getItem("activeChatUser") || "").replace(/\D/g, "");
-    const peerName = String(q.get("name") || localStorage.getItem("activeChatName") || peerUser || "Chat").trim();
-    const myObj = JSON.parse(localStorage.getItem("cb_user") || "{}");
-    const myUser = String(localStorage.getItem("cb_unique_uid") || localStorage.getItem("chatbox_user") || myObj.phone || "").replace(/\D/g, "");
-    const myName = String(localStorage.getItem("chatbox_name") || myObj.name || "User").trim();
-    const chatKey = "cb_real_chat_" + (peerUser || "default");
+    function norm(v) { return String(v || "").toLowerCase().replace(/^@/, "").trim(); }
+    const params = new URLSearchParams(location.search);
+    const uObj = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
+    const myUser = norm(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || localStorage.getItem("username") || localStorage.getItem("phone") || "");
+    const peerUser = norm(params.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "");
+    let peerName = String(params.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peerUser || "Contact").trim();
+    let peerDp = localStorage.getItem("activeChatDp") || "";
+    const chatKey = "cb_chat_" + myUser + "_" + peerUser;
 
-    document.getElementById("peerTitle").innerText = peerName;
-    document.getElementById("peerDp").innerText = (peerName || "U")[0].toUpperCase();
+    let replyToText = "";
+    let selectedMsg = null;
 
-    let replyObj = null, selectedMsg = null, holdT = null, swipeStartX = 0;
-
-    function syncVp() {
-      const sh = document.getElementById("chatShell");
-      if (window.visualViewport && sh) {
-        sh.style.height = window.visualViewport.height + "px";
-        sh.style.top = window.visualViewport.offsetTop + "px";
+    function syncViewport() {
+      const shell = document.getElementById("chatShell");
+      const area = document.getElementById("chatArea");
+      if (window.visualViewport && shell) {
+        shell.style.height = window.visualViewport.height + "px";
+        shell.style.top = window.visualViewport.offsetTop + "px";
       }
-      const a = document.getElementById("chatArea");
-      if (a) a.scrollTop = a.scrollHeight;
+      if (area) area.scrollTop = area.scrollHeight;
     }
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", syncVp);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", syncViewport);
 
-    function toggleChatMenu(e) {
-      e.stopPropagation();
-      const m = document.getElementById("chatMenu");
-      m.style.display = m.style.display === "flex" ? "none" : "flex";
+    function updateHeader() {
+      document.getElementById("peerName").innerText = peerName;
+      const av = document.getElementById("peerAv");
+      if (peerDp) av.innerHTML = `<img src="${peerDp}" style="width:100%;height:100%;object-fit:cover;">`;
+      else av.innerText = (peerName[0] || "U").toUpperCase();
     }
-    document.addEventListener("click", () => { document.getElementById("chatMenu").style.display = "none"; });
+    updateHeader();
 
-    function refreshBlockUI() {
-      const blocked = JSON.parse(localStorage.getItem("cb_blocked_users") || "[]").includes(peerUser);
-      document.getElementById("blkBanner").style.display = blocked ? "block" : "none";
-      document.getElementById("waFooter").style.display = blocked ? "none" : "flex";
-      document.getElementById("blkMenuBtn").innerText = blocked ? "Unblock contact" : "Block contact";
-    }
-    refreshBlockUI();
-
-    function toggleBlockPeer() {
-      let blocked = JSON.parse(localStorage.getItem("cb_blocked_users") || "[]");
-      const nowBlk = !blocked.includes(peerUser);
-      blocked = nowBlk ? [...blocked, peerUser] : blocked.filter(x => x !== peerUser);
-      localStorage.setItem("cb_blocked_users", JSON.stringify(blocked));
-      fetch("/api/toggle_block", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ me: myUser, peer: peerUser, block: nowBlk }) }).catch(() => {});
-      refreshBlockUI();
+    function openPeerDp() {
+      if (!peerDp) return;
+      document.getElementById("dpModalImg").src = peerDp;
+      document.getElementById("dpModal").style.display = "flex";
     }
 
     function triggerCall(type) {
-      if (typeof window.startLiveCall === "function") {
-        window.startLiveCall(peerUser, peerName, type);
+      if (typeof window.startLiveCall === "function") window.startLiveCall(peerUser, peerName, type);
+    }
+
+    fetch("/api/all_users").then(r => r.json()).then(d => {
+          if (d && Array.isArray(d.users)) {
+        const found = d.users.find(u => [u.username, u.user, u.phone, u.name].map(norm).includes(peerUser));
+        if (found) {
+          if (found.name) peerName = found.name;
+          if (found.dp) { peerDp = found.dp; localStorage.setItem("activeChatDp", peerDp); }
+          document.getElementById("peerSub").innerText = found.online ? "online" : (found.about || "tap for info");
+          updateHeader();
+        }
       }
-    }
-
-    function setReply(m) {
-      replyObj = { who: m.side === "out" ? "You" : peerName, text: m.text || "Photo" };
-      document.getElementById("replyWho").innerText = replyObj.who;
-      document.getElementById("replyTxt").innerText = replyObj.text;
-      document.getElementById("replyBar").style.display = "flex";
-      document.getElementById("waInput").focus();
-    }
-    function cancelReply() {
-      replyObj = null;
-      document.getElementById("replyBar").style.display = "none";
-    }
-
-    function openMsgPop(id) {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      selectedMsg = list.find(x => x.id === id);
-      if (!selectedMsg) return;
-      document.getElementById("delEveryoneBtn").style.display = (selectedMsg.side === "out" && !selectedMsg.deleted) ? "flex" : "none";
-      document.getElementById("msgPop").style.display = "flex";
-    }
-    function closeMsgPop() { document.getElementById("msgPop").style.display = "none"; }
-
-    function actionReply() { if (selectedMsg) setReply(selectedMsg); closeMsgPop(); }
-    function actionStar() {
-      if (!selectedMsg) return;
-      const stars = JSON.parse(localStorage.getItem("cb_starred_msgs") || "[]");
-      stars.unshift({ sender: selectedMsg.side === "out" ? "You" : peerName, text: selectedMsg.text || "Photo", time: selectedMsg.time });
-      localStorage.setItem("cb_starred_msgs", JSON.stringify(stars));
-      closeMsgPop();
-    }
-    function actionDeleteMe() {
-      if (!selectedMsg) return;
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").filter(x => x.id !== selectedMsg.id);
-      localStorage.setItem(chatKey, JSON.stringify(list));
-      closeMsgPop(); renderChat();
-    }
-    function actionDeleteEveryone() {
-      if (!selectedMsg) return;
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      list.forEach(x => { if (x.id === selectedMsg.id) { x.text = "🚫 This message was deleted"; x.deleted = true; x.img = ""; } });
-      localStorage.setItem(chatKey, JSON.stringify(list));
-      fetch("/api/delete_everyone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: selectedMsg.id }) }).catch(() => {});
-      closeMsgPop(); renderChat();
-    }
-    function clearChatLocal() {
-      localStorage.removeItem(chatKey);
-      renderChat();
-    }
+    }).catch(() => {});
 
     function renderChat() {
       const area = document.getElementById("chatArea");
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      area.innerHTML = list.map(m => {
-        const isOut = m.side === "out";
-        const isRead = m.status === "read";
-        const tickColor = isRead ? "#53bdeb" : "#667781";
-        const tickSym = m.status === "sent" && !isRead ? "✓" : "✓✓";
-        const quoteHtml = m.reply ? `<div class="quote-box"><b>${m.reply.who}</b><div>${m.reply.text}</div></div>` : "";
-        const imgHtml = m.img ? `<img src="${m.img}" style="max-width:220px;border-radius:8px;display:block;margin-bottom:4px;" />` : "";
-        const bodyHtml = m.deleted ? `<span class="del-txt">🚫 This message was deleted</span>` : (m.text || "");
+      area.innerHTML = list.map((m, idx) => {
+        const isOut = norm(m.from) === myUser || m.side === "out";
         return `
-          <div class="msg-row ${isOut ? 'out' : 'in'}"
-            ontouchstart="swipeStartX=event.touches[0].clientX;holdT=setTimeout(()=>openMsgPop('${m.id}'),500)"
-            ontouchmove="clearTimeout(holdT);const dx=event.touches[0].clientX-swipeStartX;if(dx>25&&dx<90)this.style.transform='translateX('+dx+'px)'"
-            ontouchend="clearTimeout(holdT);const dx=event.changedTouches[0].clientX-swipeStartX;this.style.transform='';if(dx>55)setReply(${JSON.stringify({side:m.side,text:m.text||'Photo'}).replace(/"/g,'&quot;')})"
-            oncontextmenu="event.preventDefault();openMsgPop('${m.id}')">
-            <div class="bubble">
-              ${quoteHtml}${imgHtml}${bodyHtml}
-              <div class="msg-meta">
-                <span>${m.time || ""}</span>
-                ${isOut ? `<b style="color:${tickColor};font-weight:800;">${tickSym}</b>` : ""}
-              </div>
+          <div class="msg ${isOut ? 'msg-out' : 'msg-in'}" onclick="openMsgMenu(${idx})">
+            ${m.reply ? `<div class="reply-quote">${m.reply}</div>` : ""}
+            ${m.media ? `<img src="${m.media}" class="msg-img" />` : ""}
+            ${m.text ? `<div>${m.text}</div>` : ""}
+            <div class="msg-foot">
+              <span>${m.time || ""}</span>
+              ${isOut ? `<span class="ticks">✓✓</span>` : ""}
             </div>
           </div>
         `;
       }).join("");
       area.scrollTop = area.scrollHeight;
     }
+    renderChat();
+
+    function saveRecentThread(lastText, timeStr) {
+      let recents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]").filter(r => norm(r.user) !== peerUser);
+      recents.unshift({ user: peerUser, name: peerName, dp: peerDp, lastMsg: lastText, time: timeStr });
+      localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
+    }
 
     function pushMessage(payload) {
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
       list.push(payload);
       localStorage.setItem(chatKey, JSON.stringify(list));
-
-      const recents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]").filter(c => c.user !== peerUser);
-      recents.unshift({ user: peerUser, name: peerName, lastMsg: payload.img ? "📷 Photo" : payload.text, time: payload.time });
-      localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
-
+      saveRecentThread(payload.text || "Photo", payload.time);
       renderChat();
+
       fetch("/api/push_msg", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-    id: payload.id,
-    from: myUser,
-    to: peerUser,
-    text: payload.text || "",
-    media: payload.media || "",
-    time: payload.time || ""
-  })
-}).catch(() => {});
-      
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: payload.id,
+          from: myUser,
+          to: peerUser,
+          text: payload.text || "",
+          media: payload.media || "",
+          time: payload.time || ""
+        })
+      }).catch(() => {});
     }
 
     function sendNow() {
       const inp = document.getElementById("waInput");
       const txt = inp.value.trim();
-      if (!txt) return;
+      if (!txt) { inp.focus(); return; }
       const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const msg = { id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), from: myUser, fromName: myName, to: peerUser, text: txt, reply: replyObj, side: "out", time: t, status: "sent" };
+      const msg = {
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        from: myUser,
+        to: peerUser,
+        side: "out",
+        text: txt,
+        reply: replyToText,
+        time: t
+      };
       inp.value = "";
-      cancelReply();
       inp.focus();
+      cancelReply();
       pushMessage(msg);
+      syncViewport();
     }
 
-    function sendImageMsg(input) {
+    function sendPhoto(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas");
-          const scale = Math.min(1, 600 / img.width);
-          c.width = img.width * scale; c.height = img.height * scale;
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          pushMessage({ id: "m_" + Date.now(), from: myUser, fromName: myName, to: peerUser, img: c.toDataURL("image/jpeg", 0.78), text: "", side: "out", time: t, status: "sent" });
-        };
-        img.src = e.target.result;
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        pushMessage({
+          id: "m_" + Date.now(),
+          from: myUser,
+          to: peerUser,
+          side: "out",
+          media: e.target.result,
+          time: t
+        });
       };
       reader.readAsDataURL(file);
     }
 
-    function notifyTyping() {
-      if (window.socket && myUser && peerUser) {
-        window.socket.emit("typing_status", { from: myUser, to: peerUser });
-      }
+    function openMsgMenu(idx) {
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      selectedMsg = list[idx];
+      if (selectedMsg) document.getElementById("msgSheet").style.display = "flex";
     }
 
-    async function syncMessages() {
+    function actReply() {
+      if (!selectedMsg) return;
+      replyToText = selectedMsg.text || "Photo";
+      document.getElementById("replyTxt").innerText = replyToText;
+      document.getElementById("replyBar").style.display = "flex";
+      document.getElementById("msgSheet").style.display = "none";
+      document.getElementById("waInput").focus();
+    }
+
+    function cancelReply() {
+      replyToText = "";
+      document.getElementById("replyBar").style.display = "none";
+    }
+
+    function actStar() {
+      if (!selectedMsg) return;
+      const stars = JSON.parse(localStorage.getItem("cb_starred_msgs") || "[]");
+      stars.unshift({ sender: peerName, text: selectedMsg.text || "Photo", time: selectedMsg.time, date: "Today" });
+      localStorage.setItem("cb_starred_msgs", JSON.stringify(stars));
+      document.getElementById("msgSheet").style.display = "none";
+    }
+
+    function actDeleteEveryone() {
+      if (!selectedMsg) return;
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").filter(m => m.id !== selectedMsg.id);
+      localStorage.setItem(chatKey, JSON.stringify(list));
+      renderChat();
+      fetch("/api/delete_everyone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: selectedMsg.id })
+      }).catch(() => {});
+      document.getElementById("msgSheet").style.display = "none";
+    }
+
+    async function pullIncoming() {
       if (!myUser || !peerUser) return;
       try {
-        const res = await fetch("/api/pull_msg?me=" + encodeURIComponent(myUser) + "&peer=" + encodeURIComponent(peerUser));
-        const d = await res.json();
-        if (!d || !Array.isArray(d.messages)) return;
-        const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-        let changed = false;
-        d.messages.forEach(srv => {
-          const isOut = srv.from === myUser;
-              const idx = list.findIndex(x => x.id === srv.id);
-          if (idx === -1) {
-            list.push({ ...srv, side: isOut ? "out" : "in" });
-            changed = true;
-          } else {
-            if (isOut && srv.status === "read" && list[idx].status !== "read") { list[idx].status = "read"; changed = true; }
-            if (srv.deleted && !list[idx].deleted) { list[idx].deleted = true; list[idx].text = "🚫 This message was deleted"; list[idx].img = ""; changed = true; }
+        const res = await fetch("/api/pull_msg?u1=" + encodeURIComponent(myUser) + "&u2=" + encodeURIComponent(peerUser)).then(r => r.json());
+        if (res && Array.isArray(res.messages) && res.messages.length) {
+          const localList = JSON.parse(localStorage.getItem(chatKey) || "[]");
+          const existingIds = new Set(localList.map(x => x.id));
+          let added = false;
+          let inCount = 0;
+
+          res.messages.forEach(m => {
+            const isIn = norm(m.from) !== myUser;
+            if (isIn) inCount++;
+            if (!existingIds.has(m.id)) {
+              localList.push({ ...m, side: isIn ? "in" : "out" });
+              added = true;
+            }
+          });
+
+          const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+          seenMap[peerUser] = inCount;
+          localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
+
+          if (added) {
+            localStorage.setItem(chatKey, JSON.stringify(localList));
+            const last = localList[localList.length - 1];
+            saveRecentThread(last.text || "Photo", last.time);
+            renderChat();
           }
-        });
-        if (changed) {
-          localStorage.setItem(chatKey, JSON.stringify(list));
-          renderChat();
         }
       } catch (e) {}
     }
 
-    renderChat();
-    syncMessages();
-    setInterval(syncMessages, 1800);
-
-    setTimeout(() => {
-      if (!window.socket && typeof io !== "undefined") window.socket = io();
-      if (!window.socket) return;
-      if (myUser) window.socket.emit("register_call_user", myUser);
-      window.socket.on("receive_private_message", (m) => {
-        if (m && m.from === peerUser && m.to === myUser) syncMessages();
-      });
-      window.socket.on("msg_deleted_everyone", () => syncMessages());
-      window.socket.on("receive_read_receipt", (d) => {
-        if (d && d.from === peerUser) syncMessages();
-      });
-      let typT = null;
-      window.socket.on("peer_typing", (d) => {
-        if (d && d.from === peerUser && d.to === myUser) {
-          document.getElementById("peerSub").innerText = "typing...";
-          clearTimeout(typT);
-          typT = setTimeout(() => { document.getElementById("peerSub").innerText = "online"; }, 1800);
-        }
-      });
-    }, 300);
+    pullIncoming();
+    setInterval(pullIncoming, 2000);
   </script>
-  <div id="forDpViewer" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;flex-direction:column;justify-content:center;align-items:center;font-family:sans-serif;">
-  <div style="position:absolute;top:0;left:0;right:0;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:rgba(0,0,0,0.5);">
-    <span id="forDpName" style="font-size:18px;font-weight:700;">Profile Photo</span>
-    <button onclick="document.getElementById('forDpViewer').style.display='none'" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;">&times;</button>
-  </div>
-  <img id="forDpImg" src="" style="max-width:92vw;max-height:76vh;border-radius:12px;object-fit:contain;" />
-</div>
-
-<script>
-(async function syncChatHeaderDp() {
-  const params = new URLSearchParams(location.search);
-  const peer = (params.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "").toLowerCase().trim();
-  const peerName = params.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peer;
-
-  // Mark this chat's incoming messages as seen so third.html clears unread count
-  if (peer) {
-    const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
-    const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
-        if (totalMap[peer]) {
-      seenMap[peer] = totalMap[peer];
-      localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
-        }
-    
-    localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
-  }
-
-  let dp = localStorage.getItem("activeChatDp") || "";
-  try {
-    const res = await fetch("/api/all_users").then(r => r.json());
-    if (res && Array.isArray(res.users)) {
-      const found = res.users.find(u =>
-        [u.username, u.user, u.phone, u.name]
-          .map(v => String(v || "").toLowerCase().trim())
-          .some(k => k && (k === peer || k === peerName.toLowerCase().trim()))
-      );
-      if (found && found.dp) dp = found.dp;
-    }
-  } catch (e) {}
-
-  if (!dp) return;
-
-  const headerEls = Array.from(document.querySelectorAll("header div, header img, .chat-hdr div, .chat-hdr img, .wa-hdr div, .wa-hdr img, div, img")).filter(el => {
-    const r = el.getBoundingClientRect();
-    return r.top >= 0 && r.top < 55 && r.left > 25 && r.left < 110 && r.width >= 32 && r.width <= 52 && Math.abs(r.width - r.height) < 6;
-  });
-
-  if (headerEls.length) {
-    const av = headerEls[0];
-    av.style.cursor = "pointer";
-    if (av.tagName === "IMG") av.src = dp;
-    else av.innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-
-    av.onclick = function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      document.getElementById("forDpName").innerText = peerName || "Profile Photo";
-      document.getElementById("forDpImg").src = dp;
-      document.getElementById("forDpViewer").style.display = "flex";
-    };
-  }
-})();
-</script>
-  
-  
 </body>
 </html>
