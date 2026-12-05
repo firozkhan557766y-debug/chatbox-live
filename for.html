@@ -281,7 +281,19 @@
       localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
 
       renderChat();
-      fetch("/api/push_msg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
+      fetch("/api/push_msg", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    id: msg.id,
+    from: myUser,
+    to: peerUser,
+    text: msg.text || "",
+    media: msg.media || "",
+    time: msg.time || ""
+  })
+}).catch(() => {});
+      
     }
 
     function sendNow() {
