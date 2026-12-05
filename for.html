@@ -284,13 +284,13 @@
       fetch("/api/push_msg", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    id: msg.id,
+    body: JSON.stringify({
+    id: payload.id,
     from: myUser,
     to: peerUser,
-    text: msg.text || "",
-    media: msg.media || "",
-    time: msg.time || ""
+    text: payload.text || "",
+    media: payload.media || "",
+    time: payload.time || ""
   })
 }).catch(() => {});
       
