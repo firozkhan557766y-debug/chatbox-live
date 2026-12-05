@@ -290,7 +290,8 @@
             ontouchend="clearTimeout(holdTimer)"
             ontouchmove="clearTimeout(holdTimer)"
             onclick="openChatRoom('${c.user}','${name.replace(/'/g, "\\'")}')">
-            <div class="av" onclick="event.stopPropagation();if('${dp}'){const m=document.createElement('div');m.style='position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;';m.innerHTML='<img src=${dp} style=max-width:92vw;max-height:78vh;border-radius:12px>';m.onclick=()=>m.remove();document.body.appendChild(m);}">${av}</div>
+            <div class="av" onclick="event.stopPropagation();openFullAvatar('${dp}')">${av}</div>
+            
             
             <div class="c-mid">
               <div class="c-top">
@@ -306,7 +307,8 @@
         `;
       }).join("");
     }
-
+function openFullAvatar(dp){if(!dp)return;const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;";m.innerHTML='<img src="'+dp+'" style="max-width:92vw;max-height:78vh;border-radius:12px">';m.onclick=()=>m.remove();document.body.appendChild(m);}
+      
     syncHomeData();
     setInterval(syncHomeData, 3500);
   </script>
