@@ -344,7 +344,8 @@ window.openFullDp = function(e, dp, name) {
   window.openSyncedChat = function(peer, name, dp) {
     const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
     const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
-    seenMap[peer.toLowerCase()] = totalMap[peer.toLowerCase()] || Date.now();
+    seenMap[peer.toLowerCase()] = totalMap[peer.toLowerCase()] || 0;
+    
     localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
 
     localStorage.setItem("activeChatUser", peer);
