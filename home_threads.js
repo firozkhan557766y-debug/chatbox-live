@@ -2,7 +2,7 @@
   if (window.__CB_HOME_THREADS__) return;
   window.__CB_HOME_THREADS__ = true;
 
-  // 1. Inject Full-Screen DP Viewer Modal
+  // Full-Screen DP Viewer Modal
   const modal = document.createElement("div");
   modal.id = "waDpViewer";
   modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;flex-direction:column;justify-content:center;align-items:center;font-family:sans-serif;";
@@ -24,23 +24,25 @@
     document.getElementById("waDpViewer").style.display = "flex";
   };
 
-  // Clear old corrupted Date.now() seen locks if any
-  try {
-    const oldSeen = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
-    if (Object.values(oldSeen).some(v => Number(v) > 100000)) {
-      localStorage.removeItem("cb_seen_counts");
-    }
-  } catch (e) {}
+  function norm(v) {
+    return String(v || "").toLowerCase().replace(/^@/, "").trim();
+  }
+  function digits(v) {
+    return String(v || "").replace(/\D/g, "");
+  }
 
   const uObj = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
-  const myIds = [...new Set([
+  const rawMine = [
     localStorage.getItem("chatbox_user"),
-    uObj.username, uObj.user, uObj.phone,
+    localStorage.getItem("chatbox_name"),
+    uObj.username, uObj.user, uObj.phone, uObj.name,
     localStorage.getItem("cb_username"), localStorage.getItem("cb_phone"),
     localStorage.getItem("username"), localStorage.getItem("phone")
-  ].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
+  ].filter(Boolean);
 
-  // Place thread container right below Smart AI row
+  const myIds = [...new Set(rawMine.flatMap(x => [norm(x), digits(x)]).filter(Boolean))];
+
+  // Thread container right below Smart AI row
   let box = document.getElementById("liveSyncedThreads");
   if (!box) {
     box = document.createElement("div");
@@ -52,7 +54,7 @@
   }
 
   window.openSyncedChat = function (peer, name, dp) {
-    const k = peer.toLowerCase();
+    const k = norm(peer);
     const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
     const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
     seenMap[k] = Number(totalMap[k] || 0);
@@ -66,12 +68,13 @@
     location.href = "for.html?user=" + encodeURIComponent(peer) + "&name=" + encodeURIComponent(name);
   };
 
-  function matchUser(users, peer, name) {
-    const p = String(peer || "").toLowerCase().trim();
-    const n = String(name || "").toLowerCase().trim();
+  function matchUser(users, idOrName) {
+    const q = norm(idOrName);
+    const d = digits(idOrName);
     return users.find(u => {
-      const keys = [u.username, u.user, u.phone, u.name].map(v => String(v || "").toLowerCase().trim()).filter(Boolean);
-      return (p && keys.includes(p)) || (n && keys.includes(n));
+      const keys = [u.username, u.user, u.phone, u.name].map(norm).filter(Boolean);
+      const dKeys = [u.username, u.user, u.phone].map(digits).filter(Boolean);
+      return (q && keys.includes(q)) || (d && d.length >= 6 && dKeys.includes(d));
     });
   }
 
@@ -115,23 +118,24 @@
     const map = {};
 
     localRecents.forEach(r => {
-      const k = String(r.user || r.username || "").toLowerCase().trim();
-      if (k && !map[k]) map[k] = { ...r, unread: 0 };
+      const k = norm(r.user || r.username || r.phone);
+      if (k && !map[k]) map[k] = { ...r, user: k, unread: 0 };
     });
 
     try {
       const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
       const users = Array.isArray(uRes.users) ? uRes.users : [];
 
+      // Expand myIds with every alias (username, user, phone) belonging to me
       users.forEach(u => {
-        const uKeys = [u.username, u.user, u.phone].map(v => String(v || "").toLowerCase().trim()).filter(Boolean);
-        if (uKeys.some(k => myIds.includes(k))) {
-          uKeys.forEach(k => { if (!myIds.includes(k)) myIds.push(k); });
+        const keys = [u.username, u.user, u.phone, u.name].flatMap(v => [norm(v), digits(v)]).filter(Boolean);
+        if (keys.some(k => myIds.includes(k))) {
+          keys.forEach(k => { if (!myIds.includes(k)) myIds.push(k); });
         }
       });
 
       Object.keys(map).forEach(k => {
-        const found = matchUser(users, k, map[k].name);
+        const found = matchUser(users, k) || matchUser(users, map[k].name);
         if (found) {
           if (found.dp) map[k].dp = found.dp;
           if (found.name) map[k].name = found.name;
@@ -140,9 +144,13 @@
 
       let allMsgs = [];
       for (const id of myIds) {
+        if (!id) continue;
         const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
         if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
       }
+
+      // Sort chronologically so the very latest message (yours OR peer's) wins
+      allMsgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
 
       const seenIds = new Set();
       const incomingCounts = {};
@@ -151,24 +159,29 @@
         if (seenIds.has(mid)) return;
         seenIds.add(mid);
 
-        const fromId = String(m.from || "").toLowerCase().trim();
-        const toId = String(m.to || "").toLowerCase().trim();
-        const isMe = myIds.includes(fromId);
+        const fromId = norm(m.from);
+        const toId = norm(m.to);
+        const isMe = myIds.includes(fromId) || myIds.includes(digits(fromId));
         const peerRaw = isMe ? toId : fromId;
         if (!peerRaw || myIds.includes(peerRaw)) return;
 
-        const found = matchUser(users, peerRaw, map[peerRaw]?.name);
-        const peer = Object.keys(map).find(k => {
-          const f2 = matchUser(users, k, map[k]?.name);
-          return k === peerRaw || (found && f2 && found.username === f2.username);
-        }) || peerRaw;
+        const found = matchUser(users, peerRaw);
+        const canonicalPeer = found ? norm(found.username || found.user || found.phone || peerRaw) : peerRaw;
 
-        if (!isMe) incomingCounts[peer] = (incomingCounts[peer] || 0) + 1;
-        map[peer] = {
-          user: peer,
-          name: (found && found.name) || (map[peer] && map[peer].name) || peer,
-          dp: (found && found.dp) || (map[peer] && map[peer].dp) || "",
-          lastMsg: m.text || (m.media ? "Photo" : "Message"),
+        // Merge under existing map key if same person
+        const existingKey = Object.keys(map).find(k => {
+          if (k === canonicalPeer || k === peerRaw) return true;
+          const f2 = matchUser(users, k);
+          return found && f2 && norm(found.phone || found.username) === norm(f2.phone || f2.username);
+        }) || canonicalPeer;
+
+        if (!isMe) incomingCounts[existingKey] = (incomingCounts[existingKey] || 0) + 1;
+
+        map[existingKey] = {
+          user: existingKey,
+          name: (found && found.name) || (map[existingKey] && map[existingKey].name) || existingKey,
+          dp: (found && found.dp) || (map[existingKey] && map[existingKey].dp) || "",
+          lastMsg: (isMe ? "✓ " : "") + (m.text || (m.media ? "Photo" : "Message")),
           time: m.time || "Now",
           unread: 0
         };
@@ -176,14 +189,19 @@
 
       Object.keys(incomingCounts).forEach(peer => {
         totalMap[peer] = incomingCounts[peer];
-        const prevSeen = Number(seenMap[peer] || 0);
+        let prevSeen = Number(seenMap[peer] || 0);
+        if (prevSeen > incomingCounts[peer]) {
+          prevSeen = 0;
+          seenMap[peer] = 0;
+          localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
+        }
         if (map[peer]) map[peer].unread = Math.max(0, incomingCounts[peer] - prevSeen);
       });
       localStorage.setItem("cb_total_in_counts", JSON.stringify(totalMap));
 
       const merged = Object.values(map);
       if (merged.length) {
-        localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
+                localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
         renderThreads(merged);
       }
     } catch (e) {
@@ -194,4 +212,3 @@
   pullHomeThreads();
   setInterval(pullHomeThreads, 2000);
 })();
-                                                                           
