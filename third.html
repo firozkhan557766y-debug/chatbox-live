@@ -6,115 +6,100 @@
   <title>ChatBox</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 68px; }
+    body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 70px; }
 
+    /* Header */
     .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
-    .hdr-title { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
-    .hdr-acts { display: flex; align-items: center; gap: 4px; position: relative; }
+    .hdr-title { font-size: 21px; font-weight: 700; letter-spacing: -0.2px; }
+    .hdr-acts { display: flex; align-items: center; gap: 6px; position: relative; }
     .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-    .srch-bar { padding: 8px 12px; background: #fff; border-bottom: 1px solid #f0f2f5; }
-    .srch-inp { width: 100%; background: #f0f2f5; border: none; border-radius: 20px; padding: 9px 14px; font-size: 14.5px; outline: none; }
+    /* Search Bar */
+    .srch-wrap { padding: 8px 14px; background: #fff; border-bottom: 1px solid #f0f2f5; }
+    .srch-inp { width: 100%; background: #f0f2f5; border: none; border-radius: 20px; padding: 9px 16px; font-size: 14.5px; outline: none; color: #111b21; }
 
-    /* Chips */
-    .chips { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; border-bottom: 1px solid #f0f2f5; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { background: #f0f2f5; color: #54656f; border: none; padding: 6px 13px; border-radius: 18px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-    .chip.active { background: #d9fdd3; color: #008069; }
+    /* Smart AI Row */
+    .ai-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #f0f2f5; cursor: pointer; background: #fff; }
+    .ai-row:active { background: #f5f6f6; }
+    .ai-av { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #00a884, #2563eb); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* Chat List */
-    .chat-row { display: flex; align-items: center; gap: 13px; padding: 12px 14px; cursor: pointer; user-select: none; }
+    /* Chat Row */
+    .chat-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #f0f2f5; cursor: pointer; background: #fff; }
     .chat-row:active { background: #f5f6f6; }
-    .av { width: 50px; height: 50px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .av { width: 50px; height: 50px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .c-mid { flex: 1; min-width: 0; }
-    .c-top { display: flex; justify-content: space-between; align-items: center; }
+    .c-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .c-name { font-size: 16px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-time { font-size: 12px; color: #667781; flex-shrink: 0; }
-    .c-bot { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; }
+    .c-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; }
     .c-msg { font-size: 13.5px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge { background: #25d366; color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 6px; flex-shrink: 0; }
+    .badge { background: #25d366; color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* Menu Dropdown */
-    .menu-box { position: absolute; right: 4px; top: 46px; background: #fff; color: #111b21; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); min-width: 185px; display: none; flex-direction: column; z-index: 40; overflow: hidden; }
-    .menu-item { padding: 13px 16px; font-size: 15px; cursor: pointer; }
+    /* 3-Dot Dropdown */
+    .menu-box { display: none; position: fixed; top: 52px; right: 12px; background: #fff; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.22); min-width: 195px; padding: 6px 0; z-index: 999; flex-direction: column; }
+    .menu-item { padding: 12px 18px; font-size: 15px; color: #111b21; cursor: pointer; font-weight: 500; }
     .menu-item:active { background: #f0f2f5; }
 
     /* FAB & Bottom Bar */
-    .fab { position: fixed; right: 18px; bottom: 82px; width: 56px; height: 56px; border-radius: 16px; background: #00a884; color: #fff; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.24); cursor: pointer; z-index: 15; }
+    .fab { position: fixed; right: 18px; bottom: 78px; width: 56px; height: 56px; border-radius: 16px; background: #00a884; color: #fff; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.24); cursor: pointer; z-index: 15; }
     .bot-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #fff; border-top: 1px solid #e9edef; display: flex; z-index: 20; }
     .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #54656f; cursor: pointer; }
     .nav-item.active { color: #008069; }
     .nav-pill { padding: 3px 16px; border-radius: 16px; }
     .nav-item.active .nav-pill { background: #d9fdd3; }
-
-    /* Long-Press Popup Modal */
-    .pop-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.48); display: none; align-items: flex-end; z-index: 90; }
-    .pop-sheet { background: #fff; width: 100%; border-radius: 18px 18px 0 0; padding: 14px 18px 24px; }
-    .pop-title { font-size: 16px; font-weight: 700; color: #008069; padding-bottom: 10px; border-bottom: 1px solid #f0f2f5; margin-bottom: 6px; }
-    .pop-btn { width: 100%; background: none; border: none; text-align: left; padding: 14px 4px; font-size: 15.5px; font-weight: 500; color: #111b21; display: flex; align-items: center; gap: 14px; cursor: pointer; }
-    .pop-btn:active { background: #f5f6f6; }
   </style>
 </head>
 <body>
+  <!-- Header -->
   <div class="wa-hdr">
     <div class="hdr-title">ChatBox</div>
     <div class="hdr-acts">
-      <button class="ic-btn" onclick="location.href='ai.html'" title="Smart AI">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <button class="ic-btn" onclick="location.href='new_chat.html'" title="New Chat">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
-      <button class="ic-btn" onclick="toggleMenu(event)">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      <button class="ic-btn" onclick="toggleMenu(event)" title="Menu">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
-      <div id="mainMenu" class="menu-box">
-        <div class="menu-item" onclick="location.href='groups.html'">New group</div>
-        <div class="menu-item" onclick="location.href='communities.html'">New community</div>
-        <div class="menu-item" onclick="location.href='starred.html'">Starred messages</div>
-        <div class="menu-item" onclick="location.href='profile.html'">Profile</div>
-        <div class="menu-item" onclick="location.href='settings.html'">Settings</div>
-      </div>
     </div>
   </div>
 
-  <div class="srch-bar">
-    <input type="text" id="srchInp" class="srch-inp" placeholder="Search or start new chat" oninput="renderList()" />
+  <!-- 3-Dot Menu -->
+  <div id="mainMenu" class="menu-box">
+    <div class="menu-item" onclick="location.href='profile.html'">Profile &amp; DP</div>
+    <div class="menu-item" onclick="location.href='groups.html'">New group</div>
+    <div class="menu-item" onclick="location.href='communities.html'">New community</div>
+    <div class="menu-item" onclick="location.href='starred.html'">Starred messages</div>
+    <div class="menu-item" onclick="location.href='settings.html'">Settings</div>
   </div>
 
-  <div class="chips">
-    <button class="chip active" onclick="setFilter('all', this)">All</button>
-    <button class="chip" onclick="setFilter('unread', this)">Unread</button>
-    <button class="chip" onclick="location.href='groups.html'">Groups</button>
-    <button class="chip" onclick="location.href='stickers.html'">Stickers</button>
-    <button class="chip" onclick="location.href='games.html'">Games</button>
+  <!-- Search -->
+  <div class="srch-wrap">
+    <input type="text" id="srchBox" class="srch-inp" placeholder="Ask Smart AI or Search chats" oninput="renderList()" />
   </div>
-  <!-- Pinned Smart AI Row (Always at Top like WhatsApp Meta AI) -->
-  <div class="chat-row" onclick="location.href='ai.html'" style="border-bottom:1px solid #f0f2f5;">
-    <div class="av" style="background:linear-gradient(135deg,#00a884,#2563eb,#9333ea);padding:3px;">
-      <div style="width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;">
-        <div style="width:24px;height:24px;border-radius:50%;border:3.5px solid #00a884;"></div>
-      </div>
+
+  <!-- Smart AI Pinned Row -->
+  <div class="ai-row" onclick="location.href='ai.html'">
+    <div class="ai-av">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/></svg>
     </div>
     <div class="c-mid">
       <div class="c-top">
-        <div class="c-name">Smart AI <span style="background:#e7fce3;color:#008069;font-size:10.5px;padding:2px 6px;border-radius:8px;margin-left:4px;">AI</span></div>
-        <div class="c-time" style="color:#00a884;font-weight:600;">Active</div>
+        <span class="c-name">Smart AI</span>
+        <span class="c-time" style="color:#00a884;font-weight:700;">AI</span>
       </div>
-      <div class="c-bot">
-        <div class="c-msg">Ask anything in Hindi, Hinglish or English...</div>
-      </div>
+      <div class="c-msg">Ask anything, translate or chat with AI</div>
     </div>
   </div>
-  
+
+  <!-- Chats List -->
   <div id="chatList"></div>
-  <button onclick="location.href='ai.html'" title="Smart AI" style="position:fixed;right:22px;bottom:150px;width:48px;height:48px;border-radius:50%;background:#fff;border:none;box-shadow:0 3px 10px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:15;">
-    <div style="width:26px;height:26px;border-radius:50%;background:conic-gradient(#00a884,#2563eb,#9333ea,#00a884);padding:3.5px;">
-      <div style="width:100%;height:100%;border-radius:50%;background:#fff;"></div>
-    </div>
-  </button>
-  
+
+  <!-- New Chat FAB -->
   <button class="fab" onclick="location.href='new_chat.html'" title="New Chat">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
   </button>
 
+  <!-- Bottom Bar -->
   <div class="bot-bar">
     <div class="nav-item active" onclick="location.href='third.html'">
       <div class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
@@ -130,192 +115,197 @@
     </div>
   </div>
 
-  <!-- Long-Press Chat Action Sheet (Delete / Pin / Block) -->
-  <div id="chatPop" class="pop-bg" onclick="if(event.target===this)closePop()">
-    <div class="pop-sheet">
-      <div id="popPeerName" class="pop-title">Chat Options</div>
-      <button class="pop-btn" onclick="pinSelectedChat()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#008069" stroke-width="2.2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
-        <span id="pinLbl">Pin chat</span>
-      </button>
-      <button class="pop-btn" onclick="blockSelectedChat()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-        <span id="blkLbl">Block contact</span>
-      </button>
-      <button class="pop-btn" style="color:#dc2626;" onclick="deleteSelectedChat()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        <span>Delete chat</span>
-      </button>
+  <!-- Full-Screen DP Viewer -->
+  <div id="dpViewer" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;flex-direction:column;justify-content:center;align-items:center;">
+    <div style="position:absolute;top:0;left:0;right:0;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:rgba(0,0,0,0.5);">
+      <span id="dpViewerName" style="font-size:18px;font-weight:700;">Profile Photo</span>
+      <button onclick="document.getElementById('dpViewer').style.display='none'" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;">&times;</button>
     </div>
+    <img id="dpViewerImg" src="" style="max-width:92vw;max-height:76vh;border-radius:12px;object-fit:contain;" />
   </div>
 
   <script>
-    const meObj = JSON.parse(localStorage.getItem("cb_user") || "{}");
-    const myId = String(localStorage.getItem("cb_unique_uid") || localStorage.getItem("chatbox_user") || meObj.phone || "").replace(/\D/g, "");
-    const myName = String(localStorage.getItem("chatbox_name") || meObj.name || "User").trim();
-    let filterMode = "all", userMap = {}, holdTimer = null, popTarget = null;
+    function norm(v) { return String(v || "").toLowerCase().replace(/^@/, "").trim(); }
+    function digits(v) { return String(v || "").replace(/\D/g, ""); }
 
-        if (myId) {
-      fetch("/api/quick_register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: myId, name: myName }) }).catch(() => {});
+    const uObj = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
+    const myId = norm(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "");
+    const myName = String(localStorage.getItem("chatbox_name") || uObj.name || localStorage.getItem("cb_name") || myId || "User").trim();
+    const myIds = [...new Set([myId, digits(myId), norm(uObj.phone), digits(uObj.phone)].filter(Boolean))];
+
+    if (myId) {
+      fetch("/api/quick_register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: myId, name: myName, phone: uObj.phone || myId, dp: uObj.dp || localStorage.getItem("cb_dp") || "" })
+      }).catch(() => {});
     }
+
     function toggleMenu(e) {
       e.stopPropagation();
       const m = document.getElementById("mainMenu");
       m.style.display = m.style.display === "flex" ? "none" : "flex";
     }
-    
-    document.addEventListener("click", () => { document.getElementById("mainMenu").style.display = "none"; });
+    document.addEventListener("click", () => {
+      const m = document.getElementById("mainMenu");
+      if (m) m.style.display = "none";
+    });
 
-    function setFilter(mode, btn) {
-      filterMode = mode;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      renderList();
+    function openFullAvatar(e, dp, name) {
+      if (e) e.stopPropagation();
+            if (!dp) return;
+      document.getElementById("dpViewerName").innerText = name || "Profile Photo";
+      document.getElementById("dpViewerImg").src = dp;
+      document.getElementById("dpViewer").style.display = "flex";
     }
 
-    async function syncHomeData() {
-      try {
-        const uRes = await fetch("/api/all_users");
-        const uData = await uRes.json();
-        if (uData && Array.isArray(uData.users)) {
-          uData.users.forEach(u => {
-            const k = String(u.phone || u.username || "").replace(/\D/g, "");
-            if (k) userMap[k] = u;
-          });
-        }
-                if (myId) {
-          const cleanMe = String(myId).toLowerCase().trim();
-          const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(cleanMe));
-          const mData = await mRes.json();
-          if (mData && Array.isArray(mData.messages)) {
-            const deletedPeers = JSON.parse(localStorage.getItem("cb_deleted_peers") || "[]");
-            const threads = {};
-            mData.messages.forEach(m => {
-              const f = String(m.from || "").toLowerCase().trim();
-              const t = String(m.to || "").toLowerCase().trim();
-              const peer = f === cleanMe ? t : f;
-              if (!peer || deletedPeers.includes(peer)) return;
-              const info = userMap[peer] || {};
-              const isUnread = (t === cleanMe && !m.read && m.status !== "read");
-              const prevUnread = threads[peer] ? threads[peer].unread : 0;
-              threads[peer] = {
-                user: peer,
-                name: info.name || (f === peer && m.fromName) || (threads[peer] && threads[peer].name) || peer,
-                dp: info.dp || (threads[peer] && threads[peer].dp) || "",
-                lastMsg: m.text || (m.media ? "Photo" : ""),
-                time: m.time || "",
-                unread: isUnread ? prevUnread + 1 : prevUnread
-              };
-            });
-            
-            const existing = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
-            existing.forEach(c => {
-              if (c.user && !deletedPeers.includes(c.user) && !threads[c.user]) threads[c.user] = c;
-            });
-            localStorage.setItem("cb_recent_chats", JSON.stringify(Object.values(threads)));
-          }
-        }
-      } catch (e) {}
-      renderList();
-    }
+    function openChat(peer, name, dp) {
+      const k = norm(peer);
+      const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+      const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
+      seenMap[k] = Number(totalMap[k] || 0);
+      localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
 
-    function openChatRoom(user, name) {
-      localStorage.setItem("activeChatUser", user);
+      localStorage.setItem("activeChatUser", peer);
       localStorage.setItem("activeChatName", name);
-      location.href = "for.html?user=" + encodeURIComponent(user) + "&name=" + encodeURIComponent(name);
+      localStorage.setItem("cb_active_chat_user", peer);
+      localStorage.setItem("cb_active_chat_name", name);
+      if (dp) localStorage.setItem("activeChatDp", dp);
+      location.href = "for.html?user=" + encodeURIComponent(peer) + "&name=" + encodeURIComponent(name);
     }
 
-    function openPop(user, name) {
-      popTarget = { user, name };
-      const pinned = JSON.parse(localStorage.getItem("cb_pinned_chats") || "[]");
-      const blocked = JSON.parse(localStorage.getItem("cb_blocked_users") || "[]");
-      document.getElementById("popPeerName").innerText = name;
-      document.getElementById("pinLbl").innerText = pinned.includes(user) ? "Unpin chat" : "Pin chat";
-      document.getElementById("blkLbl").innerText = blocked.includes(user) ? "Unblock contact" : "Block contact";
-      document.getElementById("chatPop").style.display = "flex";
-    }
-    function closePop() { document.getElementById("chatPop").style.display = "none"; }
-
-    function pinSelectedChat() {
-      if (!popTarget) return;
-      let pinned = JSON.parse(localStorage.getItem("cb_pinned_chats") || "[]");
-      pinned = pinned.includes(popTarget.user) ? pinned.filter(x => x !== popTarget.user) : [popTarget.user, ...pinned];
-      localStorage.setItem("cb_pinned_chats", JSON.stringify(pinned));
-      closePop(); renderList();
-    }
-
-    function blockSelectedChat() {
-      if (!popTarget) return;
-      let blocked = JSON.parse(localStorage.getItem("cb_blocked_users") || "[]");
-      const nowBlocked = !blocked.includes(popTarget.user);
-      blocked = nowBlocked ? [...blocked, popTarget.user] : blocked.filter(x => x !== popTarget.user);
-      localStorage.setItem("cb_blocked_users", JSON.stringify(blocked));
-      fetch("/api/toggle_block", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ me: myId, peer: popTarget.user, block: nowBlocked }) }).catch(() => {});
-      closePop(); renderList();
-    }
-
-    function deleteSelectedChat() {
-      if (!popTarget) return;
-      const u = popTarget.user;
-      const recents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]").filter(c => c.user !== u);
-      localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
-      localStorage.removeItem("cb_real_chat_" + u);
-      const del = JSON.parse(localStorage.getItem("cb_deleted_peers") || "[]");
-      if (!del.includes(u)) del.push(u);
-      localStorage.setItem("cb_deleted_peers", JSON.stringify(del));
-      closePop(); renderList();
-    }
+    let chatItems = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
 
     function renderList() {
-      const q = (document.getElementById("srchInp").value || "").toLowerCase().trim();
-      const pinned = JSON.parse(localStorage.getItem("cb_pinned_chats") || "[]");
-      let list = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
-      if (filterMode === "unread") list = list.filter(c => (c.unread || 0) > 0);
-      if (q) list = list.filter(c => (c.name || "").toLowerCase().includes(q) || (c.lastMsg || "").toLowerCase().includes(q));
-      list.sort((a, b) => (pinned.includes(b.user) ? 1 : 0) - (pinned.includes(a.user) ? 1 : 0));
-
+      const q = norm(document.getElementById("srchBox").value);
       const box = document.getElementById("chatList");
-      if (!list.length) {
-        box.innerHTML = `<div style="text-align:center;padding:54px 24px;color:#667781;font-size:14.5px;">No chats yet. Tap the green message button below to start chatting!</div>`;
+      const filtered = chatItems.filter(c => !q || norm(c.name).includes(q) || norm(c.user).includes(q));
+
+      if (!filtered.length) {
+        box.innerHTML = `<div style="text-align:center;padding:42px 24px;color:#667781;font-size:14px;">Tap the green chat button below to select a contact and start chatting.</div>`;
         return;
       }
-      box.innerHTML = list.map(c => {
-        const info = userMap[c.user] || {};
-        const name = info.name || c.name || c.user;
-        const dp = info.dp || c.dp;
-        const av = dp ? `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;" />` : name[0].toUpperCase();
-        const isPin = pinned.includes(c.user);
+
+      box.innerHTML = filtered.map(c => {
+        const peer = String(c.user || "").trim();
+        const name = String(c.name || peer || "User").trim();
+        const dp = c.dp || "";
+        const unread = Number(c.unread || 0);
+        const subText = unread > 1 ? `${unread}+ new msgs` : (c.lastMsg || "Tap to chat");
+        const av = dp ? `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;">` : (name[0] || "U").toUpperCase();
+
         return `
-          <div class="chat-row"
-            oncontextmenu="event.preventDefault();openPop('${c.user}','${name.replace(/'/g, "\\'")}')"
-            ontouchstart="holdTimer=setTimeout(()=>openPop('${c.user}','${name.replace(/'/g, "\\'")}'),550)"
-            ontouchend="clearTimeout(holdTimer)"
-            ontouchmove="clearTimeout(holdTimer)"
-            onclick="openChatRoom('${c.user}','${name.replace(/'/g, "\\'")}')">
-            <div class="av" onclick="event.stopPropagation();openFullAvatar('${dp}')">${av}</div>
-            
-            
+          <div class="chat-row" onclick="openChat('${peer.replace(/'/g,"")}','${name.replace(/'/g,"")}','${dp}')">
+            <div class="av" onclick="openFullAvatar(event,'${dp}','${name.replace(/'/g,"")}')">${av}</div>
             <div class="c-mid">
               <div class="c-top">
-                <div class="c-name">${isPin ? "📌 " : ""}${name}</div>
-                <div class="c-time" style="color:${c.unread?'#25d366':'#667781'}">${c.time || ""}</div>
+                <span class="c-name">${name}</span>
+                <span class="c-time" style="${unread > 0 ? 'color:#00a884;font-weight:700;' : ''}">${c.time || ""}</span>
               </div>
-              <div class="c-msg" style="${c.unread ? 'color:#008069;font-weight:700;' : ''}">${c.unread > 1 ? c.unread + '+ new msgs' : (c.lastMsg || '')}</div>
-              
-                ${c.unread ? `<div class="badge">${c.unread}</div>` : ""}
+              <div class="c-bot">
+                <span class="c-msg" style="${unread > 0 ? 'color:#008069;font-weight:700;' : ''}">${subText}</span>
+                ${unread > 0 ? `<span class="badge">${unread}</span>` : ""}
               </div>
             </div>
           </div>
         `;
       }).join("");
     }
-function openFullAvatar(dp){if(!dp)return;const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;";m.innerHTML='<img src="'+dp+'" style="max-width:92vw;max-height:78vh;border-radius:12px">';m.onclick=()=>m.remove();document.body.appendChild(m);}
-      
+    renderList();
+
+    async function syncHomeData() {
+      try {
+        const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
+        const users = Array.isArray(uRes.users) ? uRes.users : [];
+
+        users.forEach(u => {
+          const keys = [u.username, u.user, u.phone].flatMap(v => [norm(v), digits(v)]).filter(Boolean);
+          if (keys.some(k => myIds.includes(k))) {
+            keys.forEach(k => { if (!myIds.includes(k)) myIds.push(k); });
+          }
+        });
+
+        const findPeer = (idOrName) => {
+          const q = norm(idOrName);
+          const d = digits(idOrName);
+          return users.find(u => {
+            const keys = [u.username, u.user, u.phone, u.name].map(norm).filter(Boolean);
+            const dKeys = [u.username, u.user, u.phone].map(digits).filter(Boolean);
+            return (q && keys.includes(q)) || (d && d.length >= 6 && dKeys.includes(d));
+          });
+        };
+
+        const map = {};
+        chatItems.forEach(r => {
+          const k = norm(r.user);
+          if (!k) return;
+          const found = findPeer(k) || findPeer(r.name);
+          map[k] = {
+            ...r,
+            user: k,
+            name: (found && found.name) || r.name || k,
+            dp: (found && found.dp) || r.dp || "",
+            unread: 0
+          };
+        });
+
+        let allMsgs = [];
+        for (const id of myIds) {
+          const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
+          if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
+        }
+
+        allMsgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+        const seenIds = new Set();
+        const incomingCounts = {};
+
+        allMsgs.forEach(m => {
+          const mid = m.id || (m.from + "_" + m.to + "_" + m.time + "_" + m.text);
+          if (seenIds.has(mid)) return;
+          seenIds.add(mid);
+
+          const f = norm(m.from);
+          const t = norm(m.to);
+          const isMe = myIds.includes(f) || myIds.includes(digits(f));
+          const peerRaw = isMe ? t : f;
+          if (!peerRaw || myIds.includes(peerRaw)) return;
+
+          const found = findPeer(peerRaw);
+          const canonical = found ? norm(found.username || found.user || found.phone || peerRaw) : peerRaw;
+          const key = Object.keys(map).find(k => k === canonical || k === peerRaw) || canonical;
+
+          if (!isMe) incomingCounts[key] = (incomingCounts[key] || 0) + 1;
+          map[key] = {
+            user: key,
+            name: (found && found.name) || (map[key] && map[key].name) || key,
+            dp: (found && found.dp) || (map[key] && map[key].dp) || "",
+            lastMsg: (isMe ? "✓ " : "") + (m.text || (m.media ? "Photo" : "Message")),
+            time: m.time || "Now",
+            unread: 0
+          };
+        });
+
+        const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+        const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
+        Object.keys(incomingCounts).forEach(k => {
+          totalMap[k] = incomingCounts[k];
+          let prev = Number(seenMap[k] || 0);
+          if (prev > incomingCounts[k]) { prev = 0; seenMap[k] = 0; localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap)); }
+          if (map[k]) map[k].unread = Math.max(0, incomingCounts[k] - prev);
+        });
+        localStorage.setItem("cb_total_in_counts", JSON.stringify(totalMap));
+
+        const merged = Object.values(map);
+        if (merged.length) {
+          chatItems = merged;
+          localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
+          renderList();
+        }
+      } catch (e) {}
+    }
+
     syncHomeData();
-    setInterval(syncHomeData, 3500);
+    setInterval(syncHomeData, 2000);
   </script>
-
-
-    
 </body>
 </html>
