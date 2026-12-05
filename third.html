@@ -399,6 +399,8 @@ window.openFullDp = function(e, dp, name) {
   }
 
   async function pullHomeThreads() {
+    if (Object.values(JSON.parse(localStorage.getItem("cb_seen_counts") || "{}")).some(v => Number(v) > 100000)) localStorage.removeItem("cb_seen_counts");
+    
     const localRecents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
     const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
     const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
