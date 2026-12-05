@@ -134,6 +134,9 @@ app.post("/api/toggle_block", (req, res) => {
 });
 
 // Push & Pull Messages + Delete for Everyone + Blue Ticks
+try { global.httpMessages = global.httpMessages || JSON.parse(fs.readFileSync(path.join(__dirname, "messages.json"), "utf8") || "[]"); } catch (e) { global.httpMessages = []; }
+function saveMsgs(l) { try { fs.writeFileSync(path.join(__dirname, "messages.json"), JSON.stringify((l || []).slice(-500), null, 2)); } catch (e) {} }
+
 function resolveUserAliases(idOrName) {
   const q = String(idOrName || "").toLowerCase().replace(/^@/, "").trim();
   const d = q.replace(/\D/g, "");
