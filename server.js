@@ -134,62 +134,59 @@ app.post("/api/toggle_block", (req, res) => {
 });
 
 // Push & Pull Messages + Delete for Everyone + Blue Ticks
-app.post("/api/push_msg", (req, res) => {
-  const m = req.body || {};
-  const fromClean = String(m.from || "").replace(/\D/g, "");
-  const toClean = String(m.to || "").replace(/\D/g, "");
-  if (!m.id || !fromClean || !toClean) return res.json({ ok: false });
-
-  // Check if recipient blocked sender
-  if (global.blockedMap[toClean] && global.blockedMap[toClean][fromClean]) {
-    return res.json({ ok: true, blocked: true });
-  }
-
-  if (!global.chatBoxStore.some(x => x.id === m.id)) {
-    const saved = { ...m, from: fromClean, to: toClean, status: "sent", ts: Date.now() };
-    global.chatBoxStore.push(saved);
-    if (global.chatBoxStore.length > 1000) global.chatBoxStore.shift();
-    writeJson(MSGS_FILE, global.chatBoxStore);
-    io.emit("receive_private_message", saved);
-  }
-  res.json({ ok: true });
-});
-
-app.post("/api/delete_everyone", (req, res) => {
-  const id = String(req.body.id || "");
-  global.chatBoxStore.forEach(x => {
-    if (x.id === id) {
-      x.text = "🚫 This message was deleted";
-      x.deleted = true;
-      x.img = "";
-      x.doc = "";
+function resolveUserAliases(idOrName) {
+  const q = String(idOrName || "").toLowerCase().replace(/^@/, "").trim();
+  const d = q.replace(/\D/g, "");
+  const set = new Set([q, d].filter(Boolean));
+  Object.values(global.liveUsers || {}).forEach((u) => {
+    const keys = [u.username, u.user, u.phone, u.name].map((v) => String(v || "").toLowerCase().replace(/^@/, "").trim()).filter(Boolean);
+    const dKeys = [u.username, u.user, u.phone].map((v) => String(v || "").replace(/\D/g, "")).filter(Boolean);
+    if ((q && keys.includes(q)) || (d && d.length >= 6 && dKeys.includes(d))) {
+      keys.forEach((k) => set.add(k));
+      dKeys.forEach((k) => set.add(k));
     }
   });
-  writeJson(MSGS_FILE, global.chatBoxStore);
-  io.emit("msg_deleted_everyone", { id });
-  res.json({ ok: true });
+  return [...set];
+}
+
+app.post("/api/push_msg", (req, res) => {
+  const { from, to, text, media, time, id } = req.body || {};
+  const f = String(from || "").toLowerCase().replace(/^@/, "").trim();
+  const t = String(to || "").toLowerCase().replace(/^@/, "").trim();
+  if (!f || !t) return res.json({ ok: false });
+
+  const msgObj = {
+    id: id || ("m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+    from: f,
+    to: t,
+    text: text || "",
+    media: media || "",
+    time: time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    read: false,
+    ts: Date.now()
+  };
+  global.httpMessages.push(msgObj);
+  saveMsgs(global.httpMessages);
+  resolveUserAliases(t).forEach((alias) => io.to("user_" + alias).emit("receive_private_message", msgObj));
+  res.json({ ok: true, msg: msgObj });
 });
 
 app.get("/api/pull_msg", (req, res) => {
-  const me = String(req.query.me || "").replace(/\D/g, "");
-  const peer = String(req.query.peer || "").replace(/\D/g, "");
-  let updated = false;
-  global.chatBoxStore.forEach(x => {
-    if (me && peer && x.to === me && x.from === peer && x.status !== "read") {
-      x.status = "read";
-      updated = true;
-    }
+  const u1 = String(req.query.u1 || req.query.me || "").toLowerCase().trim();
+  const u2 = String(req.query.u2 || req.query.peer || "").toLowerCase().trim();
+  if (!u1) return res.json({ ok: true, messages: [] });
+  const a1 = resolveUserAliases(u1);
+  const a2 = u2 ? resolveUserAliases(u2) : [];
+
+  const list = global.httpMessages.filter((m) => {
+    const mf = String(m.from || "").toLowerCase().trim();
+    const mt = String(m.to || "").toLowerCase().trim();
+    if (u2) return (a1.includes(mf) && a2.includes(mt)) || (a2.includes(mf) && a1.includes(mt));
+    return a1.includes(mf) || a1.includes(mt);
   });
-  if (updated) {
-    writeJson(MSGS_FILE, global.chatBoxStore);
-    io.emit("receive_read_receipt", { from: me, to: peer });
-  }
-  const msgs = peer
-    ? global.chatBoxStore.filter(x => (x.from === me && x.to === peer) || (x.from === peer && x.to === me))
-    : global.chatBoxStore.filter(x => x.from === me || x.to === me);
-  const amBlockedByPeer = Boolean(global.blockedMap[peer] && global.blockedMap[peer][me]);
-  res.json({ ok: true, messages: msgs, amBlockedByPeer });
+  res.json({ ok: true, messages: list });
 });
+
 
 // Socket.IO Real-time Calls & Typing
 io.on("connection", (socket) => {
