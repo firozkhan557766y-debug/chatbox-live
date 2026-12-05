@@ -2,7 +2,7 @@
   if (window.__CB_HOME_THREADS__) return;
   window.__CB_HOME_THREADS__ = true;
 
-  // Full-Screen DP Viewer Modal
+  // Full-Screen DP Viewer
   const modal = document.createElement("div");
   modal.id = "waDpViewer";
   modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;flex-direction:column;justify-content:center;align-items:center;font-family:sans-serif;";
@@ -24,14 +24,12 @@
     document.getElementById("waDpViewer").style.display = "flex";
   };
 
-  function norm(v) {
-    return String(v || "").toLowerCase().replace(/^@/, "").trim();
-  }
-  function digits(v) {
-    return String(v || "").replace(/\D/g, "");
-  }
+  function norm(v) { return String(v || "").toLowerCase().replace(/^@/, "").trim(); }
+  function digits(v) { return String(v || "").replace(/\D/g, ""); }
 
+  // Find my exact user IDs from every possible storage key
   const uObj = JSON.parse(localStorage.getItem("cb_user") || localStorage.getItem("currentUser") || "{}");
+  const allKeys = Object.keys(localStorage);
   const rawMine = [
     localStorage.getItem("chatbox_user"),
     localStorage.getItem("chatbox_name"),
@@ -39,18 +37,22 @@
     localStorage.getItem("cb_username"), localStorage.getItem("cb_phone"),
     localStorage.getItem("username"), localStorage.getItem("phone")
   ].filter(Boolean);
-
   const myIds = [...new Set(rawMine.flatMap(x => [norm(x), digits(x)]).filter(Boolean))];
 
-  // Thread container right below Smart AI row
+  // Insert container right after Smart AI or header
   let box = document.getElementById("liveSyncedThreads");
   if (!box) {
     box = document.createElement("div");
     box.id = "liveSyncedThreads";
-    box.style.cssText = "display:flex;flex-direction:column;width:100%;background:#fff;";
-    const aiRow = Array.from(document.querySelectorAll("div")).find(el => el.innerText && el.innerText.includes("Smart AI") && el.offsetHeight > 45 && el.offsetHeight < 110);
-    if (aiRow && aiRow.parentNode) aiRow.parentNode.insertBefore(box, aiRow.nextSibling);
-    else document.body.appendChild(box);
+    box.style.cssText = "display:flex;flex-direction:column;width:100%;background:#fff;position:relative;z-index:5;";
+    const aiRow = Array.from(document.querySelectorAll("div")).find(el => el.innerText && el.innerText.includes("Smart AI") && el.offsetHeight > 40 && el.offsetHeight < 120);
+    if (aiRow && aiRow.parentNode) {
+      aiRow.parentNode.insertBefore(box, aiRow.nextSibling);
+    } else {
+      const hdr = document.querySelector(".wa-hdr, header");
+      if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(box, hdr.nextSibling);
+      else document.body.prepend(box);
+    }
   }
 
   window.openSyncedChat = function (peer, name, dp) {
@@ -81,24 +83,21 @@
   function renderThreads(list) {
     if (!list.length) return;
     box.innerHTML = list.map(t => {
-      const peer = String(t.user || t.username || t.phone || "").trim();
+      const peer = String(t.user || "").trim();
       const name = String(t.name || peer || "User").trim();
       const dp = t.dp || "";
       const unread = Number(t.unread || 0);
-      const rawLast = String(t.lastMsg || t.text || "Tap to chat").trim();
+      const rawLast = String(t.lastMsg || "Tap to chat").trim();
       const subText = unread > 1 ? `${unread}+ new msgs` : rawLast;
       const time = String(t.time || "Now").trim();
-
-      const av = dp
-        ? `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;">`
-        : (name[0] || "U").toUpperCase();
+      const av = dp ? `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;">` : (name[0] || "U").toUpperCase();
 
       return `
         <div onclick="openSyncedChat('${peer.replace(/'/g, "")}','${name.replace(/'/g, "")}','${dp}')" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #f0f2f5;cursor:pointer;background:#fff;">
           <div onclick="openFullDp(event,'${dp}','${name.replace(/'/g, "")}')" style="width:50px;height:50px;border-radius:50%;background:#dfe5e7;color:#54656f;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${av}</div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:16px;font-weight:600;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</span>
+              <span style="font-size:16px;font-weight:600;color:#111b21;">${name}</span>
               <span style="font-size:12px;color:${unread > 0 ? '#00a884' : '#667781'};font-weight:${unread > 0 ? '700' : '500'};">${time}</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;gap:8px;">
@@ -126,7 +125,6 @@
       const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
       const users = Array.isArray(uRes.users) ? uRes.users : [];
 
-      // Expand myIds with every alias (username, user, phone) belonging to me
       users.forEach(u => {
         const keys = [u.username, u.user, u.phone, u.name].flatMap(v => [norm(v), digits(v)]).filter(Boolean);
         if (keys.some(k => myIds.includes(k))) {
@@ -149,7 +147,6 @@
         if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
       }
 
-      // Sort chronologically so the very latest message (yours OR peer's) wins
       allMsgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
 
       const seenIds = new Set();
@@ -167,13 +164,7 @@
 
         const found = matchUser(users, peerRaw);
         const canonicalPeer = found ? norm(found.username || found.user || found.phone || peerRaw) : peerRaw;
-
-        // Merge under existing map key if same person
-        const existingKey = Object.keys(map).find(k => {
-          if (k === canonicalPeer || k === peerRaw) return true;
-          const f2 = matchUser(users, k);
-          return found && f2 && norm(found.phone || found.username) === norm(f2.phone || f2.username);
-        }) || canonicalPeer;
+        const existingKey = Object.keys(map).find(k => k === canonicalPeer || k === peerRaw) || canonicalPeer;
 
         if (!isMe) incomingCounts[existingKey] = (incomingCounts[existingKey] || 0) + 1;
 
@@ -190,18 +181,14 @@
       Object.keys(incomingCounts).forEach(peer => {
         totalMap[peer] = incomingCounts[peer];
         let prevSeen = Number(seenMap[peer] || 0);
-        if (prevSeen > incomingCounts[peer]) {
-          prevSeen = 0;
-          seenMap[peer] = 0;
-          localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
-        }
+        if (prevSeen > incomingCounts[peer]) { prevSeen = 0; seenMap[peer] = 0; localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap)); }
         if (map[peer]) map[peer].unread = Math.max(0, incomingCounts[peer] - prevSeen);
       });
       localStorage.setItem("cb_total_in_counts", JSON.stringify(totalMap));
 
       const merged = Object.values(map);
       if (merged.length) {
-                localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
+        localStorage.setItem("cb_recent_chats", JSON.stringify(merged));
         renderThreads(merged);
       }
     } catch (e) {
@@ -212,3 +199,4 @@
   pullHomeThreads();
   setInterval(pullHomeThreads, 2000);
 })();
+                               
