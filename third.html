@@ -284,14 +284,15 @@
             ontouchend="clearTimeout(holdTimer)"
             ontouchmove="clearTimeout(holdTimer)"
             onclick="openChatRoom('${c.user}','${name.replace(/'/g, "\\'")}')">
-            <div class="av">${av}</div>
+            <div class="av" onclick="event.stopPropagation();if('${dp}'){const m=document.createElement('div');m.style='position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;';m.innerHTML='<img src=${dp} style=max-width:92vw;max-height:78vh;border-radius:12px>';m.onclick=()=>m.remove();document.body.appendChild(m);}">${av}</div>
+            
             <div class="c-mid">
               <div class="c-top">
                 <div class="c-name">${isPin ? "📌 " : ""}${name}</div>
                 <div class="c-time" style="color:${c.unread?'#25d366':'#667781'}">${c.time || ""}</div>
               </div>
-              <div class="c-bot">
-                <div class="c-msg">${c.lastMsg || ""}</div>
+              <div class="c-msg" style="${c.unread ? 'color:#008069;font-weight:700;' : ''}">${c.unread > 1 ? c.unread + '+ new msgs' : (c.lastMsg || '')}</div>
+              
                 ${c.unread ? `<div class="badge">${c.unread}</div>` : ""}
               </div>
             </div>
