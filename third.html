@@ -181,25 +181,31 @@
             if (k) userMap[k] = u;
           });
         }
-        if (myId) {
-          const mRes = await fetch("/api/pull_msg?me=" + encodeURIComponent(myId));
+                if (myId) {
+          const cleanMe = String(myId).toLowerCase().trim();
+          const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(cleanMe));
           const mData = await mRes.json();
           if (mData && Array.isArray(mData.messages)) {
             const deletedPeers = JSON.parse(localStorage.getItem("cb_deleted_peers") || "[]");
             const threads = {};
             mData.messages.forEach(m => {
-              const peer = m.from === myId ? m.to : m.from;
+              const f = String(m.from || "").toLowerCase().trim();
+              const t = String(m.to || "").toLowerCase().trim();
+              const peer = f === cleanMe ? t : f;
               if (!peer || deletedPeers.includes(peer)) return;
               const info = userMap[peer] || {};
+              const isUnread = (t === cleanMe && !m.read && m.status !== "read");
+              const prevUnread = threads[peer] ? threads[peer].unread : 0;
               threads[peer] = {
                 user: peer,
-                name: info.name || (m.from === peer ? m.fromName : "") || peer,
-                dp: info.dp || "",
-                lastMsg: m.text,
+                name: info.name || (f === peer && m.fromName) || (threads[peer] && threads[peer].name) || peer,
+                dp: info.dp || (threads[peer] && threads[peer].dp) || "",
+                lastMsg: m.text || (m.media ? "Photo" : ""),
                 time: m.time || "",
-                unread: (m.to === myId && m.status !== "read") ? ((threads[peer]?.unread || 0) + 1) : (threads[peer]?.unread || 0)
+                unread: isUnread ? prevUnread + 1 : prevUnread
               };
             });
+            
             const existing = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
             existing.forEach(c => {
               if (c.user && !deletedPeers.includes(c.user) && !threads[c.user]) threads[c.user] = c;
