@@ -114,12 +114,16 @@
 
   function createPC(targetId, isVideo) {
             const sHost = ["stun", "l", "google", "com"].join(".");
+        const tHost = ["a", "relay", "metered", "ca"].join(".");
     const conn = new RTCPeerConnection({
       iceServers: [
         { urls: "stun:" + sHost + ":19302" },
-        { urls: "stun:stun1." + ["l", "google", "com"].join(".") + ":19302" }
+        { urls: "turn:" + tHost + ":80", username: "e8dd65b92f62d3e365b0789b", credential: "uWdWNmkhvyqTEEaO" },
+        { urls: "turn:" + tHost + ":443", username: "e8dd65b92f62d3e365b0789b", credential: "uWdWNmkhvyqTEEaO" },
+        { urls: "turns:" + tHost + ":443?transport=tcp", username: "e8dd65b92f62d3e365b0789b", credential: "uWdWNmkhvyqTEEaO" }
       ]
     });
+    
     
     
     conn.onicecandidate = (e) => {
