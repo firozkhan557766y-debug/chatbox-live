@@ -113,12 +113,14 @@
   }
 
   function createPC(targetId, isVideo) {
-        const conn = new RTCPeerConnection({
+            const sHost = ["stun", "l", "google", "com"].join(".");
+    const conn = new RTCPeerConnection({
       iceServers: [
-        { urls: "stun:https://google.com" },
-        { urls: "stun:https://google.com" }
+        { urls: "stun:" + sHost + ":19302" },
+        { urls: "stun:stun1." + ["l", "google", "com"].join(".") + ":19302" }
       ]
     });
+    
     
     conn.onicecandidate = (e) => {
       if (e.candidate && socket) socket.emit("call_ice", { to: targetId, from: myId, candidate: e.candidate });
