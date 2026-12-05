@@ -193,29 +193,25 @@ app.get("/api/pull_msg", (req, res) => {
 
 // Socket.IO Real-time Calls & Typing
 io.on("connection", (socket) => {
-  socket.on("register_call_user", (uid) => {
-    const clean = String(uid || "").replace(/\D/g, "");
-    if (clean) socket.join("call_" + clean);
+    socket.on("register_call_user", (uid) => {
+    if (uid) resolveUserAliases(uid).forEach((alias) => socket.join("call_" + alias));
   });
   socket.on("typing_status", (d) => {
     socket.broadcast.emit("peer_typing", d);
   });
   socket.on("call_offer", (d) => {
-    const to = String((d && d.to) || "").replace(/\D/g, "");
-    if (to) io.to("call_" + to).emit("incoming_call", d);
+    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("incoming_call", d));
   });
   socket.on("call_answer", (d) => {
-    const to = String((d && d.to) || "").replace(/\D/g, "");
-    if (to) io.to("call_" + to).emit("call_answered", d);
+    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("call_answered", d));
   });
   socket.on("call_ice", (d) => {
-    const to = String((d && d.to) || "").replace(/\D/g, "");
-    if (to) io.to("call_" + to).emit("call_ice_candidate", d);
+    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("call_ice_candidate", d));
   });
   socket.on("call_end", (d) => {
-    const to = String((d && d.to) || "").replace(/\D/g, "");
-    if (to) io.to("call_" + to).emit("call_ended", d);
+    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("call_ended", d));
   });
+  
 });
 
 const PORT = process.env.PORT || 3000;
