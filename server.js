@@ -213,6 +213,61 @@ io.on("connection", (socket) => {
   });
   
 });
+// === LIVE STATUS (24-HOUR UPDATES) APIs ===
+global.liveStatuses = global.liveStatuses || [];
+
+app.post("/api/post_status", (req, res) => {
+  const { user, name, dp, type, text, bg, media, caption } = req.body || {};
+  const uid = String(user || "").toLowerCase().trim();
+  if (!uid) return res.json({ ok: false });
+  const item = {
+    id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    user: uid,
+    name: String(name || uid).trim(),
+    dp: dp || "",
+    type: type || "text",
+    text: text || "",
+    bg: bg || "#008069",
+    media: media || "",
+    caption: caption || "",
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    ts: Date.now(),
+    views: []
+  };
+  global.liveStatuses.unshift(item);
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  global.liveStatuses = global.liveStatuses.filter((s) => s.ts > cutoff);
+  res.json({ ok: true, status: item });
+});
+
+app.get("/api/all_statuses", (req, res) => {
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  global.liveStatuses = (global.liveStatuses || []).filter((s) => s.ts > cutoff);
+  res.json({ ok: true, statuses: global.liveStatuses });
+});
+
+app.post("/api/view_status", (req, res) => {
+  const { id, viewer, viewerName } = req.body || {};
+  const st = (global.liveStatuses || []).find((s) => s.id === id);
+  const vId = String(viewer || "").toLowerCase().trim();
+  if (st && vId && st.user !== vId) {
+    if (!st.views.some((v) => v.user === vId)) {
+      st.views.push({
+        user: vId,
+        name: viewerName || vId,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+    }
+  }
+  res.json({ ok: true, views: st ? st.views : [] });
+});
+
+app.post("/api/delete_status", (req, res) => {
+  const { id } = req.body || {};
+  if (id) global.liveStatuses = (global.liveStatuses || []).filter((s) => s.id !== id);
+  res.json({ ok: true });
+});
+
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log("ChatBox Live Server running on port", PORT));
