@@ -155,13 +155,15 @@
     const myName = String(localStorage.getItem("chatbox_name") || meObj.name || "User").trim();
     let filterMode = "all", userMap = {}, holdTimer = null, popTarget = null;
 
-    if (myId) {
-      fetch("/api/quick_register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: myId, name: myName, phone: myId, dp: meObj.dp || "" }) }).catch(() => {});
-        function toggleMenu(e) {
+        if (myId) {
+      fetch("/api/quick_register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: myId, name: myName }) }).catch(() => {});
+    }
+    function toggleMenu(e) {
       e.stopPropagation();
       const m = document.getElementById("mainMenu");
       m.style.display = m.style.display === "flex" ? "none" : "flex";
     }
+    
     document.addEventListener("click", () => { document.getElementById("mainMenu").style.display = "none"; });
 
     function setFilter(mode, btn) {
