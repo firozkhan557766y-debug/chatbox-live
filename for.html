@@ -162,7 +162,7 @@
           <div class="msg ${isOut ? 'msg-out' : 'msg-in'}" onclick="openMsgMenu(${idx})">
             ${m.reply ? `<div class="reply-quote">${m.reply}</div>` : ""}
             ${m.media ? `<img src="${m.media}" class="msg-img" />` : ""}
-            ${m.text ? `<div>${m.text}</div>` : ""}
+            ${m.text ? `<span>${m.text}</span>` : ""}
             <div class="msg-foot">
               <span>${m.time || ""}</span>
               ${isOut ? `<span class="ticks">✓✓</span>` : ""}
