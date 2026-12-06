@@ -484,7 +484,7 @@
       try {
         localStorage.setItem(chatKey, JSON.stringify(list));
       } catch (err) {
-        const trimmed = list.slice(-20);
+        const trimmed = list.slice(-6);
         try { localStorage.setItem(chatKey, JSON.stringify(trimmed)); } catch (e2) {}
       }
       try { saveRecentThread(payload.text || "Photo", payload.time || ""); } catch (e) {}
@@ -559,15 +559,7 @@
             replyId: replyToId,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
-          const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-          list.push(msgObj);
-          try {
-            localStorage.setItem(chatKey, JSON.stringify(list));
-          } catch (err) {
-            localStorage.setItem(chatKey, JSON.stringify(list.slice(-30)));
-          }
-          cancelReply();
-          renderChat();
+                    cancelReply();
           pushMessage(msgObj);
         };
         img.src = e.target.result;
@@ -575,6 +567,7 @@
       r.readAsDataURL(f);
       inp.value = "";
         }
+    
     
 
         function actReply() {
@@ -684,7 +677,7 @@
             try {
               localStorage.setItem(chatKey, JSON.stringify(localList));
             } catch (err) {
-              localStorage.setItem(chatKey, JSON.stringify(localList.slice(-20)));
+              localStorage.setItem(chatKey, JSON.stringify(localList.slice(-6)));
             }
             const last = localList[localList.length - 1];
             saveRecentThread(last.text || "Photo", last.time || "");
