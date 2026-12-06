@@ -55,7 +55,7 @@
         <div id="peerAv" class="peer-av" onclick="openPeerDp()">U</div>
         <div class="peer-meta" onclick="openPeerDp()">
           <div id="peerName" class="peer-name">Contact</div>
-          <div id="peerSub" class="peer-sub">online</div>
+          
         </div>
       </div>
       <div class="hdr-r">
@@ -530,6 +530,30 @@
     }
 
     pullIncoming();
+        function formatLastSeen(ts) {
+      if (!ts) return "offline";
+      const d = new Date(Number(ts));
+      const now = new Date();
+      const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (d.toDateString() === now.toDateString()) return "last seen today at " + timeStr;
+      const yest = new Date(now);
+      yest.setDate(now.getDate() - 1);
+      if (d.toDateString() === yest.toDateString()) return "last seen yesterday at " + timeStr;
+      return "last seen " + d.toLocaleDateString([], { day: "2-digit", month: "short" }) + " at " + timeStr;
+    }
+
+    async function refreshPeerPresence() {
+      if (!peerUser) return;
+      try {
+        const res = await fetch("/api/user_status?user=" + encodeURIComponent(peerUser) + "&t=" + Date.now()).then(r => r.json());
+        const subEl = document.getElementById("peerSub");
+        if (!subEl) return;
+        subEl.innerText = res.online ? "online" : formatLastSeen(res.lastSeen);
+      } catch (e) {}
+    }
+    refreshPeerPresence();
+    setInterval(refreshPeerPresence, 3000);
+    
     setInterval(pullIncoming, 2000);
   </script>
 </body>
