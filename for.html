@@ -153,8 +153,11 @@
     </div>
   </div>
   
-  <div id="dpModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;flex-direction:column;justify-content:center;align-items:center;">
-      <!-- Full-Screen HD Pinch & Double-Tap Zoom Viewer for Chat Photos -->
+    <div id="dpModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <img id="dpModalImg" src="" style="max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain;" />
+  </div>
+
+  <!-- Full-Screen HD Pinch & Double-Tap Zoom Viewer for Chat Photos -->
   <div id="fullZoomModal" style="display:none;position:fixed;inset:0;background:#000;z-index:99999;flex-direction:column;touch-action:none;">
     <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;color:#fff;background:rgba(0,0,0,0.55);z-index:2;">
       <button onclick="closeFullZoomDp()" style="background:none;border:none;color:#fff;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
@@ -166,9 +169,7 @@
       <img id="zoomImg" src="" style="max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform 0.08s ease-out;user-select:none;" />
     </div>
   </div>
-    
-    <img id="dpModalImg" src="" style="max-width:92vw;max-height:78vh;border-radius:12px;object-fit:contain;" />
-  </div>
+  
 
   <script>
     function norm(v) { return String(v || "").toLowerCase().replace(/^@/, "").trim(); }
