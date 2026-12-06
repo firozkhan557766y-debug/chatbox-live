@@ -243,20 +243,24 @@
       zScale = 1; zX = 0; zY = 0;
     }
 
+        let isPinching = false;
     zStage.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
+        isPinching = true;
         startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         startScale = zScale;
-      } else if (e.touches.length === 1) {
+      } else if (e.touches.length === 1 && !isPinching) {
         const now = Date.now();
         if (now - lastTap < 280) {
           zScale = zScale > 1 ? 1 : 2.5;
-          if (zScale === 1) { zX = 0; zY = 0; }
+          zX = 0; zY = 0;
           applyZoomTransform();
         }
         lastTap = now;
-        panStartX = e.touches[0].clientX - zX;
-        panStartY = e.touches[0].clientY - zY;
+        if (zScale > 1) {
+          panStartX = e.touches[0].clientX - zX;
+          panStartY = e.touches[0].clientY - zY;
+        }
       }
     }, { passive: true });
 
@@ -264,14 +268,21 @@
       if (e.touches.length === 2 && startDist > 0) {
         const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         zScale = Math.min(4.5, Math.max(1, startScale * (dist / startDist)));
-        if (zScale === 1) { zX = 0; zY = 0; }
+        if (zScale <= 1.02) { zScale = 1; zX = 0; zY = 0; }
         applyZoomTransform();
-      } else if (e.touches.length === 1 && zScale > 1) {
-        zX = e.touches[0].clientX - panStartX;
-        zY = e.touches[0].clientY - panStartY;
+      } else if (e.touches.length === 1 && !isPinching && zScale > 1) {
+        const maxPan = (zScale - 1) * 160;
+        zX = Math.max(-maxPan, Math.min(maxPan, e.touches[0].clientX - panStartX));
+        zY = Math.max(-maxPan, Math.min(maxPan, e.touches[0].clientY - panStartY));
         applyZoomTransform();
       }
     }, { passive: true });
+
+    zStage.addEventListener("touchend", (e) => {
+      if (e.touches.length === 0) isPinching = false;
+      if (zScale <= 1.02) { zScale = 1; zX = 0; zY = 0; applyZoomTransform(); }
+    });
+    
           
 
     function openChat(peer, name, dp) {
