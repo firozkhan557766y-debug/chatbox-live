@@ -276,104 +276,91 @@
         targetEl.classList.add("flash-msg");
       }
     }
-    (function applyChatBoxWallpaper() {
+    
+          (function applyChatBoxWallpaper() {
       const c = document.createElement("canvas");
-      c.width = 180; c.height = 180;
+      c.width = 140; c.height = 140;
       const ctx = c.getContext("2d");
 
-      // Soft Mint-Ivory ChatBox Signature Base
       ctx.fillStyle = "#eef4f1";
-      ctx.fillRect(0, 0, 180, 180);
+      ctx.fillRect(0, 0, 140, 140);
 
       ctx.strokeStyle = "rgba(0, 128, 105, 0.14)";
       ctx.fillStyle = "rgba(0, 128, 105, 0.14)";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.1;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // 1. ChatBox "CB" Brand Monogram Tile
-      ctx.beginPath();
-      ctx.roundRect(18, 20, 30, 24, 8);
-      ctx.stroke();
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("CB", 33, 32);
+      // Tiny "ChatBox" text watermarks scattered at slight angles
+      const drawBrandWord = (x, y, rot) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.font = "700 8px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ChatBox", 0, 0);
+        ctx.restore();
+      };
+      drawBrandWord(32, 22, -0.18);
+      drawBrandWord(106, 68, 0.16);
+      drawBrandWord(42, 118, -0.14);
 
-      // 2. Smart AI 4-Point Sparkle
+      // Micro Chat Bubble (12px)
       ctx.beginPath();
-      ctx.moveTo(95, 16);
-      ctx.quadraticCurveTo(95, 28, 107, 28);
-      ctx.quadraticCurveTo(95, 28, 95, 40);
-      ctx.quadraticCurveTo(95, 28, 83, 28);
-      ctx.quadraticCurveTo(95, 28, 95, 16);
+      ctx.roundRect(74, 14, 13, 9, 3);
+      ctx.moveTo(77, 23); ctx.lineTo(75, 26); ctx.lineTo(80, 23);
       ctx.stroke();
 
-      // 3. Voice Wave Bars (Live Call Identity)
-      [142, 148, 154, 160].forEach((x, idx) => {
-        const h = idx % 2 === 0 ? 10 : 18;
-        ctx.beginPath();
-        ctx.moveTo(x, 30 - h / 2);
-        ctx.lineTo(x, 30 + h / 2);
-        ctx.stroke();
+      // Micro AI Sparkle
+      ctx.beginPath();
+      ctx.moveTo(122, 16); ctx.quadraticCurveTo(122, 22, 128, 22);
+      ctx.quadraticCurveTo(122, 22, 122, 28); ctx.quadraticCurveTo(122, 22, 116, 22);
+      ctx.quadraticCurveTo(122, 22, 122, 16);
+      ctx.stroke();
+
+      // Micro Shield (Security)
+      ctx.beginPath();
+      ctx.moveTo(20, 56); ctx.lineTo(26, 58); ctx.lineTo(26, 64);
+      ctx.quadraticCurveTo(26, 69, 20, 71); ctx.quadraticCurveTo(14, 69, 14, 64);
+      ctx.lineTo(14, 58); ctx.closePath();
+      ctx.stroke();
+
+      // Micro Voice Waves
+      [56, 60, 64, 68].forEach((x, idx) => {
+        const h = idx % 2 === 0 ? 5 : 10;
+        ctx.beginPath(); ctx.moveTo(x, 62 - h / 2); ctx.lineTo(x, 62 + h / 2); ctx.stroke();
       });
 
-      // 4. Privacy Shield + Lock (Hidden Number Security)
+      // Micro Heart
       ctx.beginPath();
-      ctx.moveTo(46, 76);
-      ctx.lineTo(58, 81);
-      ctx.lineTo(58, 92);
-      ctx.quadraticCurveTo(58, 101, 46, 106);
-      ctx.quadraticCurveTo(34, 101, 34, 92);
-      ctx.lineTo(34, 81);
-      ctx.closePath();
+      ctx.moveTo(118, 106);
+      ctx.bezierCurveTo(115, 102, 111, 105, 118, 111);
+      ctx.bezierCurveTo(125, 105, 121, 102, 118, 106);
       ctx.stroke();
 
-      // 5. Dual Connected Chat Bubbles
+      // Micro Paper Plane
       ctx.beginPath();
-      ctx.roundRect(108, 78, 24, 16, 6);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.roundRect(120, 88, 24, 16, 6);
+      ctx.moveTo(80, 108); ctx.lineTo(92, 103); ctx.lineTo(87, 115); ctx.lineTo(85, 110); ctx.closePath();
       ctx.stroke();
 
-      // 6. Paper Plane Send Icon
-      ctx.beginPath();
-      ctx.moveTo(22, 142);
-      ctx.lineTo(44, 133);
-      ctx.lineTo(35, 155);
-      ctx.lineTo(31, 146);
-      ctx.closePath();
-      ctx.stroke();
+      // Micro Star & Dots
+      ctx.beginPath(); ctx.arc(46, 86, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(98, 40, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(16, 132, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(130, 130, 1.5, 0, Math.PI * 2); ctx.fill();
 
-      // 7. Mini Diamond Dot Accent
-      ctx.beginPath();
-      ctx.moveTo(92, 136);
-      ctx.lineTo(98, 142);
-      ctx.lineTo(92, 148);
-      ctx.lineTo(86, 142);
-      ctx.closePath();
-      ctx.stroke();
-
-      // 8. Live Video Frame Icon
-      ctx.beginPath();
-      ctx.roundRect(136, 134, 22, 16, 4);
-      ctx.moveTo(158, 139);
-      ctx.lineTo(165, 135);
-      ctx.lineTo(165, 149);
-      ctx.lineTo(158, 145);
-      ctx.stroke();
-
-            const bgUrl = "url(" + c.toDataURL("image/png") + ")";
+      const bgUrl = "url(" + c.toDataURL("image/png") + ")";
       [document.body, document.getElementById("chatShell"), document.getElementById("chatArea")].forEach(el => {
         if (el) {
           el.style.backgroundColor = "#eef4f1";
           el.style.backgroundImage = bgUrl;
           el.style.backgroundRepeat = "repeat";
-          el.style.backgroundSize = "180px 180px";
+          el.style.backgroundSize = "140px 140px";
         }
       });
     })();
+    
+      
 
     function renderChat() {
       const area = document.getElementById("chatArea");
