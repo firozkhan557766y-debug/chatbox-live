@@ -266,15 +266,21 @@
       syncSelectionUI();
     }
 
-        let justLongPressed = false;
+            let justLongPressed = false;
     document.getElementById("chatArea").addEventListener("click", (e) => {
       if (justLongPressed) { justLongPressed = false; return; }
       const msgEl = e.target.closest(".msg");
       if (selectedIds.size > 0) {
         if (msgEl) selectMsgForHeader(Number(msgEl.dataset.idx), msgEl);
         else clearMsgSelection();
+        return;
+      }
+      const clickedImg = e.target.closest(".msg-img");
+      if (clickedImg && clickedImg.src) {
+        openFullZoomDp(clickedImg.src);
       }
     });
+    
     
           
 
