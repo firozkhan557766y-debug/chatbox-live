@@ -76,7 +76,28 @@
   <div class="srch-wrap">
     <input type="text" id="srchBox" class="srch-inp" placeholder="Ask Smart AI or Search chats" oninput="renderList()" />
   </div>
+  <!-- Filter & Action Bubbles Below Search Input -->
+  <div style="display:flex;gap:8px;padding:8px 14px;background:#fff;overflow-x:auto;border-bottom:1px solid #f0f2f5;">
+    <button type="button" id="pillAll" onclick="setChatFilter('all')" style="background:#d9fdd3;color:#008069;border:none;border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">All</button>
+    <button type="button" id="pillUnread" onclick="setChatFilter('unread')" style="background:#f0f2f5;color:#54656f;border:none;border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Unread</button>
+    <button type="button" onclick="location.href='ai.html'" style="background:#f0f2f5;color:#54656f;border:none;border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Smart AI</button>
+    <button type="button" onclick="location.href='groups.html'" style="background:#f0f2f5;color:#54656f;border:none;border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Groups</button>
+    <button type="button" onclick="openHomeGame()" style="background:#f0f2f5;color:#54656f;border:none;border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Games</button>
+  </div>
 
+  <!-- Mini Game Modal on Home -->
+  <div id="homeGameModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;width:100%;max-width:340px;border-radius:20px;padding:18px;text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:16px;font-weight:700;color:#111b21;">Tic-Tac-Toe</span>
+        <button onclick="document.getElementById('homeGameModal').style.display='none'" style="background:none;border:none;font-size:24px;color:#667781;">&times;</button>
+      </div>
+      <div id="hgStatus" style="font-size:13px;font-weight:700;color:#008069;margin-bottom:10px;">Player X Turn</div>
+      <div id="hgGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:210px;margin:0 auto 12px;"></div>
+      <button onclick="resetHomeGame()" style="background:#00a884;color:#fff;border:none;border-radius:12px;padding:8px 18px;font-size:13.5px;font-weight:700;">Restart Game</button>
+    </div>
+  </div>
+  
   <!-- Smart AI Pinned Row -->
   <div class="ai-row" onclick="location.href='ai.html'">
     <div class="ai-av">
@@ -173,7 +194,31 @@
       if (dp) localStorage.setItem("activeChatDp", dp);
       location.href = "for.html?user=" + encodeURIComponent(peer) + "&name=" + encodeURIComponent(name);
     }
+    let activeFilter = "all";
+    function setChatFilter(mode) {
+      activeFilter = mode;
+      document.getElementById("pillAll").style.background = mode === "all" ? "#d9fdd3" : "#f0f2f5";
+      document.getElementById("pillAll").style.color = mode === "all" ? "#008069" : "#54656f";
+      document.getElementById("pillUnread").style.background = mode === "unread" ? "#d9fdd3" : "#f0f2f5";
+      document.getElementById("pillUnread").style.color = mode === "unread" ? "#008069" : "#54656f";
+      renderList();
+    }
 
+    let hgBoard = Array(9).fill("");
+    let hgTurn = "X";
+    function openHomeGame() { document.getElementById("homeGameModal").style.display = "flex"; renderHomeGame(); }
+    function resetHomeGame() { hgBoard = Array(9).fill(""); hgTurn = "X"; document.getElementById("hgStatus").innerText = "Player X Turn"; renderHomeGame(); }
+    function renderHomeGame() {
+      document.getElementById("hgGrid").innerHTML = hgBoard.map((v, i) => `<button onclick="playHomeGame(${i})" style="height:56px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;font-size:22px;font-weight:800;color:${v==='X'?'#008069':'#dc2626'};">${v}</button>`).join("");
+    }
+    function playHomeGame(i) {
+      if (hgBoard[i]) return;
+      hgBoard[i] = hgTurn;
+      hgTurn = hgTurn === "X" ? "O" : "X";
+      document.getElementById("hgStatus").innerText = "Player " + hgTurn + " Turn";
+      renderHomeGame();
+    }
+    
     let chatItems = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]");
 
     function renderList() {
