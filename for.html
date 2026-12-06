@@ -206,6 +206,7 @@
         if (found) {
           if (found.name) peerName = found.name;
           if (found.dp) { peerDp = found.dp; localStorage.setItem("activeChatDp", peerDp); }
+          updateHeader();
           document.getElementById("peerSub").innerText = found.online ? "online" : (found.about || "tap for info");
           updateHeader();
         }
