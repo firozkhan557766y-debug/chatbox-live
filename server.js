@@ -100,10 +100,10 @@ app.post("/api/quick_register", (req, res) => {
     name: String(name || cleanId).trim(),
     dp: dp || (global.liveUsers[cleanId] && global.liveUsers[cleanId].dp) || "",
     about: about || (global.liveUsers[cleanId] && global.liveUsers[cleanId].about) || "Hey there! I am using ChatBox.",
-    online: true
-        privateCode: privateCode ? String(privateCode).toUpperCase().trim() : (global.liveUsers[cleanId] && global.liveUsers[cleanId].privateCode) || ("CB-" + Math.floor(100000 + Math.random() * 900000)),
-    
-  };
+     online: true,
+ privateCode: privateCode ? String(privateCode).toUpperCase().trim() : (global.liveUsers[cleanId] && global.liveUsers[cleanId].privateCode) || ("CB-" + Math.floor(100000 + Math.random() * 900000))
+};
+  
   writeJson(USERS_FILE, global.liveUsers);
   res.json({ ok: true, user: global.liveUsers[cleanId] });
 });
