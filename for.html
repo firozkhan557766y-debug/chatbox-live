@@ -327,7 +327,7 @@
       saveRecentThread(payload.text || "Photo", payload.time);
       renderChat();
 
-      fetch("/api/push_msg", {
+            fetch("/api/push_msg", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -336,9 +336,12 @@
           to: peerUser,
           text: payload.text || "",
           media: payload.media || "",
+          reply: payload.reply || "",
+          replyId: payload.replyId || "",
           time: payload.time || ""
         })
       }).catch(() => {});
+      
     }
 
     function sendNow() {
