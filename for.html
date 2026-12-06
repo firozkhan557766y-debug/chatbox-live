@@ -24,7 +24,8 @@
     .msg-in { align-self: flex-start; background: #ffffff; color: #111b21; border-top-left-radius: 3px; }
     .msg-out { align-self: flex-end; background: #d9fdd3; color: #111b21; border-top-right-radius: 3px; }
     .reply-quote { background: rgba(0,0,0,0.05); border-left: 3px solid #00a884; padding: 3px 7px; border-radius: 5px; font-size: 12px; color: #54656f; margin-bottom: 3px; }
-    .msg-img { max-width: 220px; max-height: 250px; border-radius: 8px; display: block; margin-bottom: 3px; object-fit: cover; }
+    .msg-img { max-width: 220px; max-height: 250px; border-radius: 8px; display: block; margin-bottom: 3px; object-fit: cover; -webkit-touch-callout: none; user-select: none; cursor: pointer; }
+    
     .msg-foot { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 10px; color: #667781; float: right; margin: 4px 0 -2px 8px; }
     .ticks { color: #53bdeb; font-weight: 700; font-size: 11px; }
         .msg.selected-msg { background: #b3e5fc !important; box-shadow: 0 0 0 2px #0284c7; }
@@ -287,7 +288,8 @@
         return `
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
-            ${m.media ? `<img src="${m.media}" class="msg-img" />` : ""}
+            ${m.media ? `<img src="${m.media}" class="msg-img" onclick="if(selectedIds.size===0){event.stopPropagation();document.getElementById('dpModalImg').src=this.src;document.getElementById('dpModal').style.display='flex';}" />` : ""}
+            
             ${m.text ? `<span>${m.text}</span>` : ""}
             <div class="msg-foot">
               <span>${m.time || ""}</span>
