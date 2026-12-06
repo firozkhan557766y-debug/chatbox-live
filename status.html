@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Updates</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
     body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 72px; }
 
     .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
@@ -37,8 +37,18 @@
     .nav-item.active .nav-pill { background: #d9fdd3; }
 
     .full-modal { display: none; position: fixed; inset: 0; z-index: 999; flex-direction: column; }
-    .prog-bar { height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; margin: 10px 12px 0; }
-    .prog-fill { height: 100%; width: 0%; background: #fff; transition: width 0.1s linear; }
+    /* Multi-segment Story Progress Bars */
+    .seg-row { display: flex; gap: 4px; padding: 10px 10px 0; z-index: 5; }
+    .seg-bg { flex: 1; height: 3px; background: rgba(255,255,255,0.32); border-radius: 2px; overflow: hidden; }
+    .seg-fill { height: 100%; width: 0%; background: #ffffff; }
+
+    /* Seen By Bottom Sheet */
+    .seen-sheet-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1200; align-items: flex-end; }
+    .seen-sheet { background: #fff; width: 100%; max-height: 62vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .seen-hdr { background: #008069; color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15.5px; }
+    .seen-list { overflow-y: auto; padding: 8px 0 18px; }
+    .seen-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #f0f2f5; }
   </style>
 </head>
 <body>
@@ -51,10 +61,11 @@
 
   <div class="sec-title">Status</div>
 
+  <!-- My Status Row -->
   <div class="st-row" onclick="handleMyStatusClick()">
     <div id="myRing" class="ring-wrap ring-none">
       <div id="myAv" class="av-in">M</div>
-      <div class="plus-badge" onclick="event.stopPropagation();document.getElementById('stImgPick').click()">
+      <div class="plus-badge" onclick="event.stopPropagation();document.getElementById('stMediaPick').click()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </div>
     </div>
@@ -75,16 +86,16 @@
   </div>
 
   <div id="emptyHint" style="text-align:center;padding:42px 24px;color:#667781;font-size:14px;">
-    Share photos or text updates that disappear after 24 hours.
+    Share photos, videos or text updates that disappear after 24 hours.
   </div>
 
-  <input type="file" id="stImgPick" accept="image/*" style="display:none" onchange="openImageComposer(this)" />
+  <input type="file" id="stMediaPick" accept="image/*,video/*" style="display:none" onchange="openMediaComposer(this)" />
 
   <div class="fab-col">
     <button class="fab-pen" onclick="openTextComposer()" title="Text Status">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
     </button>
-    <button class="fab-cam" onclick="document.getElementById('stImgPick').click()" title="Photo Status">
+    <button class="fab-cam" onclick="document.getElementById('stMediaPick').click()" title="Photo or Video Status">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
     </button>
   </div>
@@ -116,7 +127,7 @@
       </button>
     </div>
     <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;">
-      <textarea id="stTxtInp" placeholder="Type a status..." style="width:100%;height:220px;background:transparent;border:none;outline:none;color:#fff;font-size:28px;font-weight:700;text-align:center;resize:none;"></textarea>
+      <textarea id="stTxtInp" placeholder="Type a status..." style="width:100%;height:220px;background:transparent;border:none;outline:none;color:#fff;font-size:28px;font-weight:700;text-align:center;resize:none;user-select:text;"></textarea>
     </div>
     <div style="padding:16px;display:flex;justify-content:flex-end;">
       <button onclick="publishTextStatus()" style="width:56px;height:56px;border-radius:50%;background:#00a884;color:#fff;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.3);">
@@ -125,44 +136,64 @@
     </div>
   </div>
 
-  <!-- IMAGE COMPOSER -->
-  <div id="imgModal" class="full-modal" style="background:#000;">
+  <!-- PHOTO / VIDEO COMPOSER -->
+  <div id="mediaModal" class="full-modal" style="background:#000;">
     <div style="padding:14px 16px;">
-      <button class="ic-btn" onclick="document.getElementById('imgModal').style.display='none'">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <button class="ic-btn" onclick="document.getElementById('mediaModal').style.display='none'">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-      <img id="previewImg" src="" style="max-width:100%;max-height:72vh;object-fit:contain;" />
-    </div>
-    <div style="padding:12px;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,0.7);">
-      <input type="text" id="stCapInp" placeholder="Add a caption..." style="flex:1;padding:12px 16px;border-radius:24px;border:none;outline:none;font-size:15px;" />
-      <button onclick="publishImageStatus()" style="width:50px;height:50px;border-radius:50%;background:#00a884;color:#fff;border:none;display:flex;align-items:center;justify-content:center;">
+    <div id="mediaPreviewBox" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
+    <div style="padding:12px;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,0.75);">
+      <input type="text" id="stCapInp" placeholder="Add a caption..." style="flex:1;padding:12px 16px;border-radius:24px;border:none;outline:none;font-size:15px;user-select:text;" />
+      <button onclick="publishMediaStatus()" style="width:50px;height:50px;border-radius:50%;background:#00a884;color:#fff;border:none;display:flex;align-items:center;justify-content:center;">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
     </div>
   </div>
-  <!-- FULL-SCREEN STATUS VIEWER -->
+
+  <!-- FULL-SCREEN MULTI-SEGMENT STORY VIEWER -->
   <div id="viewModal" class="full-modal" style="background:#000;">
-    <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="ic-btn" onclick="closeViewer()">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-        </button>
-        <div id="vAv" class="av-in" style="width:40px;height:40px;font-size:16px;">U</div>
-        <div>
-          <div id="vName" style="font-size:16px;font-weight:700;">User</div>
-          <div id="vTime" style="font-size:12px;opacity:0.85;">Today</div>
+    <div id="vTopChrome" style="z-index:10;transition:opacity 0.15s;">
+      <div id="segContainer" class="seg-row"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#fff;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="ic-btn" onclick="closeViewer()">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+          <div id="vAv" class="av-in" style="width:40px;height:40px;font-size:16px;">U</div>
+          <div>
+            <div id="vName" style="font-size:16px;font-weight:700;">User</div>
+            <div id="vTime" style="font-size:12px;opacity:0.85;">Just now</div>
+          </div>
         </div>
+        <button id="delStBtn" class="ic-btn" onclick="deleteCurrentStatus()" style="display:none;" title="Delete Status">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
       </div>
-      <button id="delStBtn" class="ic-btn" onclick="deleteCurrentStatus()" style="display:none;" title="Delete Status">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-      </button>
     </div>
-    <div id="vBody" style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;font-size:26px;font-weight:700;overflow:hidden;"></div>
-    <div id="vCaption" style="display:none;text-align:center;color:#fff;background:rgba(0,0,0,0.55);padding:10px 16px;font-size:15px;"></div>
-    <div id="vFooter" style="padding:12px 14px;background:rgba(0,0,0,0.65);color:#fff;"></div>
+
+    <!-- Tap Left/Right or Hold Center to Pause -->
+    <div id="vStage" style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff;font-size:26px;font-weight:700;overflow:hidden;position:relative;"></div>
+
+    <div id="vBottomChrome" style="z-index:10;transition:opacity 0.15s;">
+      <div id="vCaption" style="display:none;text-align:center;color:#fff;background:rgba(0,0,0,0.55);padding:10px 16px;font-size:15px;"></div>
+      <div id="vFooter" style="padding:12px 14px;background:rgba(0,0,0,0.65);color:#fff;"></div>
+    </div>
+  </div>
+
+  <!-- SEEN BY BOTTOM SHEET POPUP -->
+  <div id="seenSheetBg" class="seen-sheet-bg" onclick="if(event.target===this)closeSeenSheet()">
+    <div class="seen-sheet">
+      <div class="seen-hdr">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="seenSheetTitle">Viewed by 0</span>
+        </div>
+        <button onclick="closeSeenSheet()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">&times;</button>
+      </div>
+      <div id="seenSheetList" class="seen-list"></div>
+    </div>
   </div>
 
   <script>
@@ -176,12 +207,31 @@
     if (myDp) myAvEl.innerHTML = `<img src="${myDp}" style="width:100%;height:100%;object-fit:cover;">`;
     else myAvEl.innerText = (myName[0] || "M").toUpperCase();
 
+    function formatRealTime(ts, fallback) {
+      const t = Number(ts || 0);
+      if (!t) return fallback || "Just now";
+      const diffSec = Math.floor((Date.now() - t) / 1000);
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return diffMin + "m ago";
+      const d = new Date(t);
+      const now = new Date();
+      const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return d.toDateString() === now.toDateString() ? `Today, ${timeStr}` : `Yesterday, ${timeStr}`;
+    }
+
     const bgColors = ["#008069", "#1d4ed8", "#7c3aed", "#be123c", "#b45309", "#0f172a"];
     let colorIdx = 0;
-    let pickedImgData = "";
+    let pickedMediaData = "";
+    let pickedMediaType = "image";
     let allStatuses = [];
-    let viewTimer = null;
-    let activeViewing = null;
+    let groupedMap = {};
+
+    let activeGroupItems = [];
+    let activeIdx = 0;
+    let storyTimer = null;
+    let isPaused = false;
+    let progressPct = 0;
 
     function openTextComposer() {
       document.getElementById("stTxtInp").value = "";
@@ -194,15 +244,25 @@
       document.getElementById("txtModal").style.background = bgColors[colorIdx];
     }
 
-    function openImageComposer(inp) {
+    function openMediaComposer(inp) {
       const f = inp.files && inp.files[0];
       if (!f) return;
+      if (f.size > 11 * 1024 * 1024) {
+        alert("Please choose a photo or short video under 11MB.");
+        return;
+      }
+      pickedMediaType = f.type.startsWith("video/") ? "video" : "image";
       const r = new FileReader();
       r.onload = (e) => {
-        pickedImgData = e.target.result;
-        document.getElementById("previewImg").src = pickedImgData;
+        pickedMediaData = e.target.result;
+        const box = document.getElementById("mediaPreviewBox");
+        if (pickedMediaType === "video") {
+          box.innerHTML = `<video src="${pickedMediaData}" controls autoplay playsinline style="max-width:100%;max-height:70vh;"></video>`;
+        } else {
+          box.innerHTML = `<img src="${pickedMediaData}" style="max-width:100%;max-height:70vh;object-fit:contain;" />`;
+        }
         document.getElementById("stCapInp").value = "";
-        document.getElementById("imgModal").style.display = "flex";
+        document.getElementById("mediaModal").style.display = "flex";
       };
       r.readAsDataURL(f);
     }
@@ -219,22 +279,23 @@
       loadStatuses();
     }
 
-    async function publishImageStatus() {
-      if (!pickedImgData) return;
+    async function publishMediaStatus() {
+      if (!pickedMediaData) return;
       const cap = document.getElementById("stCapInp").value.trim();
-      document.getElementById("imgModal").style.display = "none";
+      document.getElementById("mediaModal").style.display = "none";
+      document.getElementById("mediaPreviewBox").innerHTML = "";
       await fetch("/api/post_status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user: myId, name: myName, dp: myDp, type: "image", media: pickedImgData, caption: cap })
+        body: JSON.stringify({ user: myId, name: myName, dp: myDp, type: pickedMediaType, media: pickedMediaData, caption: cap })
       }).catch(() => {});
       loadStatuses();
     }
 
     function handleMyStatusClick() {
-      const mine = allStatuses.find(s => norm(s.user) === myId);
-      if (mine) openViewer(mine);
-      else document.getElementById("stImgPick").click();
+      const myItems = groupedMap[myId];
+      if (myItems && myItems.length) openUserStoryGroup(myId);
+      else document.getElementById("stMediaPick").click();
     }
 
     async function loadStatuses() {
@@ -243,65 +304,114 @@
         if (res && Array.isArray(res.statuses)) allStatuses = res.statuses;
       } catch (e) {}
 
-      const seenIds = JSON.parse(localStorage.getItem("cb_seen_statuses") || "[]");
-      const mine = allStatuses.find(s => norm(s.user) === myId);
-      const others = allStatuses.filter(s => norm(s.user) !== myId);
+      const byUser = {};
+      [...allStatuses].reverse().forEach(s => {
+        const u = norm(s.user);
+        if (!u) return;
+        if (!byUser[u]) byUser[u] = [];
+        byUser[u].push(s);
+      });
+      groupedMap = byUser;
 
-      if (mine) {
+      const seenIds = JSON.parse(localStorage.getItem("cb_seen_statuses") || "[]");
+      const myItems = byUser[myId] || [];
+
+      if (myItems.length) {
+        const latest = myItems[myItems.length - 1];
+        const totalViews = latest.views ? latest.views.length : 0;
         document.getElementById("myRing").className = "ring-wrap ring-new";
-        document.getElementById("mySub").innerText = `${mine.time} • ${(mine.views || []).length} views`;
+        document.getElementById("mySub").innerText = `${myItems.length} update${myItems.length > 1 ? "s" : ""} • ${formatRealTime(latest.ts, latest.time)} • ${totalViews} views`;
       } else {
         document.getElementById("myRing").className = "ring-wrap ring-none";
         document.getElementById("mySub").innerText = "Tap to add status update";
       }
 
-      const recent = others.filter(s => !seenIds.includes(s.id));
-      const viewed = others.filter(s => seenIds.includes(s.id));
+      const otherUsers = Object.keys(byUser).filter(u => u !== myId);
+      const recentUsers = [];
+      const viewedUsers = [];
 
-      document.getElementById("recentSec").style.display = recent.length ? "block" : "none";
-      document.getElementById("viewedSec").style.display = viewed.length ? "block" : "none";
-      document.getElementById("emptyHint").style.display = (!mine && !others.length) ? "block" : "none";
+      otherUsers.forEach(u => {
+        const items = byUser[u];
+        const hasUnseen = items.some(it => !seenIds.includes(it.id));
+        if (hasUnseen) recentUsers.push(u);
+        else viewedUsers.push(u);
+      });
 
-      const renderRow = (s, isNew) => {
-        const av = s.dp ? `<img src="${s.dp}" style="width:100%;height:100%;object-fit:cover;">` : (s.name[0] || "U").toUpperCase();
-        return `<div class="st-row" onclick='openViewer(${JSON.stringify(s).replace(/'/g, "&#39;")})'><div class="ring-wrap ${isNew ? 'ring-new' : 'ring-seen'}"><div class="av-in">${av}</div></div><div><div class="st-name">${s.name}</div><div class="st-time">${s.time}</div></div></div>`;
+      document.getElementById("recentSec").style.display = recentUsers.length ? "block" : "none";
+      document.getElementById("viewedSec").style.display = viewedUsers.length ? "block" : "none";
+          document.getElementById("emptyHint").style.display = (!myItems.length && !otherUsers.length) ? "block" : "none";
+
+      const renderUserRow = (u, isNew) => {
+        const items = byUser[u];
+        const latest = items[items.length - 1];
+        const av = latest.dp ? `<img src="${latest.dp}" style="width:100%;height:100%;object-fit:cover;">` : (latest.name[0] || "U").toUpperCase();
+        return `<div class="st-row" onclick="openUserStoryGroup('${u.replace(/'/g, "")}')"><div class="ring-wrap ${isNew ? 'ring-new' : 'ring-seen'}"><div class="av-in">${av}</div></div><div><div class="st-name">${latest.name}</div><div class="st-time">${formatRealTime(latest.ts, latest.time)}${items.length > 1 ? ` • ${items.length} updates` : ""}</div></div></div>`;
       };
 
-      document.getElementById("recentList").innerHTML = recent.map(s => renderRow(s, true)).join("");
-      document.getElementById("viewedList").innerHTML = viewed.map(s => renderRow(s, false)).join("");
+      document.getElementById("recentList").innerHTML = recentUsers.map(u => renderUserRow(u, true)).join("");
+      document.getElementById("viewedList").innerHTML = viewedUsers.map(u => renderUserRow(u, false)).join("");
     }
 
-    function openViewer(s) {
-      activeViewing = s;
+    function openUserStoryGroup(userKey) {
+      const items = groupedMap[userKey];
+      if (!items || !items.length) return;
+      activeGroupItems = items;
+      const seenIds = JSON.parse(localStorage.getItem("cb_seen_statuses") || "[]");
+      const firstUnseen = items.findIndex(it => !seenIds.includes(it.id));
+      activeIdx = firstUnseen >= 0 ? firstUnseen : 0;
+      document.getElementById("viewModal").style.display = "flex";
+      playSlide(activeIdx);
+    }
+
+    function playSlide(idx) {
+      clearInterval(storyTimer);
+      isPaused = false;
+      progressPct = 0;
+      if (idx < 0) idx = 0;
+      if (idx >= activeGroupItems.length) {
+        closeViewer();
+        return;
+      }
+      activeIdx = idx;
+      const s = activeGroupItems[idx];
       const isMine = norm(s.user) === myId;
-      const vm = document.getElementById("viewModal");
-      const body = document.getElementById("vBody");
-      const cap = document.getElementById("vCaption");
-      const foot = document.getElementById("vFooter");
+
+      document.getElementById("segContainer").innerHTML = activeGroupItems.map((_, i) => `<div class="seg-bg"><div id="segFill_${i}" class="seg-fill" style="width:${i < idx ? '100%' : '0%'};"></div></div>`).join("");
 
       document.getElementById("delStBtn").style.display = isMine ? "flex" : "none";
       document.getElementById("vName").innerText = isMine ? "My status" : s.name;
-      document.getElementById("vTime").innerText = s.time;
+      document.getElementById("vTime").innerText = formatRealTime(s.ts, s.time);
+
       const vAv = document.getElementById("vAv");
       if (s.dp) vAv.innerHTML = `<img src="${s.dp}" style="width:100%;height:100%;object-fit:cover;">`;
       else vAv.innerText = (s.name[0] || "U").toUpperCase();
 
-      if (s.type === "image" && s.media) {
+      const vm = document.getElementById("viewModal");
+      const stage = document.getElementById("vStage");
+      const cap = document.getElementById("vCaption");
+      const foot = document.getElementById("vFooter");
+
+      if (s.type === "video" && s.media) {
         vm.style.background = "#000";
-        body.innerHTML = `<img src="${s.media}" style="max-width:100%;max-height:72vh;object-fit:contain;" />`;
+        stage.innerHTML = `<video id="activeStoryVid" src="${s.media}" autoplay playsinline style="max-width:100%;max-height:74vh;"></video>`;
+        cap.style.display = s.caption ? "block" : "none";
+        cap.innerText = s.caption || "";
+      } else if (s.type === "image" && s.media) {
+        vm.style.background = "#000";
+        stage.innerHTML = `<img src="${s.media}" style="max-width:100%;max-height:74vh;object-fit:contain;" />`;
         cap.style.display = s.caption ? "block" : "none";
         cap.innerText = s.caption || "";
       } else {
         vm.style.background = s.bg || "#008069";
-        body.innerHTML = `<div>${s.text}</div>`;
+        stage.innerHTML = `<div>${s.text}</div>`;
         cap.style.display = "none";
       }
 
       if (isMine) {
-        const viewers = (s.views || []).map(v => `${v.name} (${v.time})`).join(", ");
-        foot.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Viewed by ${(s.views || []).length}${viewers ? " • " + viewers : ""}</span></div>`;
+        const count = (s.views || []).length;
+        foot.innerHTML = `<div onclick="openSeenSheet()" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:2px 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="18 15 12 9 6 15"/></svg><div style="display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>${count}</span></div></div>`;
       } else {
-        foot.innerHTML = `<div style="display:flex;gap:8px;"><input type="text" id="stReplyInp" placeholder="Reply to ${s.name}..." style="flex:1;padding:10px 14px;border-radius:20px;border:none;outline:none;font-size:14.5px;" /><button onclick="replyToStatus()" style="padding:0 16px;border-radius:20px;border:none;background:#00a884;color:#fff;font-weight:700;">Send</button></div>`;
+        foot.innerHTML = `<div style="display:flex;gap:8px;"><input type="text" id="stReplyInp" onfocus="setPause(true)" onblur="setPause(false)" placeholder="Reply to ${s.name}..." style="flex:1;padding:10px 14px;border-radius:20px;border:none;outline:none;font-size:14.5px;user-select:text;" /><button onclick="replyToStatus()" style="padding:0 16px;border-radius:20px;border:none;background:#00a884;color:#fff;font-weight:700;">Send</button></div>`;
         const seenIds = JSON.parse(localStorage.getItem("cb_seen_statuses") || "[]");
         if (!seenIds.includes(s.id)) {
           seenIds.push(s.id);
@@ -314,31 +424,97 @@
         }).catch(() => {});
       }
 
-      vm.style.display = "flex";
-      const fill = document.getElementById("progFill");
-      fill.style.width = "0%";
-      clearInterval(viewTimer);
-      let pct = 0;
-      viewTimer = setInterval(() => {
-        pct += 2;
-        fill.style.width = pct + "%";
-        if (pct >= 100) closeViewer();
+      const step = s.type === "video" ? 1 : 2;
+      storyTimer = setInterval(() => {
+        if (isPaused) return;
+        const vid = document.getElementById("activeStoryVid");
+        if (vid && vid.duration && !isNaN(vid.duration)) {
+          progressPct = (vid.currentTime / vid.duration) * 100;
+        } else {
+          progressPct += step;
+        }
+        const bar = document.getElementById("segFill_" + activeIdx);
+        if (bar) bar.style.width = Math.min(100, progressPct) + "%";
+        if (progressPct >= 100) {
+          playSlide(activeIdx + 1);
+        }
       }, 100);
     }
 
+    function setPause(pauseState) {
+      isPaused = pauseState;
+      const vid = document.getElementById("activeStoryVid");
+      if (vid) {
+        if (pauseState) vid.pause();
+        else vid.play().catch(() => {});
+      }
+      document.getElementById("vTopChrome").style.opacity = pauseState ? "0" : "1";
+      document.getElementById("vBottomChrome").style.opacity = pauseState ? "0" : "1";
+    }
+
+    const stageEl = document.getElementById("vStage");
+    let pressStart = 0;
+    let holdTimer = null;
+
+    stageEl.addEventListener("pointerdown", () => {
+      pressStart = Date.now();
+      holdTimer = setTimeout(() => setPause(true), 180);
+    });
+    stageEl.addEventListener("pointerup", (e) => {
+      clearTimeout(holdTimer);
+      const heldMs = Date.now() - pressStart;
+      if (isPaused) {
+        setPause(false);
+        return;
+      }
+      if (heldMs < 220) {
+        const x = e.clientX;
+        if (x < window.innerWidth * 0.32) playSlide(activeIdx - 1);
+        else playSlide(activeIdx + 1);
+      }
+    });
+    stageEl.addEventListener("pointercancel", () => {
+      clearTimeout(holdTimer);
+      setPause(false);
+    });
+
+    function openSeenSheet() {
+      setPause(true);
+      document.getElementById("vTopChrome").style.opacity = "1";
+      document.getElementById("vBottomChrome").style.opacity = "1";
+      const s = activeGroupItems[activeIdx];
+      const views = (s && s.views) || [];
+      document.getElementById("seenSheetTitle").innerText = `Viewed by ${views.length}`;
+      const listEl = document.getElementById("seenSheetList");
+      if (!views.length) {
+        listEl.innerHTML = `<div style="text-align:center;padding:28px 16px;color:#667781;font-size:14px;">No views yet</div>`;
+      } else {
+        listEl.innerHTML = views.map(v => `<div class="seen-row"><div style="display:flex;align-items:center;gap:12px;"><div class="av-in" style="width:42px;height:42px;font-size:16px;">${(v.name[0] || "U").toUpperCase()}</div><div><div style="font-size:15.5px;font-weight:600;color:#111b21;">${v.name}</div><div style="font-size:12.5px;color:#667781;">${v.time || "Just now"}</div></div></div></div>`).join("");
+      }
+      document.getElementById("seenSheetBg").style.display = "flex";
+    }
+
+    function closeSeenSheet() {
+      document.getElementById("seenSheetBg").style.display = "none";
+      setPause(false);
+    }
+
     async function deleteCurrentStatus() {
-      if (!activeViewing) return;
+      const s = activeGroupItems[activeIdx];
+      if (!s) return;
       await fetch("/api/delete_status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-    
-          body: JSON.stringify({ id: activeViewing.id })
+        body: JSON.stringify({ id: s.id })
       }).catch(() => {});
       closeViewer();
     }
 
     function closeViewer() {
-      clearInterval(viewTimer);
+      clearInterval(storyTimer);
+      const vid = document.getElementById("activeStoryVid");
+      if (vid) vid.pause();
+      document.getElementById("seenSheetBg").style.display = "none";
       document.getElementById("viewModal").style.display = "none";
       loadStatuses();
     }
@@ -346,7 +522,8 @@
     async function replyToStatus() {
       const inp = document.getElementById("stReplyInp");
       const txt = inp ? inp.value.trim() : "";
-      if (!txt || !activeViewing) return;
+      const s = activeGroupItems[activeIdx];
+      if (!txt || !s) return;
       const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       await fetch("/api/push_msg", {
         method: "POST",
@@ -354,7 +531,7 @@
         body: JSON.stringify({
           id: "m_" + Date.now(),
           from: myId,
-          to: activeViewing.user,
+          to: s.user,
           text: `Status reply: ${txt}`,
           time: t
         })
