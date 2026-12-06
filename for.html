@@ -186,25 +186,54 @@
       }
     }).catch(() => {});
 
-        function clearMsgSelection() {
+            let selectedIds = new Set();
+
+    function syncSelectionUI() {
+      const cnt = selectedIds.size;
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      selectedMsg = cnt === 1 ? list.find(m => selectedIds.has(m.id)) : null;
+
+      document.querySelectorAll("#chatArea .msg").forEach(el => {
+        const mid = el.id.replace("dom_", "");
+        el.classList.toggle("selected-msg", selectedIds.has(mid));
+      });
+
+      if (cnt > 0) {
+        document.getElementById("selCount").innerText = String(cnt);
+        const rBtn = document.getElementById("btnReplyAct");
+        if (rBtn) rBtn.style.display = cnt === 1 ? "flex" : "none";
+        document.getElementById("mainHdr").style.display = "none";
+        document.getElementById("selHdr").style.display = "flex";
+      } else {
+        document.getElementById("selHdr").style.display = "none";
+        document.getElementById("mainHdr").style.display = "flex";
+      }
+    }
+
+    function clearMsgSelection() {
+      selectedIds.clear();
       selectedMsg = null;
       selectedMsgId = "";
-      document.getElementById("selHdr").style.display = "none";
-      document.querySelector(".wa-hdr").style.display = "flex";
-      document.querySelectorAll(".msg.selected-msg").forEach(el => el.classList.remove("selected-msg"));
+      syncSelectionUI();
     }
 
     function selectMsgForHeader(idx, el) {
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      selectedMsg = list[idx];
-      if (!selectedMsg) return;
-      selectedMsgId = selectedMsg.id;
-      document.querySelectorAll(".msg.selected-msg").forEach(x => x.classList.remove("selected-msg"));
-      if (el) el.classList.add("selected-msg");
-      document.querySelector(".wa-hdr").style.display = "none";
-          document.getElementById("selHdr").style.setProperty("display", "flex", "important");
-      
+      const item = list[idx];
+      if (!item) return;
+      if (selectedIds.has(item.id)) selectedIds.delete(item.id);
+      else selectedIds.add(item.id);
+      syncSelectionUI();
     }
+
+    document.getElementById("chatArea").addEventListener("click", (e) => {
+      const msgEl = e.target.closest(".msg");
+      if (selectedIds.size > 0) {
+        if (msgEl) selectMsgForHeader(Number(msgEl.dataset.idx), msgEl);
+        else clearMsgSelection();
+      }
+    });
+          
 
     function scrollToOriginalMsg(targetId, fallbackTxt) {
       let targetEl = targetId ? document.getElementById("dom_" + targetId) : null;
