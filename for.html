@@ -480,14 +480,15 @@
       localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
     }
 
-            function saveChatLight(key, arr) {
+                function saveChatLight(key, arr) {
       try {
-        const light = arr.slice(-80).map(m => m.media ? { ...m, media: "[photo]" } : m);
-        localStorage.setItem(key, JSON.stringify(light));
+        const clean = arr.slice(-150).map(m => (m.media && m.media.startsWith("data:")) ? { ...m, media: "[photo]" } : m);
+        localStorage.setItem(key, JSON.stringify(clean));
       } catch (e) {
         try { localStorage.removeItem(key); } catch (e2) {}
       }
-    }
+                }
+    
 
     function pushMessage(payload) {
       fetch("/api/push_msg", {
