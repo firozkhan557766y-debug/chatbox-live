@@ -285,5 +285,21 @@
       window.startLiveCall(peer, peerName, isVid ? "video" : "audio");
     }
   }, true);
+    // Global Presence Heartbeat across all pages
+  function sendPresence(isOnline) {
+    const u = JSON.parse(localStorage.getItem("cb_user") || "{}");
+    const uid = localStorage.getItem("chatbox_user") || u.username || u.user || u.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "";
+    if (!uid) return;
+    const payload = JSON.stringify({ user: uid, online: isOnline });
+    if (!isOnline && navigator.sendBeacon) {
+      navigator.sendBeacon("/api/heartbeat", new Blob([payload], { type: "application/json" }));
+    } else {
+      fetch("/api/heartbeat", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(() => {});
+    }
+  }
+  sendPresence(true);
+  setInterval(() => { if (!document.hidden) sendPresence(true); }, 5000);
+  document.addEventListener("visibilitychange", () => sendPresence(!document.hidden));
+  window.addEventListener("pagehide", () => sendPresence(false));
   
 })();
