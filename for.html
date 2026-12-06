@@ -65,8 +65,10 @@
         <button class="ic-btn" onclick="location.href='third.html'">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
-        <div id="peerAv" class="peer-av" onclick="openPeerDp()">U</div>
-        <div class="peer-meta" onclick="openPeerDp()">
+        <div id="peerAv" class="peer-av">U</div>
+        
+        <div class="peer-meta">
+          
           <div id="peerName" class="peer-name">Contact</div>
           <div id="livePresenceTxt" style="font-size:12px;color:rgba(255,255,255,0.9);margin-top:1px;"></div>
           
@@ -406,7 +408,8 @@
         return `
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
-            ${m.media ? `<img src="${m.media}" class="msg-img" onclick="if(selectedIds.size===0){event.stopPropagation();openFullZoomDp(this.src);}" />` : ""}
+                        ${m.media ? `<img src="${m.media}" class="msg-img" />` : ""}
+                        
             
             
             ${m.text ? `<span>${m.text}</span>` : ""}
