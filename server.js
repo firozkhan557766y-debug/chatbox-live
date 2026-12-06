@@ -153,7 +153,7 @@ function resolveUserAliases(idOrName) {
 }
 
 app.post("/api/push_msg", (req, res) => {
-  const { from, to, text, media, time, id } = req.body || {};
+  const { from, to, text, media, reply, replyId, time, id } = req.body || {};
   const f = String(from || "").toLowerCase().replace(/^@/, "").trim();
   const t = String(to || "").toLowerCase().replace(/^@/, "").trim();
   if (!f || !t) return res.json({ ok: false });
@@ -164,6 +164,8 @@ app.post("/api/push_msg", (req, res) => {
     to: t,
     text: text || "",
     media: media || "",
+    reply: reply || "",
+    replyId: replyId || "",
     time: time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     read: false,
     ts: Date.now()
@@ -173,6 +175,7 @@ app.post("/api/push_msg", (req, res) => {
   resolveUserAliases(t).forEach((alias) => io.to("user_" + alias).emit("receive_private_message", msgObj));
   res.json({ ok: true, msg: msgObj });
 });
+
 
 app.get("/api/pull_msg", (req, res) => {
   const u1 = String(req.query.u1 || req.query.me || "").toLowerCase().trim();
