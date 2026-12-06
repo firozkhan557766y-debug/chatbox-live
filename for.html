@@ -276,7 +276,103 @@
         targetEl.classList.add("flash-msg");
       }
     }
+    (function applyChatBoxWallpaper() {
+      const c = document.createElement("canvas");
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext("2d");
 
+      // Soft Mint-Ivory ChatBox Signature Base
+      ctx.fillStyle = "#eef4f1";
+      ctx.fillRect(0, 0, 180, 180);
+
+      ctx.strokeStyle = "rgba(0, 128, 105, 0.14)";
+      ctx.fillStyle = "rgba(0, 128, 105, 0.14)";
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // 1. ChatBox "CB" Brand Monogram Tile
+      ctx.beginPath();
+      ctx.roundRect(18, 20, 30, 24, 8);
+      ctx.stroke();
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("CB", 33, 32);
+
+      // 2. Smart AI 4-Point Sparkle
+      ctx.beginPath();
+      ctx.moveTo(95, 16);
+      ctx.quadraticCurveTo(95, 28, 107, 28);
+      ctx.quadraticCurveTo(95, 28, 95, 40);
+      ctx.quadraticCurveTo(95, 28, 83, 28);
+      ctx.quadraticCurveTo(95, 28, 95, 16);
+      ctx.stroke();
+
+      // 3. Voice Wave Bars (Live Call Identity)
+      [142, 148, 154, 160].forEach((x, idx) => {
+        const h = idx % 2 === 0 ? 10 : 18;
+        ctx.beginPath();
+        ctx.moveTo(x, 30 - h / 2);
+        ctx.lineTo(x, 30 + h / 2);
+        ctx.stroke();
+      });
+
+      // 4. Privacy Shield + Lock (Hidden Number Security)
+      ctx.beginPath();
+      ctx.moveTo(46, 76);
+      ctx.lineTo(58, 81);
+      ctx.lineTo(58, 92);
+      ctx.quadraticCurveTo(58, 101, 46, 106);
+      ctx.quadraticCurveTo(34, 101, 34, 92);
+      ctx.lineTo(34, 81);
+      ctx.closePath();
+      ctx.stroke();
+
+      // 5. Dual Connected Chat Bubbles
+      ctx.beginPath();
+      ctx.roundRect(108, 78, 24, 16, 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(120, 88, 24, 16, 6);
+      ctx.stroke();
+
+      // 6. Paper Plane Send Icon
+      ctx.beginPath();
+      ctx.moveTo(22, 142);
+      ctx.lineTo(44, 133);
+      ctx.lineTo(35, 155);
+      ctx.lineTo(31, 146);
+      ctx.closePath();
+      ctx.stroke();
+
+      // 7. Mini Diamond Dot Accent
+      ctx.beginPath();
+      ctx.moveTo(92, 136);
+      ctx.lineTo(98, 142);
+      ctx.lineTo(92, 148);
+      ctx.lineTo(86, 142);
+      ctx.closePath();
+      ctx.stroke();
+
+      // 8. Live Video Frame Icon
+      ctx.beginPath();
+      ctx.roundRect(136, 134, 22, 16, 4);
+      ctx.moveTo(158, 139);
+      ctx.lineTo(165, 135);
+      ctx.lineTo(165, 149);
+      ctx.lineTo(158, 145);
+      ctx.stroke();
+
+      const area = document.getElementById("chatArea");
+      if (area) {
+        area.style.backgroundColor = "#eef4f1";
+        area.style.backgroundImage = "url(" + c.toDataURL("image/png") + ")";
+        area.style.backgroundRepeat = "repeat";
+        area.style.backgroundSize = "180px 180px";
+      }
+    })();
+    
     function renderChat() {
       const area = document.getElementById("chatArea");
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
