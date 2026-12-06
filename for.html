@@ -152,6 +152,19 @@
   </div>
   
   <div id="dpModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;flex-direction:column;justify-content:center;align-items:center;">
+      <!-- Full-Screen HD Pinch & Double-Tap Zoom Viewer for Chat Photos -->
+  <div id="fullZoomModal" style="display:none;position:fixed;inset:0;background:#000;z-index:99999;flex-direction:column;touch-action:none;">
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;color:#fff;background:rgba(0,0,0,0.55);z-index:2;">
+      <button onclick="closeFullZoomDp()" style="background:none;border:none;color:#fff;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <span id="zoomHdrName" style="font-size:17px;font-weight:700;">Photo</span>
+    </div>
+    <div id="zoomStage" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;">
+      <img id="zoomImg" src="" style="max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform 0.08s ease-out;user-select:none;" />
+    </div>
+  </div>
+    
     <img id="dpModalImg" src="" style="max-width:92vw;max-height:78vh;border-radius:12px;object-fit:contain;" />
   </div>
 
@@ -387,7 +400,8 @@
         return `
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
-            ${m.media ? `<img src="${m.media}" class="msg-img" onclick="if(selectedIds.size===0){event.stopPropagation();document.getElementById('dpModalImg').src=this.src;document.getElementById('dpModal').style.display='flex';}" />` : ""}
+            ${m.media ? `<img src="${m.media}" class="msg-img" onclick="if(selectedIds.size===0){event.stopPropagation();openFullZoomDp(this.src);}" />` : ""}
+            
             
             ${m.text ? `<span>${m.text}</span>` : ""}
             <div class="msg-foot">
@@ -674,6 +688,67 @@
     
     
     setInterval(pullIncoming, 2000);
+        let zScale = 1, zX = 0, zY = 0, startDist = 0, startScale = 1, panStartX = 0, panStartY = 0, lastTap = 0, isPinching = false;
+    const zImg = document.getElementById("zoomImg");
+    const zStage = document.getElementById("zoomStage");
+
+    function applyZoomTransform() {
+      zImg.style.transform = `translate(${zX}px, ${zY}px) scale(${zScale})`;
+    }
+
+    function openFullZoomDp(src) {
+      if (!src) return;
+      document.getElementById("zoomHdrName").innerText = peerName || "Photo";
+      zImg.src = src;
+      zScale = 1; zX = 0; zY = 0;
+      applyZoomTransform();
+      document.getElementById("fullZoomModal").style.display = "flex";
+    }
+
+    function closeFullZoomDp() {
+      document.getElementById("fullZoomModal").style.display = "none";
+      zScale = 1; zX = 0; zY = 0;
+    }
+
+    zStage.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        isPinching = true;
+        startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        startScale = zScale;
+      } else if (e.touches.length === 1 && !isPinching) {
+        const now = Date.now();
+        if (now - lastTap < 280) {
+          zScale = zScale > 1 ? 1 : 2.5;
+          zX = 0; zY = 0;
+          applyZoomTransform();
+        }
+        lastTap = now;
+        if (zScale > 1) {
+          panStartX = e.touches[0].clientX - zX;
+          panStartY = e.touches[0].clientY - zY;
+        }
+      }
+    }, { passive: true });
+
+    zStage.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && startDist > 0) {
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        zScale = Math.min(4.5, Math.max(1, startScale * (dist / startDist)));
+        if (zScale <= 1.02) { zScale = 1; zX = 0; zY = 0; }
+        applyZoomTransform();
+      } else if (e.touches.length === 1 && !isPinching && zScale > 1) {
+        const maxPan = (zScale - 1) * 160;
+        zX = Math.max(-maxPan, Math.min(maxPan, e.touches[0].clientX - panStartX));
+        zY = Math.max(-maxPan, Math.min(maxPan, e.touches[0].clientY - panStartY));
+        applyZoomTransform();
+      }
+    }, { passive: true });
+
+    zStage.addEventListener("touchend", (e) => {
+      if (e.touches.length === 0) isPinching = false;
+      if (zScale <= 1.02) { zScale = 1; zX = 0; zY = 0; applyZoomTransform(); }
+    });
+    
   </script>
 </body>
 </html>
