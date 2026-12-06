@@ -157,22 +157,26 @@
 
       msgEl.className = "status";
       msgEl.innerText = "Creating account...";
-
+      const myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
+      localStorage.setItem("cb_private_code", myCode);
+    
       try {
         const res = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, username, user: username, phone, pass })
+                    body: JSON.stringify({ name, username, user: username, phone, pass, privateCode: myCode })
         }).then(r => r.json());
 
+        alert("Your Private ChatBox Code is: " + myCode + "\nShare this code only with friends you want to chat with!");
         if (res && res.ok && res.user) {
-          saveSessionAndGo(res.user);
+          saveSessionAndGo({ ...res.user, privateCode: res.user.privateCode || myCode });
         } else {
-          saveSessionAndGo({ name, username, user: username, phone });
+          saveSessionAndGo({ name, username, user: username, phone, privateCode: myCode });
         }
       } catch (e) {
-        saveSessionAndGo({ name, username, user: username, phone });
+        saveSessionAndGo({ name, username, user: username, phone, privateCode: myCode });
       }
+      
     }
 
     async function doLogin() {
