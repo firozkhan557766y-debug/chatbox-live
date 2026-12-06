@@ -225,13 +225,16 @@
       syncSelectionUI();
     }
 
+        let justLongPressed = false;
     document.getElementById("chatArea").addEventListener("click", (e) => {
+      if (justLongPressed) { justLongPressed = false; return; }
       const msgEl = e.target.closest(".msg");
       if (selectedIds.size > 0) {
         if (msgEl) selectMsgForHeader(Number(msgEl.dataset.idx), msgEl);
         else clearMsgSelection();
       }
     });
+    
           
 
     function scrollToOriginalMsg(targetId, fallbackTxt) {
@@ -280,6 +283,8 @@
           startX = e.touches[0].clientX;
           swiped = false;
           pressTimer = setTimeout(() => {
+            justLongPressed = true;
+            
             if (navigator.vibrate) navigator.vibrate(25);
             selectMsgForHeader(Number(el.dataset.idx), el);
           }, 380);
