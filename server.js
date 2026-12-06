@@ -287,15 +287,25 @@ app.post("/api/delete_status", (req, res) => {
 // === LIVE PRESENCE (ONLINE / LAST SEEN) ===
 app.post("/api/heartbeat", (req, res) => {
   const { user, online } = req.body || {};
-  const aliases = resolveUserAliases(user);
+  const uRaw = String(user || "").toLowerCase().replace(/^@/, "").trim();
+  if (!uRaw) return res.json({ ok: false });
+  const aliases = resolveUserAliases(uRaw);
   const now = Date.now();
-  Object.values(global.liveUsers || {}).forEach((u) => {
+  let found = false;
+
+  global.liveUsers = global.liveUsers || {};
+  Object.values(global.liveUsers).forEach((u) => {
     const keys = [u.username, u.user, u.phone].map((v) => String(v || "").toLowerCase().trim()).filter(Boolean);
     if (keys.some((k) => aliases.includes(k))) {
       u.online = online !== false;
       u.lastSeen = now;
+      found = true;
     }
   });
+
+  if (!found) {
+    global.liveUsers[uRaw] = { username: uRaw, user: uRaw, online: online !== false, lastSeen: now };
+  }
   res.json({ ok: true });
 });
 
