@@ -364,16 +364,6 @@
       ctx.lineTo(158, 145);
       ctx.stroke();
 
-      const area = document.getElementById("chatArea");
-      if (area) {
-        area.style.backgroundColor = "#eef4f1";
-        area.style.backgroundImage = "url(" + c.toDataURL("image/png") + ")";
-        area.style.backgroundRepeat = "repeat";
-        area.style.backgroundSize = "180px 180px";
-      }
-    })();
-    
-    function renderChat() {
             const bgUrl = "url(" + c.toDataURL("image/png") + ")";
       [document.body, document.getElementById("chatShell"), document.getElementById("chatArea")].forEach(el => {
         if (el) {
@@ -383,7 +373,11 @@
           el.style.backgroundSize = "180px 180px";
         }
       });
-      
+    })();
+
+    function renderChat() {
+      const area = document.getElementById("chatArea");
+        
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
       area.innerHTML = list.map((m, idx) => {
         const isOut = norm(m.from) === myUser || m.side === "out";
