@@ -320,6 +320,33 @@ app.get("/api/user_status", (req, res) => {
   const isOnline = Boolean(matched.online) && (Date.now() - Number(matched.lastSeen || 0) < 12000);
   res.json({ ok: true, online: isOnline, lastSeen: Number(matched.lastSeen || 0) });
 });
+// === PRIVATE CHATBOX CODE LOOKUP (100% PRIVACY) ===
+function ensurePrivateCode(u) {
+  if (!u) return "";
+  if (!u.privateCode) {
+    u.privateCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
+  }
+  return u.privateCode;
+}
+
+app.post("/api/find_by_code", (req, res) => {
+  const code = String((req.body && req.body.code) || "").toUpperCase().replace(/\s+/g, "").trim();
+  if (!code) return res.json({ ok: false });
+  const normalizedCode = code.startsWith("CB-") ? code : "CB-" + code.replace(/^CB/, "");
+  const all = Object.values(global.liveUsers || {});
+  const found = all.find((u) => ensurePrivateCode(u) === normalizedCode);
+  if (!found) return res.json({ ok: false });
+  res.json({
+    ok: true,
+    user: {
+      username: found.username || found.user,
+      user: found.user || found.username,
+      name: found.name || found.username,
+      dp: found.dp || "",
+      privateCode: found.privateCode
+    }
+  });
+});
 
 
 const PORT = process.env.PORT || 3000;
