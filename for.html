@@ -535,13 +535,13 @@
       syncViewport();
     }
 
-        function sendPhoto(inp) {
+            function sendPhoto(inp) {
       const f = inp.files && inp.files[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = (e) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const c = document.createElement("canvas");
           const maxDim = 1080;
           let w = img.width, h = img.height;
@@ -551,7 +551,17 @@
           }
           c.width = w; c.height = h;
           c.getContext("2d").drawImage(img, 0, 0, w, h);
-          const hdMedia = c.toDataURL("image/jpeg", 0.85);
+          const hdMedia = c.toDataURL("image/jpeg", 0.88);
+
+          let finalMediaUrl = hdMedia;
+          try {
+            const up = await fetch("/api/upload_media", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ dataUrl: hdMedia })
+            }).then(res => res.json());
+            if (up && up.ok && up.url) finalMediaUrl = up.url;
+          } catch (err) {}
 
           const msgObj = {
             id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -559,19 +569,20 @@
             to: peerUser,
             side: "out",
             text: "",
-            media: hdMedia,
+            media: finalMediaUrl,
             reply: replyToText,
             replyId: replyToId,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
-                    cancelReply();
+          cancelReply();
           pushMessage(msgObj);
         };
         img.src = e.target.result;
       };
       r.readAsDataURL(f);
       inp.value = "";
-        }
+            }
+    
     
     
 
