@@ -478,12 +478,18 @@
       localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
     }
 
-    function pushMessage(payload) {
+        function pushMessage(payload) {
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
       list.push(payload);
-      localStorage.setItem(chatKey, JSON.stringify(list));
-      saveRecentThread(payload.text || "Photo", payload.time);
+      try {
+        localStorage.setItem(chatKey, JSON.stringify(list));
+      } catch (err) {
+        const trimmed = list.slice(-20);
+        try { localStorage.setItem(chatKey, JSON.stringify(trimmed)); } catch (e2) {}
+      }
+      try { saveRecentThread(payload.text || "Photo", payload.time || ""); } catch (e) {}
       renderChat();
+          
 
             fetch("/api/push_msg", {
         method: "POST",
