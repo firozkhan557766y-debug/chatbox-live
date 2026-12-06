@@ -270,29 +270,31 @@
           }
         });
 
-        const findPeer = (idOrName) => {
-          const q = norm(idOrName);
-          const d = digits(idOrName);
-          return users.find(u => {
-            const keys = [u.username, u.user, u.phone, u.name].map(norm).filter(Boolean);
-            const dKeys = [u.username, u.user, u.phone].map(digits).filter(Boolean);
-            return (q && keys.includes(q)) || (d && d.length >= 6 && dKeys.includes(d));
-          });
-        };
+              const findPeer = (idOrName) => {
+        const q = norm(idOrName);
+        const d = digits(idOrName);
+        if (!q && d.length < 8) return null;
+        return users.find(u => {
+          const keys = [u.username, u.user, u.phone].map(norm).filter(Boolean);
+          const dKeys = [u.username, u.user, u.phone].map(digits).filter(x => x.length >= 8);
+          return (q && keys.includes(q)) || (d.length >= 8 && dKeys.includes(d));
+        }) || null;
+      };
 
-        const map = {};
-        chatItems.forEach(r => {
-          const k = norm(r.user);
-          if (!k) return;
-          const found = findPeer(k) || findPeer(r.name);
-          map[k] = {
-            ...r,
-            user: k,
-            name: (found && found.name) || r.name || k,
-            dp: (found && found.dp) || r.dp || "",
-            unread: 0
-          };
-        });
+      const map = {};
+      chatItems.forEach(r => {
+        const k = norm(r.user);
+        if (!k) return;
+        const found = findPeer(k);
+        map[k] = {
+          ...r,
+          user: k,
+          name: (found && found.name) || r.name || k,
+          dp: found ? (found.dp || "") : (r.dp || ""),
+          unread: 0
+        };
+      });
+        
 
         let allMsgs = [];
         for (const id of myIds) {
