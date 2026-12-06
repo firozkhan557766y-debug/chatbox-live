@@ -55,6 +55,8 @@
         <div id="peerAv" class="peer-av" onclick="openPeerDp()">U</div>
         <div class="peer-meta" onclick="openPeerDp()">
           <div id="peerName" class="peer-name">Contact</div>
+          <div id="livePresenceTxt" style="font-size:12px;color:rgba(255,255,255,0.9);margin-top:1px;"></div>
+          
           
         </div>
       </div>
@@ -560,7 +562,8 @@
       if (!peerUser) return;
       try {
         const res = await fetch("/api/user_status?user=" + encodeURIComponent(peerUser) + "&t=" + Date.now()).then(r => r.json());
-        const subEl = document.getElementById("peerSub");
+        const subEl = document.getElementById("livePresenceTxt") || document.getElementById("peerSub");
+        
         if (!subEl) return;
         subEl.innerText = res.online ? "online" : formatLastSeen(res.lastSeen);
       } catch (e) {}
