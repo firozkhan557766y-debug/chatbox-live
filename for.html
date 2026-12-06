@@ -532,7 +532,7 @@
         const img = new Image();
         img.onload = () => {
           const c = document.createElement("canvas");
-          const maxDim = 1280;
+          const maxDim = 1080;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -540,7 +540,7 @@
           }
           c.width = w; c.height = h;
           c.getContext("2d").drawImage(img, 0, 0, w, h);
-          const hdMedia = c.toDataURL("image/jpeg", 0.90);
+          const hdMedia = c.toDataURL("image/jpeg", 0.85);
 
           const msgObj = {
             id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -674,13 +674,18 @@
           const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
           seenMap[peerUser] = inCount;
           localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
-
           if (added) {
-            localStorage.setItem(chatKey, JSON.stringify(localList));
+            try {
+              localStorage.setItem(chatKey, JSON.stringify(localList));
+            } catch (err) {
+              localStorage.setItem(chatKey, JSON.stringify(localList.slice(-20)));
+            }
             const last = localList[localList.length - 1];
-            saveRecentThread(last.text || "Photo", last.time);
+            saveRecentThread(last.text || "Photo", last.time || "");
             renderChat();
           }
+
+          
         }
       } catch (e) {}
     }
