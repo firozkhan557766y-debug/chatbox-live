@@ -388,7 +388,8 @@
     function renderChat() {
       const area = document.getElementById("chatArea");
         
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      const list = (window.memChat && window.memChat.length) ? window.memChat : JSON.parse(localStorage.getItem(chatKey) || "[]");
+      
       area.innerHTML = list.map((m, idx) => {
         const isOut = norm(m.from) === myUser || m.side === "out";
         const isSel = selectedMsgId && m.id === selectedMsgId;
@@ -409,7 +410,8 @@
         return `
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
-                        ${m.media ? `<img src="${m.media}" class="msg-img" />` : ""}
+                                  ${(m.media && m.media !== "[photo]") ? `<img src="${m.media}" class="msg-img" />` : ""}
+                                  
                         
             
             
@@ -478,20 +480,17 @@
       localStorage.setItem("cb_recent_chats", JSON.stringify(recents));
     }
 
-        function pushMessage(payload) {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      list.push(payload);
+            function saveChatLight(key, arr) {
       try {
-        localStorage.setItem(chatKey, JSON.stringify(list));
-      } catch (err) {
-        const trimmed = list.slice(-6);
-        try { localStorage.setItem(chatKey, JSON.stringify(trimmed)); } catch (e2) {}
+        const light = arr.slice(-80).map(m => m.media ? { ...m, media: "[photo]" } : m);
+        localStorage.setItem(key, JSON.stringify(light));
+      } catch (e) {
+        try { localStorage.removeItem(key); } catch (e2) {}
       }
-      try { saveRecentThread(payload.text || "Photo", payload.time || ""); } catch (e) {}
-      renderChat();
-          
+    }
 
-            fetch("/api/push_msg", {
+    function pushMessage(payload) {
+      fetch("/api/push_msg", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -505,8 +504,14 @@
           time: payload.time || ""
         })
       }).catch(() => {});
-      
+
+      window.memChat = window.memChat || JSON.parse(localStorage.getItem(chatKey) || "[]");
+      window.memChat.push(payload);
+      saveChatLight(chatKey, window.memChat);
+      try { saveRecentThread(payload.text || "Photo", payload.time || ""); } catch (e) {}
+      renderChat();
     }
+    
 
     function sendNow() {
       const inp = document.getElementById("waInput");
