@@ -162,7 +162,7 @@
     const myUser = norm(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || localStorage.getItem("username") || localStorage.getItem("phone") || "");
     const peerUser = norm(params.get("user") || localStorage.getItem("activeChatUser") || localStorage.getItem("cb_active_chat_user") || "");
     let peerName = String(params.get("name") || localStorage.getItem("activeChatName") || localStorage.getItem("cb_active_chat_name") || peerUser || "Contact").trim();
-    let peerDp = localStorage.getItem("activeChatDp") || "";
+    let peerDp = "";
     const chatKey = "cb_chat_" + myUser + "_" + peerUser;
 
      let replyToText = "";
