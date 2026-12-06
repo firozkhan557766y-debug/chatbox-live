@@ -14,8 +14,8 @@
     .hdr-title { font-size: 18px; font-weight: 700; }
     .hdr-sub { font-size: 12px; opacity: 0.85; }
 
-    .srch-wrap { padding: 8px 14px; border-bottom: 1px solid #f0f2f5; background: #fff; }
-    .srch-inp { width: 100%; background: #f0f2f5; border: none; border-radius: 20px; padding: 9px 14px; font-size: 14.5px; outline: none; }
+    .my-code-card { margin: 12px 14px 6px; padding: 12px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .copy-pill { background: #008069; color: #fff; border: none; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
     .act-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
     .act-row:active { background: #f5f6f6; }
@@ -24,17 +24,15 @@
 
     .u-row { display: flex; align-items: center; gap: 14px; padding: 11px 16px; cursor: pointer; }
     .u-row:active { background: #f5f6f6; }
-    .av { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-    .on-dot { position: absolute; right: 2px; bottom: 2px; width: 11px; height: 11px; border-radius: 50%; background: #00a884; border: 2px solid #fff; }
+    .av { width: 46px; height: 46px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
     .u-name { font-size: 16px; font-weight: 600; color: #111b21; }
     .u-about { font-size: 13px; color: #667781; margin-top: 2px; }
 
-    /* New Contact Modal */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
     .modal-card { background: #fff; width: 100%; max-width: 390px; border-radius: 20px; padding: 22px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
     .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .m-title { font-size: 18px; font-weight: 700; color: #111b21; }
-    .m-inp { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 12px; font-size: 15.5px; outline: none; margin-top: 8px; }
+    .m-inp { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 12px; font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; outline: none; margin-top: 8px; }
     .m-inp:focus { border-color: #00a884; }
     .chk-btn { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 12px; background: #0f172a; color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
     .res-box { margin-top: 14px; min-height: 24px; }
@@ -50,20 +48,32 @@
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
       <div>
-        <div class="hdr-title">Select contact</div>
-        <div id="cntLbl" class="hdr-sub">Loading contacts...</div>
+        <div class="hdr-title">Private Contacts</div>
+        <div class="hdr-sub">Code-protected &bull; 100% Hidden</div>
       </div>
     </div>
-    <button class="ic-btn" onclick="loadAllUsers()" title="Refresh">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-    </button>
   </div>
 
-  <div class="srch-wrap">
-    <input type="text" id="srchBox" class="srch-inp" placeholder="Search name or phone number..." oninput="renderUsers()" />
+  <!-- User's Own Private Code Card -->
+  <div class="my-code-card">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#008069;letter-spacing:0.4px;">YOUR PRIVATE CHATBOX CODE</div>
+      <div id="myCodeTxt" style="font-size:17px;font-weight:800;color:#0f172a;margin-top:2px;">CB-000000</div>
+    </div>
+    <button class="copy-pill" id="copyCodeBtn" onclick="copyMyCode()">Copy Code</button>
   </div>
 
-  <!-- Quick Actions -->
+  <!-- NEW CONTACT BY CODE -->
+  <div class="act-row" onclick="openCodeModal()">
+    <div class="act-ic">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:700;">New contact</div>
+      <div style="font-size:12.5px;color:#667781;">Enter friend's Private ChatBox Code</div>
+    </div>
+  </div>
+
   <div class="act-row" onclick="location.href='groups.html'">
     <div class="act-ic">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -71,153 +81,126 @@
     <div style="font-size:16px;font-weight:700;">New group</div>
   </div>
 
-  <!-- NEW CONTACT BUTTON -->
-  <div class="act-row" onclick="openNewContactModal()">
-    <div class="act-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-    </div>
-    <div>
-      <div style="font-size:16px;font-weight:700;">New contact</div>
-      <div style="font-size:12.5px;color:#667781;">Check number &amp; start chat</div>
-    </div>
-  </div>
+  <div class="sec-lbl">Added Private Contacts</div>
+  <div id="savedList"></div>
 
-  <div class="act-row" onclick="location.href='communities.html'">
-    <div class="act-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-    </div>
-    <div style="font-size:16px;font-weight:700;">New community</div>
-  </div>
-
-  <div class="sec-lbl">Contacts on ChatBox</div>
-  <div id="userList"></div>
-
-  <!-- NEW CONTACT POPUP MODAL -->
-  <div id="newContactModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <!-- CODE CHECKER MODAL -->
+  <div id="codeModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-card">
       <div class="m-head">
-        <span class="m-title">New contact</span>
-        <button onclick="document.getElementById('newContactModal').style.display='none'" style="background:none;border:none;font-size:24px;color:#667781;cursor:pointer;">&times;</button>
+        <span class="m-title">Add via Private Code</span>
+        <button onclick="document.getElementById('codeModal').style.display='none'" style="background:none;border:none;font-size:24px;color:#667781;cursor:pointer;">&times;</button>
       </div>
-      <label style="font-size:12px;font-weight:700;color:#667781;">ENTER MOBILE NUMBER OR @USERNAME</label>
-      <input type="text" id="ncPhoneInp" class="m-inp" placeholder="e.g. 6295325765" oninput="checkNumberAccount()" />
-      <button type="button" class="chk-btn" onclick="checkNumberAccount()">Check ChatBox Account</button>
-      <div id="ncResult" class="res-box"></div>
+      <label style="font-size:12px;font-weight:700;color:#667781;">ENTER CHATBOX CODE (e.g. CB-482910)</label>
+      <input type="text" id="codeInp" class="m-inp" placeholder="CB-XXXXXX" />
+      <button type="button" class="chk-btn" onclick="verifyFriendCode()">Verify Code</button>
+      <div id="codeRes" class="res-box"></div>
     </div>
   </div>
 
   <script>
-    let allUsers = [];
     const uObj = JSON.parse(localStorage.getItem("cb_user") || "{}");
-    const myId = String(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || "").toLowerCase().trim();
+    const myId = String(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || "").toLowerCase().trim();
+    let myCode = uObj.privateCode || localStorage.getItem("cb_private_code") || "";
+    if (!myCode) {
+      myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
+      localStorage.setItem("cb_private_code", myCode);
+      uObj.privateCode = myCode;
+      localStorage.setItem("cb_user", JSON.stringify(uObj));
+    }
+    document.getElementById("myCodeTxt").innerText = myCode;
 
-    function digits(v) { return String(v || "").replace(/\D/g, ""); }
-    function norm(v) { return String(v || "").toLowerCase().replace(/^@/, "").trim(); }
-
-    async function loadAllUsers() {
-      try {
-        const res = await fetch("/api/all_users?t=" + Date.now());
-        const data = await res.json();
-        if (data && Array.isArray(data.users)) {
-          allUsers = data.users.filter(u => norm(u.username || u.user || u.phone) !== myId);
-          localStorage.setItem("cb_contacts", JSON.stringify(allUsers));
-        }
-      } catch (e) {
-        allUsers = JSON.parse(localStorage.getItem("cb_contacts") || "[]");
-      }
-      renderUsers();
+    // Sync own code with server silently
+    if (myId) {
+      fetch("/api/quick_register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: myId, username: myId, name: uObj.name || myId, dp: uObj.dp || "", privateCode: myCode })
+      }).catch(() => {});
     }
 
-    function openNewContactModal() {
-      document.getElementById("ncPhoneInp").value = "";
-      document.getElementById("ncResult").innerHTML = "";
-      document.getElementById("newContactModal").style.display = "flex";
-      setTimeout(() => document.getElementById("ncPhoneInp").focus(), 100);
+    function copyMyCode() {
+      if (navigator.clipboard) navigator.clipboard.writeText(myCode).catch(() => {});
+      const btn = document.getElementById("copyCodeBtn");
+      btn.innerText = "Copied!";
+      setTimeout(() => (btn.innerText = "Copy Code"), 1500);
     }
 
-    async function checkNumberAccount() {
-      const raw = document.getElementById("ncPhoneInp").value.trim();
-      const resBox = document.getElementById("ncResult");
-      if (!raw) {
-        resBox.innerHTML = "";
+    function openCodeModal() {
+      document.getElementById("codeInp").value = "";
+      document.getElementById("codeRes").innerHTML = "";
+      document.getElementById("codeModal").style.display = "flex";
+      setTimeout(() => document.getElementById("codeInp").focus(), 100);
+    }
+
+    async function verifyFriendCode() {
+      const code = document.getElementById("codeInp").value.trim().toUpperCase();
+      const box = document.getElementById("codeRes");
+      if (!code) return;
+      if (code === myCode) {
+        box.innerHTML = `<div class="err-txt">This is your own Private Code</div>`;
         return;
       }
-
-      // Refresh users silently from server so newly signed-up numbers are always found
+      box.innerHTML = `<div style="text-align:center;font-size:13px;color:#667781;">Checking code...</div>`;
       try {
-        const r = await fetch("/api/all_users?t=" + Date.now()).then(x => x.json());
-        if (r && Array.isArray(r.users)) {
-          allUsers = r.users.filter(u => norm(u.username || u.user || u.phone) !== myId);
+        const res = await fetch("/api/find_by_code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        }).then(r => r.json());
+
+        if (!res || !res.ok || !res.user) {
+          box.innerHTML = `<div class="err-txt">No account found on this ChatBox Code</div>`;
+          return;
         }
-      } catch (e) {}
-
-      const q = norm(raw);
-      const d = digits(raw);
-      const found = allUsers.find(u => {
-        const uKeys = [u.username, u.user, u.phone].map(norm).filter(Boolean);
-        const dKeys = [u.username, u.user, u.phone].map(digits).filter(Boolean);
-        return (q && uKeys.includes(q)) || (d.length >= 6 && dKeys.some(k => k === d || k.endsWith(d) || d.endsWith(k)));
-      });
-
-      if (!found) {
-        resBox.innerHTML = `<div class="err-txt">No account on this number</div>`;
-        return;
-      }
-
-      const name = found.name || found.username || found.phone || "User";
-      const avHtml = found.dp ? `<img src="${found.dp}" style="width:100%;height:100%;object-fit:cover;" />` : name[0].toUpperCase();
-      resBox.innerHTML = `
-        <div class="found-card">
-              <div style="display:flex;align-items:center;gap:12px;">
-            <div class="av">${avHtml}</div>
-            <div>
-              <div class="u-name">${name}</div>
-              <div class="u-about">@${found.username || found.phone}</div>
+        const f = res.user;
+        const name = f.name || f.username || "User";
+        const av = f.dp ? `<img src="${f.dp}" style="width:100%;height:100%;object-fit:cover;">` : name[0].toUpperCase();
+        box.innerHTML = `
+          <div class="found-card">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="av">${av}</div>
+              <div>
+                <div class="u-name">${name}</div>
+                <div class="u-about">Verified Private Contact &bull; ${f.privateCode}</div>
+              </div>
             </div>
+            <button class="start-btn" onclick='saveAndStartChat(${JSON.stringify(f).replace(/'/g, "&#39;")})'>Start Chat &rarr;</button>
           </div>
-          <button class="start-btn" onclick='openChat(${JSON.stringify(found).replace(/'/g, "&#39;")})'>Start Chat &rarr;</button>
-        </div>
-      `;
+        `;
+      } catch (e) {
+        box.innerHTML = `<div class="err-txt">Network error. Try again.</div>`;
+      }
     }
 
-    function openChat(u) {
-      const id = String(u.username || u.user || u.phone || "").trim();
-      const name = String(u.name || id).trim();
+    function saveAndStartChat(f) {
+      const id = String(f.username || f.user || "").trim();
+      const name = String(f.name || id).trim();
+            const saved = JSON.parse(localStorage.getItem("cb_saved_friends") || "[]");
+      if (!saved.some(x => (x.username || x.user) === id)) {
+        saved.unshift(f);
+        localStorage.setItem("cb_saved_friends", JSON.stringify(saved));
+      }
       localStorage.setItem("activeChatUser", id);
       localStorage.setItem("activeChatName", name);
-      localStorage.setItem("cb_active_chat_user", id);
-      localStorage.setItem("cb_active_chat_name", name);
-      if (u.dp) localStorage.setItem("activeChatDp", u.dp);
+      if (f.dp) localStorage.setItem("activeChatDp", f.dp);
       location.href = "for.html?user=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(name);
     }
 
-    function renderUsers() {
-      const q = norm(document.getElementById("srchBox").value);
-      const filtered = allUsers.filter(u =>
-        !q || norm(u.name).includes(q) || norm(u.phone || u.username).includes(q)
-      );
-      document.getElementById("cntLbl").innerText = filtered.length + " contacts";
-      const box = document.getElementById("userList");
-      if (!filtered.length) {
-        box.innerHTML = `<div style="text-align:center;padding:32px 20px;color:#667781;font-size:14px;">Tap <b>New contact</b> above to enter a mobile number and start chatting!</div>`;
+    function renderSaved() {
+      const saved = JSON.parse(localStorage.getItem("cb_saved_friends") || "[]");
+      const el = document.getElementById("savedList");
+      if (!saved.length) {
+        el.innerHTML = `<div style="text-align:center;padding:34px 20px;color:#667781;font-size:14px;">All users are hidden for 100% privacy.<br/>Tap <b>New contact</b> and enter a friend's <b>ChatBox Code</b> to start chatting!</div>`;
         return;
       }
-      box.innerHTML = filtered.map(u => {
-        const name = u.name || u.username || u.phone || "User";
-        const avHtml = u.dp ? `<img src="${u.dp}" style="width:100%;height:100%;object-fit:cover;" />` : name[0].toUpperCase();
-        return `
-          <div class="u-row" onclick='openChat(${JSON.stringify(u).replace(/'/g, "&#39;")})'>
-            <div class="av">${avHtml}${u.online ? '<span class="on-dot"></span>' : ''}</div>
-            <div>
-              <div class="u-name">${name}</div>
-              <div class="u-about">${u.about || "@" + (u.username || "chatbox")}</div>
-            </div>
-          </div>
-        `;
+      el.innerHTML = saved.map(f => {
+        const name = f.name || f.username || "User";
+        const av = f.dp ? `<img src="${f.dp}" style="width:100%;height:100%;object-fit:cover;">` : name[0].toUpperCase();
+        return `<div class="u-row" onclick='saveAndStartChat(${JSON.stringify(f).replace(/'/g, "&#39;")})'><div class="av">${av}</div><div><div class="u-name">${name}</div><div class="u-about">Private Code: ${f.privateCode || "Verified"}</div></div></div>`;
       }).join("");
     }
-
-    loadAllUsers();
+    renderSaved();
   </script>
 </body>
 </html>
