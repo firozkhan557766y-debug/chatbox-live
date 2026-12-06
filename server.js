@@ -192,7 +192,21 @@ app.get("/api/pull_msg", (req, res) => {
   });
   res.json({ ok: true, messages: list });
 });
-
+app.post("/api/delete_everyone", (req, res) => {
+  const { id, ids } = req.body || {};
+  const targetIds = new Set([...(Array.isArray(ids) ? ids : []), ...(id ? [id] : [])].filter(Boolean));
+  (global.httpMessages || []).forEach((m) => {
+    if (targetIds.has(m.id)) {
+      m.deleted = true;
+      m.text = "";
+      m.media = "";
+      m.reply = "";
+    }
+  });
+  saveMsgs(global.httpMessages);
+  res.json({ ok: true });
+});
+                                                                     
 
 // Socket.IO Real-time Calls & Typing
 io.on("connection", (socket) => {
