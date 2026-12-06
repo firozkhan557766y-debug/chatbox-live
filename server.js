@@ -88,7 +88,8 @@ app.post("/api/ask_ai", async (req, res) => {
 // === 2. OTP, SIGNUP, LOGIN & USER DIRECTORY APIs ===
 
 app.post("/api/quick_register", (req, res) => {
-  const { id, name, phone, dp, about } = req.body || {};
+    const { id, name, phone, dp, about, privateCode } = req.body || {};
+  
   const cleanId = String(id || phone || "").replace(/^\+/, "").trim();
   if (!cleanId) return res.json({ ok: false });
   global.liveUsers[cleanId] = {
@@ -100,6 +101,8 @@ app.post("/api/quick_register", (req, res) => {
     dp: dp || (global.liveUsers[cleanId] && global.liveUsers[cleanId].dp) || "",
     about: about || (global.liveUsers[cleanId] && global.liveUsers[cleanId].about) || "Hey there! I am using ChatBox.",
     online: true
+        privateCode: privateCode ? String(privateCode).toUpperCase().trim() : (global.liveUsers[cleanId] && global.liveUsers[cleanId].privateCode) || ("CB-" + Math.floor(100000 + Math.random() * 900000)),
+    
   };
   writeJson(USERS_FILE, global.liveUsers);
   res.json({ ok: true, user: global.liveUsers[cleanId] });
