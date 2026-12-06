@@ -10,6 +10,24 @@ const io = new Server(server, { cors: { origin: "*" }, maxHttpBufferSize: 15e6 }
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
+const uploadsDir = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+app.use("/uploads", express.static(uploadsDir));
+
+app.post("/api/upload_media", (req, res) => {
+  try {
+    const { dataUrl } = req.body || {};
+    if (!dataUrl || typeof dataUrl !== "string") return res.json({ ok: false });
+    const match = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
+    if (!match) return res.json({ ok: false });
+    const ext = match[1] === "jpeg" ? "jpg" : match[1];
+    const fileName = "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "." + ext;
+    fs.writeFileSync(path.join(uploadsDir, fileName), Buffer.from(match[2], "base64"));
+    res.json({ ok: true, url: "/uploads/" + fileName });
+  } catch (e) {
+    res.json({ ok: false });
+  }
+});
 
 const USERS_FILE = path.join(__dirname, "users.json");
 const MSGS_FILE = path.join(__dirname, "messages.json");
