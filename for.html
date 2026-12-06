@@ -124,7 +124,18 @@
       <div class="act-item" style="color:#dc2626;" onclick="actDeleteEveryone()">Delete for everyone</div>
     </div>
   </div>
-
+  <!-- WhatsApp Delete Confirmation Dialog -->
+  <div id="delConfirmModal" onclick="if(event.target===this)closeDelModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.48);z-index:9999;align-items:center;justify-content:center;padding:24px;">
+    <div style="background:#fff;width:100%;max-width:330px;border-radius:22px;padding:22px 22px 16px;box-shadow:0 10px 30px rgba(0,0,0,0.22);">
+      <div id="delModalTitle" style="font-size:15.5px;color:#54656f;margin-bottom:18px;">Delete message?</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:14px;">
+        <button type="button" id="btnDelEveryone" onclick="confirmDeleteEveryone()" style="background:none;border:none;color:#008069;font-size:15px;font-weight:700;cursor:pointer;padding:4px 6px;">Delete for everyone</button>
+        <button type="button" onclick="confirmDeleteMe()" style="background:none;border:none;color:#008069;font-size:15px;font-weight:700;cursor:pointer;padding:4px 6px;">Delete for me</button>
+        <button type="button" onclick="closeDelModal()" style="background:none;border:none;color:#008069;font-size:15px;font-weight:700;cursor:pointer;padding:4px 6px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+  
   <div id="dpModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;flex-direction:column;justify-content:center;align-items:center;">
     <img id="dpModalImg" src="" style="max-width:92vw;max-height:78vh;border-radius:12px;object-fit:contain;" />
   </div>
@@ -258,6 +269,19 @@
         const isOut = norm(m.from) === myUser || m.side === "out";
         const isSel = selectedMsgId && m.id === selectedMsgId;
         const safeReply = String(m.reply || "").replace(/'/g, "");
+                if (m.deleted) {
+          const delTxt = isOut ? "You deleted this message" : "This message was deleted";
+          return `
+            <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="color:#667781;font-style:italic;">
+              <span style="display:inline-flex;align-items:center;gap:5px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
+                ${delTxt}
+              </span>
+              <div class="msg-foot"><span>${m.time || ""}</span></div>
+            </div>
+          `;
+                }
+        
         return `
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
@@ -415,19 +439,46 @@
       clearMsgSelection();
     }
 
-    function actDeleteEveryone() {
-      if (!selectedMsg) return;
-      const delId = selectedMsg.id;
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").filter(m => m.id !== delId);
+        function actDeleteEveryone() {
+      if (!selectedIds.size) return;
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      const chosen = list.filter(m => selectedIds.has(m.id));
+      const allMine = chosen.length > 0 && chosen.every(m => norm(m.from) === myUser || m.side === "out");
+      document.getElementById("delModalTitle").innerText = chosen.length > 1 ? `Delete ${chosen.length} messages?` : "Delete message?";
+      document.getElementById("btnDelEveryone").style.display = allMine ? "block" : "none";
+      document.getElementById("delConfirmModal").style.display = "flex";
+    }
+
+    function closeDelModal() {
+      document.getElementById("delConfirmModal").style.display = "none";
+    }
+
+    function confirmDeleteMe() {
+      const ids = new Set(selectedIds);
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").filter(m => !ids.has(m.id));
       localStorage.setItem(chatKey, JSON.stringify(list));
+      closeDelModal();
+      clearMsgSelection();
+      renderChat();
+    }
+
+    function confirmDeleteEveryone() {
+      const ids = [...selectedIds];
+      const idSet = new Set(ids);
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").map(m =>
+        idSet.has(m.id) ? { ...m, deleted: true, text: "", media: "", reply: "" } : m
+      );
+      localStorage.setItem(chatKey, JSON.stringify(list));
+      closeDelModal();
       clearMsgSelection();
       renderChat();
       fetch("/api/delete_everyone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: delId })
+        body: JSON.stringify({ ids })
       }).catch(() => {});
     }
+    
     
 
     async function pullIncoming() {
@@ -440,14 +491,22 @@
           let added = false;
           let inCount = 0;
 
-          res.messages.forEach(m => {
+                    res.messages.forEach(m => {
             const isIn = norm(m.from) !== myUser;
             if (isIn) inCount++;
-            if (!existingIds.has(m.id)) {
+            const existing = localList.find(x => x.id === m.id);
+            if (!existing) {
               localList.push({ ...m, side: isIn ? "in" : "out" });
+              added = true;
+            } else if (m.deleted && !existing.deleted) {
+              existing.deleted = true;
+              existing.text = "";
+              existing.media = "";
+              existing.reply = "";
               added = true;
             }
           });
+          
 
           const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
           seenMap[peerUser] = inCount;
