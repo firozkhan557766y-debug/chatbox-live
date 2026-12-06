@@ -47,7 +47,8 @@
   <div id="chatShell">
     <div class="wa-hdr">
           <!-- WhatsApp Long-Press Selection Header -->
-        <div id="selHdr" class="wa-hdr" style="display:none;background:#075e54;position:fixed;top:0;left:0;right:0;z-index:50;">
+            <div id="selHdr" style="display:none;position:fixed;top:0;left:0;right:0;height:58px;padding:0 8px;background:#075e54;color:#fff;align-items:center;justify-content:space-between;z-index:9999;box-shadow:0 2px 6px rgba(0,0,0,0.25);">
+              
           
       <div class="hdr-l">
         <button class="ic-btn" onclick="clearMsgSelection()">
@@ -200,7 +201,8 @@
       document.querySelectorAll(".msg.selected-msg").forEach(x => x.classList.remove("selected-msg"));
       if (el) el.classList.add("selected-msg");
       document.querySelector(".wa-hdr").style.display = "none";
-      document.getElementById("selHdr").style.display = "flex";
+          document.getElementById("selHdr").style.setProperty("display", "flex", "important");
+      
     }
 
     function scrollToOriginalMsg(targetId, fallbackTxt) {
