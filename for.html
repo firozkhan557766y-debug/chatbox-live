@@ -26,6 +26,9 @@
     .msg-img { max-width: 220px; max-height: 250px; border-radius: 8px; display: block; margin-bottom: 3px; object-fit: cover; }
     .msg-foot { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 10px; color: #667781; float: right; margin: 4px 0 -2px 8px; }
     .ticks { color: #53bdeb; font-weight: 700; font-size: 11px; }
+        .msg.selected-msg { background: #b3e5fc !important; box-shadow: 0 0 0 2px #0284c7; }
+    .msg.flash-msg { animation: flashHighlight 1.6s ease; }
+    @keyframes flashHighlight { 0%, 40% { background: #fde047; } 100% { } }
     
 
     #replyBar { display: none; background: #f0f2f5; padding: 8px 14px; border-top: 1px solid #d1d7db; align-items: center; justify-content: space-between; font-size: 13px; }
@@ -43,6 +46,30 @@
 <body>
   <div id="chatShell">
     <div class="wa-hdr">
+          <!-- WhatsApp Long-Press Selection Header -->
+    <div id="selHdr" class="wa-hdr" style="display:none;background:#075e54;">
+      <div class="hdr-l">
+        <button class="ic-btn" onclick="clearMsgSelection()">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <span id="selCount" style="font-size:18px;font-weight:700;padding-left:6px;">1</span>
+      </div>
+      <div class="hdr-r" style="gap:4px;">
+        <button class="ic-btn" onclick="actReply()" title="Reply">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button class="ic-btn" onclick="actStar()" title="Star">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button class="ic-btn" onclick="actCopy()" title="Copy">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button class="ic-btn" onclick="actDeleteEveryone()" title="Delete">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
+    </div>
+      
       <div class="hdr-l">
         <button class="ic-btn" onclick="location.href='third.html'">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
@@ -109,8 +136,11 @@
     let peerDp = localStorage.getItem("activeChatDp") || "";
     const chatKey = "cb_chat_" + myUser + "_" + peerUser;
 
-    let replyToText = "";
-    let selectedMsg = null;
+     let replyToText = "";
+ let replyToId = "";
+ let selectedMsg = null;
+ let selectedMsgId = "";
+    
 
     function syncViewport() {
       const shell = document.getElementById("chatShell");
@@ -153,14 +183,48 @@
       }
     }).catch(() => {});
 
+        function clearMsgSelection() {
+      selectedMsg = null;
+      selectedMsgId = "";
+      document.getElementById("selHdr").style.display = "none";
+      document.querySelector(".wa-hdr").style.display = "flex";
+      document.querySelectorAll(".msg.selected-msg").forEach(el => el.classList.remove("selected-msg"));
+    }
+
+    function selectMsgForHeader(idx, el) {
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+      selectedMsg = list[idx];
+      if (!selectedMsg) return;
+      selectedMsgId = selectedMsg.id;
+      document.querySelectorAll(".msg.selected-msg").forEach(x => x.classList.remove("selected-msg"));
+      if (el) el.classList.add("selected-msg");
+      document.querySelector(".wa-hdr").style.display = "none";
+      document.getElementById("selHdr").style.display = "flex";
+    }
+
+    function scrollToOriginalMsg(targetId, fallbackTxt) {
+      let targetEl = targetId ? document.getElementById("dom_" + targetId) : null;
+      if (!targetEl && fallbackTxt) {
+        targetEl = Array.from(document.querySelectorAll(".msg")).find(el => el.innerText.includes(fallbackTxt));
+      }
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetEl.classList.remove("flash-msg");
+        void targetEl.offsetWidth;
+        targetEl.classList.add("flash-msg");
+      }
+    }
+
     function renderChat() {
       const area = document.getElementById("chatArea");
       const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
       area.innerHTML = list.map((m, idx) => {
         const isOut = norm(m.from) === myUser || m.side === "out";
+        const isSel = selectedMsgId && m.id === selectedMsgId;
+        const safeReply = String(m.reply || "").replace(/'/g, "");
         return `
-          <div class="msg ${isOut ? 'msg-out' : 'msg-in'}" onclick="openMsgMenu(${idx})">
-            ${m.reply ? `<div class="reply-quote">${m.reply}</div>` : ""}
+          <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
+            ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
             ${m.media ? `<img src="${m.media}" class="msg-img" />` : ""}
             ${m.text ? `<span>${m.text}</span>` : ""}
             <div class="msg-foot">
@@ -170,9 +234,52 @@
           </div>
         `;
       }).join("");
-      area.scrollTop = area.scrollHeight;
+      attachBubbleGestures();
+      if (!selectedMsgId) area.scrollTop = area.scrollHeight;
+    }
+
+    function attachBubbleGestures() {
+      document.querySelectorAll("#chatArea .msg").forEach(el => {
+        let pressTimer = null;
+        let startX = 0;
+        let swiped = false;
+
+        el.addEventListener("touchstart", (e) => {
+          startX = e.touches[0].clientX;
+          swiped = false;
+          pressTimer = setTimeout(() => {
+            if (navigator.vibrate) navigator.vibrate(25);
+            selectMsgForHeader(Number(el.dataset.idx), el);
+          }, 380);
+        }, { passive: true });
+
+        el.addEventListener("touchmove", (e) => {
+          const dx = e.touches[0].clientX - startX;
+          if (Math.abs(dx) > 10) clearTimeout(pressTimer);
+          if (dx > 15 && dx < 85) {
+            swiped = true;
+            el.style.transform = `translateX(${dx}px)`;
+          }
+        }, { passive: true });
+
+        el.addEventListener("touchend", () => {
+          clearTimeout(pressTimer);
+          el.style.transform = "translateX(0px)";
+          if (swiped) {
+            const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
+            selectedMsg = list[Number(el.dataset.idx)];
+            actReply();
+          }
+        });
+
+        el.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          selectMsgForHeader(Number(el.dataset.idx), el);
+        });
+      });
     }
     renderChat();
+              
 
     function saveRecentThread(lastText, timeStr) {
       let recents = JSON.parse(localStorage.getItem("cb_recent_chats") || "[]").filter(r => norm(r.user) !== peerUser);
@@ -213,6 +320,7 @@
         side: "out",
         text: txt,
         reply: replyToText,
+        replyId: replyToId,
         time: t
       };
       inp.value = "";
@@ -240,24 +348,27 @@
       reader.readAsDataURL(file);
     }
 
-    function openMsgMenu(idx) {
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]");
-      selectedMsg = list[idx];
-      if (selectedMsg) document.getElementById("msgSheet").style.display = "flex";
-    }
-
-    function actReply() {
+        function actReply() {
       if (!selectedMsg) return;
       replyToText = selectedMsg.text || "Photo";
+      replyToId = selectedMsg.id || "";
       document.getElementById("replyTxt").innerText = replyToText;
       document.getElementById("replyBar").style.display = "flex";
-      document.getElementById("msgSheet").style.display = "none";
+      clearMsgSelection();
       document.getElementById("waInput").focus();
     }
 
     function cancelReply() {
       replyToText = "";
+      replyToId = "";
       document.getElementById("replyBar").style.display = "none";
+    }
+
+    function actCopy() {
+      if (selectedMsg && selectedMsg.text && navigator.clipboard) {
+        navigator.clipboard.writeText(selectedMsg.text).catch(() => {});
+      }
+      clearMsgSelection();
     }
 
     function actStar() {
@@ -265,21 +376,23 @@
       const stars = JSON.parse(localStorage.getItem("cb_starred_msgs") || "[]");
       stars.unshift({ sender: peerName, text: selectedMsg.text || "Photo", time: selectedMsg.time, date: "Today" });
       localStorage.setItem("cb_starred_msgs", JSON.stringify(stars));
-      document.getElementById("msgSheet").style.display = "none";
+      clearMsgSelection();
     }
 
     function actDeleteEveryone() {
       if (!selectedMsg) return;
-      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").filter(m => m.id !== selectedMsg.id);
+      const delId = selectedMsg.id;
+      const list = JSON.parse(localStorage.getItem(chatKey) || "[]").filter(m => m.id !== delId);
       localStorage.setItem(chatKey, JSON.stringify(list));
+      clearMsgSelection();
       renderChat();
       fetch("/api/delete_everyone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: selectedMsg.id })
+        body: JSON.stringify({ id: delId })
       }).catch(() => {});
-      document.getElementById("msgSheet").style.display = "none";
     }
+    
 
     async function pullIncoming() {
       if (!myUser || !peerUser) return;
