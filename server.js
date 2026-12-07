@@ -49,7 +49,8 @@ app.post("/api/send_email_otp", async (req, res) => {
     const apiRes = await fetch(resendUrl, {
       method: "POST",
       headers: {
-                "Authorization": "Bearer re_ViTvfRvv_7LweXKXaTNsxqUhBQiAVJ6dJ",
+                        "Authorization": "Bearer re_ViTvfRvv_7LweXKXaTNsxqUhBQiAVJ6dJ",
+        
         
         "Content-Type": "application/json"
       },
