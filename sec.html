@@ -88,7 +88,8 @@
     </div>
   </div>
             <script type="module">
-    const base = "https://" + "https://gstatic.com";
+        const base = ["https:", "", "https://gstatic.com", "firebasejs", "11.0.2", ""].join("/");
+              
     const { initializeApp } = await import(base + "firebase-app.js");
     const { getAuth, RecaptchaVerifier, signInWithPhoneNumber } = await import(base + "firebase-auth.js");
 
@@ -103,8 +104,6 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-              
     const auth = getAuth(app);
     let confirmationResult = null;
     let verifiedFullPhone = "";
