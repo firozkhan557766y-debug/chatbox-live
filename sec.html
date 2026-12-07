@@ -29,7 +29,7 @@
   <div class="card">
     <div class="logo">C</div>
     <h1>ChatBox Private</h1>
-    <div class="sub">Email Verified &bull; Number 100% Hidden</div>
+    <div class="sub">Email OTP Verified &bull; Number 100% Hidden</div>
 
     <div class="tabs">
       <div id="tabSignup" class="tab active" onclick="switchMode('signup')">Create Account</div>
@@ -62,17 +62,20 @@
         <input type="tel" id="sPhone" placeholder="Mobile number" style="flex:1;" />
       </div>
 
-      <label>CREATE STRONG PASSWORD (MIN 6 CHARS)</label>
-      <input type="password" id="sPass" placeholder="Enter password" />
-
-      <label>EMAIL ADDRESS (FOR FREE OTP VERIFICATION)</label>
+      <label>EMAIL ADDRESS (FOR 6-DIGIT OTP)</label>
       <div class="row">
         <input type="email" id="sEmail" placeholder="you@gmail.com" style="flex:1;" />
-        <button type="button" class="otp-btn" onclick="sendEmailVerify()">Send Link</button>
+        <button type="button" class="otp-btn" onclick="sendOtp()">Send OTP</button>
       </div>
       <div id="otpMsg" class="status"></div>
 
-      <button type="button" class="submit-btn" onclick="verifyAndCreate()">I Verified Email &rarr; Create Account</button>
+      <label>ENTER 6-DIGIT EMAIL OTP</label>
+      <input type="number" id="sOtp" placeholder="6-digit OTP from Gmail" />
+
+      <label>CREATE STRONG PASSWORD (MIN 6 CHARS)</label>
+      <input type="password" id="sPass" placeholder="Enter password" />
+
+      <button type="button" class="submit-btn" onclick="verifyAndCreate()">Verify OTP &amp; Create Account &rarr;</button>
     </div>
 
     <div id="loginBox" style="display:none;">
@@ -87,9 +90,7 @@
     </div>
   </div>
     <script>
-    let fbAuth = null;
-    let fbMod = null;
-    let pendingUser = null;
+    let verifiedEmail = "";
 
     function switchMode(mode) {
       document.getElementById("signupBox").style.display = mode === "signup" ? "block" : "none";
@@ -116,61 +117,34 @@
       location.href = "third.html";
     }
 
-    async function ensureFirebase() {
-      if (fbAuth) return true;
-      const sdkHost = ["www", "gstatic", "com"].join(".");
-      const sdkBase = "https://" + sdkHost + "/firebasejs/11.0.2/";
-      const appMod = await import(sdkBase + "firebase-app.js");
-      fbMod = await import(sdkBase + "firebase-auth.js");
-
-      const cfg = {
-        apiKey: "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs",
-        authDomain: ["chatbox-b3b1a", "firebaseapp", "com"].join("."),
-        projectId: "chatbox-b3b1a",
-        storageBucket: ["chatbox-b3b1a", "firebasestorage", "app"].join("."),
-        messagingSenderId: "935004088796",
-        appId: "1:935004088796:web:bfa8d829f72128e7584719",
-        measurementId: "G-62C2WCF2RM"
-      };
-
-      const app = appMod.initializeApp(cfg);
-      fbAuth = fbMod.getAuth(app);
-      return true;
-    }
-
-    async function sendEmailVerify() {
-      const name = document.getElementById("sName").value.trim();
-      const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
-      const code = document.getElementById("sCountry").value;
-      const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
-      const pass = document.getElementById("sPass").value.trim();
-      const email = document.getElementById("sEmail").value.trim();
+    async function sendOtp() {
+      const email = document.getElementById("sEmail").value.trim().toLowerCase();
       const msgEl = document.getElementById("otpMsg");
-
-      if (!name || !username || rawPhone.length < 7 || pass.length < 6 || !email.includes("@")) {
+      if (!email || !email.includes("@")) {
         msgEl.className = "status err";
-        msgEl.innerText = "Fill Name, @username, Mobile Number, 6-char Password & Email first.";
+        msgEl.innerText = "Please enter a valid Gmail / Email address.";
         return;
       }
-
       msgEl.className = "status";
-      msgEl.innerText = "Sending real verification email to " + email + "...";
-
+      msgEl.innerText = "Sending 6-digit OTP to " + email + "...";
       try {
-        await ensureFirebase();
-        let cred;
-        try {
-          cred = await fbMod.createUserWithEmailAndPassword(fbAuth, email, pass);
-        } catch (e) {
-          cred = await fbMod.signInWithEmailAndPassword(fbAuth, email, pass);
+        const res = await fetch("/api/send_email_otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        }).then(r => r.json());
+
+        if (res && res.ok) {
+          verifiedEmail = email;
+          msgEl.className = "status";
+          msgEl.innerText = "6-digit OTP sent to " + email + "! Check your Gmail inbox (or Spam).";
+        } else {
+          msgEl.className = "status err";
+          msgEl.innerText = (res && res.msg) ? res.msg : "Failed to send OTP.";
         }
-        pendingUser = cred.user;
-        await fbMod.sendEmailVerification(pendingUser);
-        msgEl.className = "status";
-        msgEl.innerText = "Verification link sent to " + email + "! Open your Gmail/Email, tap the link, then press the green button below.";
-      } catch (err) {
+      } catch (e) {
         msgEl.className = "status err";
-        msgEl.innerText = "Error: " + (err && err.message ? err.message : "Could not send email.");
+        msgEl.innerText = "Network error sending OTP.";
       }
     }
 
@@ -179,36 +153,52 @@
       const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
       const code = document.getElementById("sCountry").value;
       const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
+      const email = document.getElementById("sEmail").value.trim().toLowerCase();
+      const otp = document.getElementById("sOtp").value.trim();
       const pass = document.getElementById("sPass").value.trim();
-      const email = document.getElementById("sEmail").value.trim();
       const msgEl = document.getElementById("otpMsg");
 
-      if (!pendingUser) {
+      if (!name || !username || rawPhone.length < 7) {
         msgEl.className = "status err";
-        msgEl.innerText = "Tap 'Send Link' first and verify your email.";
+        msgEl.innerText = "Please enter Name, @username and valid mobile number.";
+        return;
+      }
+      if (!verifiedEmail || verifiedEmail !== email || otp.length !== 6) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Enter the 6-digit OTP sent to your email.";
+        return;
+      }
+      if (pass.length < 6) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Password must be at least 6 characters.";
         return;
       }
 
       msgEl.className = "status";
-      msgEl.innerText = "Checking email verification...";
+      msgEl.innerText = "Verifying 6-digit OTP...";
 
       try {
-        await pendingUser.reload();
-        if (!pendingUser.emailVerified) {
+        const vRes = await fetch("/api/verify_email_otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, otp })
+        }).then(r => r.json());
+
+        if (!vRes || !vRes.ok) {
           msgEl.className = "status err";
-          msgEl.innerText = "Email not verified yet! Open your inbox (or Spam folder) and click the link first.";
+          msgEl.innerText = (vRes && vRes.msg) ? vRes.msg : "Invalid OTP!";
           return;
         }
       } catch (e) {
         msgEl.className = "status err";
-        msgEl.innerText = "Please click the verification link in your email first.";
+        msgEl.innerText = "Verification failed. Try again.";
         return;
       }
 
       const fullPhone = code + rawPhone;
       const myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
       localStorage.setItem("cb_private_code", myCode);
-      msgEl.innerText = "Email Verified! Creating your private ChatBox account...";
+      msgEl.innerText = "OTP Verified! Creating your private account...";
 
       try {
         const res = await fetch("/api/register", {
