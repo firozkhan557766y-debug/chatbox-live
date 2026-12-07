@@ -410,7 +410,18 @@
         return `
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
-                                  ${(m.media && m.media !== "[photo]") ? `<img src="${m.media}" class="msg-img" />` : ""}
+                        ${(m.media && m.media !== "[photo]") ? (
+              (isOut || m.downloaded)
+                ? `<img src="${m.localPreview || m.media}" onerror="if(this.src!== '${m.media}')this.src='${m.media}'" class="msg-img" />`
+                : `<div onclick="event.stopPropagation();downloadChatPhoto('${m.id}')" style="width:210px;height:210px;border-radius:10px;background:linear-gradient(135deg,#cbd5e1,#94a3b8);position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;margin-bottom:4px;">
+                    <img src="${m.media}" style="width:100%;height:100%;object-fit:cover;filter:blur(14px);transform:scale(1.15);opacity:0.75;" />
+                    <div id="dlBtn_${m.id}" style="position:relative;z-index:2;background:rgba(17,27,33,0.72);backdrop-filter:blur(4px);color:#fff;padding:10px 16px;border-radius:999px;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,0.28);">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+                      <span>${m.mediaSize || "Photo"}</span>
+                    </div>
+                  </div>`
+            ) : ""}
+            
                                   
                         
             
@@ -554,7 +565,7 @@
           c.getContext("2d").drawImage(img, 0, 0, w, h);
           const hdMedia = c.toDataURL("image/jpeg", 0.88);
 
-          let finalMediaUrl = hdMedia;
+          let finalMediaUrl = hdMedia;finalSize = Math.max(1, Math.round((hdMedia.length * 0.75) / 1024)) + " KB";
           try {
             const up = await fetch("/api/upload_media", {
               method: "POST",
@@ -573,6 +584,8 @@
             media: finalMediaUrl,
             reply: replyToText,
             replyId: replyToId,
+            mediaSize: finalSize,
+            downloaded: true
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
           cancelReply();
@@ -584,6 +597,25 @@
       inp.value = "";
             }
     
+        function downloadChatPhoto(msgId) {
+      const btn = document.getElementById("dlBtn_" + msgId);
+      if (btn) btn.innerHTML = `<span>Downloading...</span>`;
+      window.memChat = window.memChat || JSON.parse(localStorage.getItem(chatKey) || "[]");
+      const target = window.memChat.find(x => x.id === msgId);
+      if (!target || !target.media) return;
+      const preImg = new Image();
+      preImg.onload = () => {
+        target.downloaded = true;
+        saveChatLight(chatKey, window.memChat);
+        renderChat();
+      };
+      preImg.onerror = () => {
+        target.downloaded = true;
+        saveChatLight(chatKey, window.memChat);
+        renderChat();
+      };
+      preImg.src = target.media;
+    }
     
     
 
