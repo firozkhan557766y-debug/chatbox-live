@@ -18,18 +18,18 @@
     input { width: 100%; padding: 12px 13px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; outline: none; background: #f8fafc; }
     input:focus { border-color: #008069; background: #fff; }
     .row { display: flex; gap: 8px; }
-    .otp-btn { background: #0f172a; color: #fff; padding: 0 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 13.5px; }
+    .otp-btn { background: #0f172a; color: #fff; padding: 0 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 13px; }
     .otp-btn:active { opacity: 0.85; }
-    .status { font-size: 12.5px; font-weight: 600; margin-top: 8px; min-height: 16px; color: #008069; }
+    .status { font-size: 12.5px; font-weight: 600; margin-top: 8px; min-height: 16px; color: #008069; line-height: 1.4; }
     .err { color: #dc2626 !important; }
-    .submit-btn { width: 100%; margin-top: 18px; padding: 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, #008069, #059669); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .submit-btn { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, #008069, #059669); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="logo">C</div>
     <h1>ChatBox Private</h1>
-    <div class="sub">OTP Verified &bull; Number 100% Hidden</div>
+    <div class="sub">Email Verified &bull; Number 100% Hidden</div>
 
     <div class="tabs">
       <div id="tabSignup" class="tab active" onclick="switchMode('signup')">Create Account</div>
@@ -60,17 +60,19 @@
           <option value="+44">🇬🇧 +44</option>
         </select>
         <input type="tel" id="sPhone" placeholder="Mobile number" style="flex:1;" />
-        <button type="button" class="otp-btn" onclick="sendOtp()">Send OTP</button>
       </div>
-      <div id="recaptcha-container"></div>
-      <div id="otpMsg" class="status"></div>
-            <label>ENTER 6-DIGIT OTP</label>
-      <input type="number" id="sOtp" placeholder="6-digit OTP" />
 
       <label>CREATE STRONG PASSWORD (MIN 6 CHARS)</label>
       <input type="password" id="sPass" placeholder="Enter password" />
 
-      <button type="button" class="submit-btn" onclick="verifyAndCreate()">Verify OTP &amp; Create Account &rarr;</button>
+      <label>EMAIL ADDRESS (FOR FREE OTP VERIFICATION)</label>
+      <div class="row">
+        <input type="email" id="sEmail" placeholder="you@gmail.com" style="flex:1;" />
+        <button type="button" class="otp-btn" onclick="sendEmailVerify()">Send Link</button>
+      </div>
+      <div id="otpMsg" class="status"></div>
+
+      <button type="button" class="submit-btn" onclick="verifyAndCreate()">I Verified Email &rarr; Create Account</button>
     </div>
 
     <div id="loginBox" style="display:none;">
@@ -84,13 +86,10 @@
       <button type="button" class="submit-btn" onclick="doLogin()">Login to ChatBox &rarr;</button>
     </div>
   </div>
-
-  <script>
-    let confirmationResult = null;
-    let verifiedFullPhone = "";
+    <script>
     let fbAuth = null;
-    let fbRecaptcha = null;
-    let fbSignInWithPhoneNumber = null;
+    let fbMod = null;
+    let pendingUser = null;
 
     function switchMode(mode) {
       document.getElementById("signupBox").style.display = mode === "signup" ? "block" : "none";
@@ -122,7 +121,7 @@
       const sdkHost = ["www", "gstatic", "com"].join(".");
       const sdkBase = "https://" + sdkHost + "/firebasejs/11.0.2/";
       const appMod = await import(sdkBase + "firebase-app.js");
-      const authMod = await import(sdkBase + "firebase-auth.js");
+      fbMod = await import(sdkBase + "firebase-auth.js");
 
       const cfg = {
         apiKey: "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs",
@@ -135,100 +134,97 @@
       };
 
       const app = appMod.initializeApp(cfg);
-      fbAuth = authMod.getAuth(app);
-      fbRecaptcha = authMod.RecaptchaVerifier;
-      fbSignInWithPhoneNumber = authMod.signInWithPhoneNumber;
+      fbAuth = fbMod.getAuth(app);
       return true;
     }
-        async function sendOtp() {
+
+    async function sendEmailVerify() {
+      const name = document.getElementById("sName").value.trim();
+      const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
       const code = document.getElementById("sCountry").value;
       const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
+      const pass = document.getElementById("sPass").value.trim();
+      const email = document.getElementById("sEmail").value.trim();
       const msgEl = document.getElementById("otpMsg");
 
-      if (rawPhone.length < 7 || rawPhone.length > 12) {
+      if (!name || !username || rawPhone.length < 7 || pass.length < 6 || !email.includes("@")) {
         msgEl.className = "status err";
-        msgEl.innerText = "Please enter a valid real mobile number.";
+        msgEl.innerText = "Fill Name, @username, Mobile Number, 6-char Password & Email first.";
         return;
       }
 
-      const fullPhone = code + rawPhone;
       msgEl.className = "status";
-      msgEl.innerText = "Sending real SMS OTP to " + fullPhone + "...";
+      msgEl.innerText = "Sending real verification email to " + email + "...";
 
       try {
         await ensureFirebase();
-                if (!window.recaptchaVerifier) {
-          window.recaptchaVerifier = new fbRecaptcha(fbAuth, "recaptcha-container", { size: "normal" });
-          await window.recaptchaVerifier.render();
-                }
-        
-        confirmationResult = await fbSignInWithPhoneNumber(fbAuth, fullPhone, window.recaptchaVerifier);
-        verifiedFullPhone = fullPhone;
-        msgEl.className = "status";
-        msgEl.innerText = "Real SMS OTP sent to " + fullPhone + "! Check your messages.";
-      } catch (err) {
-        if (window.recaptchaVerifier) {
-          try { window.recaptchaVerifier.clear(); } catch (e) {}
-          window.recaptchaVerifier = null;
+        let cred;
+        try {
+          cred = await fbMod.createUserWithEmailAndPassword(fbAuth, email, pass);
+        } catch (e) {
+          cred = await fbMod.signInWithEmailAndPassword(fbAuth, email, pass);
         }
+        pendingUser = cred.user;
+        await fbMod.sendEmailVerification(pendingUser);
+        msgEl.className = "status";
+        msgEl.innerText = "Verification link sent to " + email + "! Open your Gmail/Email, tap the link, then press the green button below.";
+      } catch (err) {
         msgEl.className = "status err";
-        msgEl.innerText = "SMS failed: " + (err && err.message ? err.message : "Check number & try again.");
+        msgEl.innerText = "Error: " + (err && err.message ? err.message : "Could not send email.");
       }
     }
 
     async function verifyAndCreate() {
       const name = document.getElementById("sName").value.trim();
       const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
-      const otp = document.getElementById("sOtp").value.trim();
+      const code = document.getElementById("sCountry").value;
+      const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
       const pass = document.getElementById("sPass").value.trim();
+      const email = document.getElementById("sEmail").value.trim();
       const msgEl = document.getElementById("otpMsg");
 
-      if (!name || !username || !verifiedFullPhone) {
+      if (!pendingUser) {
         msgEl.className = "status err";
-        msgEl.innerText = "Please fill Name, @username and tap Send OTP first.";
-        return;
-      }
-      if (!confirmationResult || otp.length !== 6) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Please enter the 6-digit SMS OTP sent to your phone.";
-        return;
-      }
-      if (pass.length < 6) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Password must be at least 6 characters.";
+        msgEl.innerText = "Tap 'Send Link' first and verify your email.";
         return;
       }
 
       msgEl.className = "status";
-      msgEl.innerText = "Verifying SMS OTP...";
+      msgEl.innerText = "Checking email verification...";
 
       try {
-        await confirmationResult.confirm(otp);
+        await pendingUser.reload();
+        if (!pendingUser.emailVerified) {
+          msgEl.className = "status err";
+          msgEl.innerText = "Email not verified yet! Open your inbox (or Spam folder) and click the link first.";
+          return;
+        }
       } catch (e) {
         msgEl.className = "status err";
-        msgEl.innerText = "Wrong OTP! Please enter the exact 6-digit SMS code.";
+        msgEl.innerText = "Please click the verification link in your email first.";
         return;
       }
 
-      msgEl.innerText = "OTP Verified! Creating your private account...";
+      const fullPhone = code + rawPhone;
       const myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
       localStorage.setItem("cb_private_code", myCode);
+      msgEl.innerText = "Email Verified! Creating your private ChatBox account...";
 
       try {
         const res = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, username, phone: verifiedFullPhone, password: pass, privateCode: myCode })
+          body: JSON.stringify({ name, username, phone: fullPhone, email, password: pass, privateCode: myCode })
         }).then(r => r.json());
 
         alert("Your Private ChatBox Code is: " + myCode + "\nShare only this code with people you want to chat with.");
         if (res && res.ok && res.user) {
           saveSessionAndGo({ ...res.user, privateCode: myCode });
         } else {
-          saveSessionAndGo({ name, username, phone: verifiedFullPhone, privateCode: myCode });
+          saveSessionAndGo({ name, username, phone: fullPhone, email, privateCode: myCode });
         }
       } catch (e) {
-        saveSessionAndGo({ name, username, phone: verifiedFullPhone, privateCode: myCode });
+        saveSessionAndGo({ name, username, phone: fullPhone, email, privateCode: myCode });
       }
     }
 
