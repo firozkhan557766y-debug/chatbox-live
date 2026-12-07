@@ -157,9 +157,11 @@
 
       try {
         await ensureFirebase();
-        if (!window.recaptchaVerifier) {
-          window.recaptchaVerifier = new fbRecaptcha(fbAuth, "recaptcha-container", { size: "invisible" });
-        }
+                if (!window.recaptchaVerifier) {
+          window.recaptchaVerifier = new fbRecaptcha(fbAuth, "recaptcha-container", { size: "normal" });
+          await window.recaptchaVerifier.render();
+                }
+        
         confirmationResult = await fbSignInWithPhoneNumber(fbAuth, fullPhone, window.recaptchaVerifier);
         verifiedFullPhone = fullPhone;
         msgEl.className = "status";
