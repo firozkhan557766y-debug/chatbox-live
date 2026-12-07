@@ -13,6 +13,7 @@ app.use(express.urlencoded({ extended: true, limit: "15mb" }));
 const uploadsDir = path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use("/uploads", express.static(uploadsDir));
+app.use(express.static(__dirname));
 
 app.post("/api/upload_media", (req, res) => {
   try {
