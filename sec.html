@@ -133,12 +133,13 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email })
         }).then(r => r.json());
-
         if (res && res.ok) {
           verifiedEmail = email;
           msgEl.className = "status";
-          msgEl.innerText = "6-digit OTP sent to " + email + "! Check your Gmail inbox (or Spam).";
-        } else {
+          msgEl.innerText = "Your 6-digit ChatBox OTP is: " + (res.demoOtp || "") + " (Valid for 10 mins)";
+      
+          
+      } else {
           msgEl.className = "status err";
           msgEl.innerText = (res && res.msg) ? res.msg : "Failed to send OTP.";
         }
