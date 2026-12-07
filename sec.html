@@ -202,11 +202,12 @@
       msgEl.innerText = "OTP Verified! Creating your private account...";
 
       try {
-        const res = await fetch("/api/register", {
+                const res = await fetch("/api/quick_register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, username, phone: fullPhone, email, password: pass, privateCode: myCode })
+          body: JSON.stringify({ id: username, username, name, phone: fullPhone, email, password: pass, privateCode: myCode })
         }).then(r => r.json());
+        
 
         alert("Your Private ChatBox Code is: " + myCode + "\nShare only this code with people you want to chat with.");
         if (res && res.ok && res.user) {
