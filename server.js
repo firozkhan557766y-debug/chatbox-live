@@ -22,8 +22,12 @@ app.post("/api/upload_media", (req, res) => {
     if (!match) return res.json({ ok: false });
     const ext = match[1] === "jpeg" ? "jpg" : match[1];
     const fileName = "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "." + ext;
-    fs.writeFileSync(path.join(uploadsDir, fileName), Buffer.from(match[2], "base64"));
-    res.json({ ok: true, url: "/uploads/" + fileName });
+        const buf = Buffer.from(match[2], "base64");
+    fs.writeFileSync(path.join(uploadsDir, fileName), buf);
+    const kb = buf.length / 1024;
+    const sizeText = kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(kb)) + " KB";
+    res.json({ ok: true, url: "/uploads/" + fileName, size: sizeText });
+    
   } catch (e) {
     res.json({ ok: false });
   }
