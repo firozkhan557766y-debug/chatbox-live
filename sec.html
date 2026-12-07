@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ChatBox - Secure Live Auth</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #eef2f6; color: #111b21; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .card { width: 100%; max-width: 410px; background: #ffffff; border-radius: 24px; padding: 26px 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
-    .logo { width: 58px; height: 58px; border-radius: 16px; background: #0f172a; color: #00e5a8; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-    h1 { text-align: center; font-size: 22px; font-weight: 800; color: #0f172a; }
-    .sub { text-align: center; font-size: 12.5px; color: #64748b; margin-top: 4px; margin-bottom: 18px; }
-    .tabs { display: flex; background: #f1f5f9; border-radius: 14px; padding: 4px; margin-bottom: 18px; }
-    .tab { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 700; border-radius: 11px; cursor: pointer; color: #475569; transition: 0.2s; }
-    .tab.active { background: #ffffff; color: #008069; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    label { display: block; font-size: 11px; font-weight: 700; color: #475569; letter-spacing: 0.5px; margin-bottom: 6px; margin-top: 12px; }
-    input { width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 15px; outline: none; background: #f8fafc; color: #0f172a; }
-    input:focus { border-color: #00a884; background: #fff; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #eef3f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .card { width: 100%; max-width: 400px; background: #fff; border-radius: 22px; padding: 26px 22px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); }
+    .logo { width: 52px; height: 52px; border-radius: 15px; background: #0f172a; color: #10b981; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    h1 { text-align: center; margin: 0 0 4px; font-size: 23px; color: #0f172a; }
+    .sub { text-align: center; font-size: 12.5px; color: #64748b; margin-bottom: 18px; }
+    .tabs { display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 9px; font-size: 13.5px; font-weight: 700; border-radius: 9px; cursor: pointer; color: #64748b; }
+    .tab.active { background: #fff; color: #008069; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin: 12px 0 6px; letter-spacing: 0.4px; }
+    input { width: 100%; padding: 12px 13px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; outline: none; background: #f8fafc; }
+    input:focus { border-color: #008069; background: #fff; }
     .row { display: flex; gap: 8px; }
-    .otp-btn { background: #0f172a; color: #fff; border: none; border-radius: 12px; padding: 0 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .otp-btn { background: #0f172a; color: #fff; padding: 0 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 13.5px; }
     .otp-btn:active { opacity: 0.85; }
-    .status { font-size: 12.5px; font-weight: 600; margin-top: 6px; min-height: 18px; color: #008069; }
-    .err { color: #dc2626; }
-    .submit-btn { width: 100%; margin-top: 20px; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #00a884, #0284c7); color: #fff; font-size: 15.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(0,168,132,0.28); }
+    .status { font-size: 12.5px; font-weight: 600; margin-top: 8px; min-height: 16px; color: #008069; }
+    .err { color: #dc2626 !important; }
+    .submit-btn { width: 100%; margin-top: 18px; padding: 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, #008069, #059669); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -36,19 +36,18 @@
       <div id="tabLogin" class="tab" onclick="switchMode('login')">Login</div>
     </div>
 
-    <!-- SIGNUP FORM -->
     <div id="signupBox">
       <label>DISPLAY NAME</label>
-      <input type="text" id="sName" placeholder="Enter your name" />
+      <input type="text" id="sName" placeholder="Your full name" />
 
       <label>UNIQUE @USERNAME ID</label>
-      <input type="text" id="sUser" placeholder="Choose unique username" />
+      <input type="text" id="sUser" placeholder="e.g. firoz_khan" />
 
-            <label>MOBILE NUMBER (HIDDEN FROM EVERYONE)</label>
+      <label>MOBILE NUMBER (HIDDEN FROM EVERYONE)</label>
       <div class="row">
         <select id="sCountry" style="width:105px;padding:12px 6px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14px;font-weight:700;background:#f8fafc;color:#0f172a;outline:none;">
-          <option value="+971">🇦🇪 +971</option>
-          <option value="+91" selected>🇮🇳 +91</option>
+          <option value="+971" selected>🇦🇪 +971</option>
+          <option value="+91">🇮🇳 +91</option>
           <option value="+966">🇸🇦 +966</option>
           <option value="+974">🇶🇦 +974</option>
           <option value="+965">🇰🇼 +965</option>
@@ -61,12 +60,11 @@
           <option value="+44">🇬🇧 +44</option>
         </select>
         <input type="tel" id="sPhone" placeholder="Mobile number" style="flex:1;" />
-        <button type="button" class="otp-btn" onclick="sendOtp()" style="padding:0 14px;border:none;border-radius:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Send OTP</button>
+        <button type="button" class="otp-btn" onclick="sendOtp()">Send OTP</button>
       </div>
       <div id="recaptcha-container"></div>
       <div id="otpMsg" class="status"></div>
-      
-      <label>ENTER 6-DIGIT OTP</label>
+            <label>ENTER 6-DIGIT OTP</label>
       <input type="number" id="sOtp" placeholder="6-digit OTP" />
 
       <label>CREATE STRONG PASSWORD (MIN 6 CHARS)</label>
@@ -75,10 +73,9 @@
       <button type="button" class="submit-btn" onclick="verifyAndCreate()">Verify OTP &amp; Create Account &rarr;</button>
     </div>
 
-    <!-- LOGIN FORM -->
     <div id="loginBox" style="display:none;">
       <label>USERNAME OR MOBILE NUMBER</label>
-      <input type="text" id="lUser" placeholder="Enter @username or mobile" />
+      <input type="text" id="lUser" placeholder="Enter @username or +971..." />
 
       <label>PASSWORD</label>
       <input type="password" id="lPass" placeholder="Enter password" />
@@ -87,33 +84,20 @@
       <button type="button" class="submit-btn" onclick="doLogin()">Login to ChatBox &rarr;</button>
     </div>
   </div>
-            <script type="module">
-        const base = ["https:", "", "https://gstatic.com", "firebasejs", "11.0.2", ""].join("/");
-              
-    const { initializeApp } = await import(base + "firebase-app.js");
-    const { getAuth, RecaptchaVerifier, signInWithPhoneNumber } = await import(base + "firebase-auth.js");
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs",
-      authDomain: "chatbox-b3b1a" + ".firebaseapp.com",
-      projectId: "chatbox-b3b1a",
-      storageBucket: "chatbox-b3b1a" + ".firebasestorage.app",
-      messagingSenderId: "935004088796",
-      appId: "1:935004088796:web:bfa8d829f72128e7584719",
-      measurementId: "G-62C2WCF2RM"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+  <script>
     let confirmationResult = null;
     let verifiedFullPhone = "";
+    let fbAuth = null;
+    let fbRecaptcha = null;
+    let fbSignInWithPhoneNumber = null;
 
-    window.switchMode = function(mode) {
+    function switchMode(mode) {
       document.getElementById("signupBox").style.display = mode === "signup" ? "block" : "none";
       document.getElementById("loginBox").style.display = mode === "login" ? "block" : "none";
       document.getElementById("tabSignup").className = mode === "signup" ? "tab active" : "tab";
       document.getElementById("tabLogin").className = mode === "login" ? "tab active" : "tab";
-    };
+    }
 
     function saveSessionAndGo(u) {
       const uname = String(u.username || u.user || "").trim();
@@ -133,7 +117,30 @@
       location.href = "third.html";
     }
 
-    window.sendOtp = async function() {
+    async function ensureFirebase() {
+      if (fbAuth) return true;
+      const sdkHost = ["www", "gstatic", "com"].join(".");
+      const sdkBase = "https://" + sdkHost + "/firebasejs/11.0.2/";
+      const appMod = await import(sdkBase + "firebase-app.js");
+      const authMod = await import(sdkBase + "firebase-auth.js");
+
+      const cfg = {
+        apiKey: "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs",
+        authDomain: ["chatbox-b3b1a", "firebaseapp", "com"].join("."),
+        projectId: "chatbox-b3b1a",
+        storageBucket: ["chatbox-b3b1a", "firebasestorage", "app"].join("."),
+        messagingSenderId: "935004088796",
+        appId: "1:935004088796:web:bfa8d829f72128e7584719",
+        measurementId: "G-62C2WCF2RM"
+      };
+
+      const app = appMod.initializeApp(cfg);
+      fbAuth = authMod.getAuth(app);
+      fbRecaptcha = authMod.RecaptchaVerifier;
+      fbSignInWithPhoneNumber = authMod.signInWithPhoneNumber;
+      return true;
+    }
+        async function sendOtp() {
       const code = document.getElementById("sCountry").value;
       const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
       const msgEl = document.getElementById("otpMsg");
@@ -149,18 +156,15 @@
       msgEl.innerText = "Sending real SMS OTP to " + fullPhone + "...";
 
       try {
+        await ensureFirebase();
         if (!window.recaptchaVerifier) {
-          window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-            size: "invisible"
-          });
+          window.recaptchaVerifier = new fbRecaptcha(fbAuth, "recaptcha-container", { size: "invisible" });
         }
-        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, window.recaptchaVerifier);
+        confirmationResult = await fbSignInWithPhoneNumber(fbAuth, fullPhone, window.recaptchaVerifier);
         verifiedFullPhone = fullPhone;
         msgEl.className = "status";
-        msgEl.style.color = "#008069";
         msgEl.innerText = "Real SMS OTP sent to " + fullPhone + "! Check your messages.";
       } catch (err) {
-        console.error(err);
         if (window.recaptchaVerifier) {
           try { window.recaptchaVerifier.clear(); } catch (e) {}
           window.recaptchaVerifier = null;
@@ -168,9 +172,9 @@
         msgEl.className = "status err";
         msgEl.innerText = "SMS failed: " + (err && err.message ? err.message : "Check number & try again.");
       }
-    };
+    }
 
-    window.verifyAndCreate = async function() {
+    async function verifyAndCreate() {
       const name = document.getElementById("sName").value.trim();
       const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
       const otp = document.getElementById("sOtp").value.trim();
@@ -194,7 +198,6 @@
       }
 
       msgEl.className = "status";
-      msgEl.style.color = "#0f172a";
       msgEl.innerText = "Verifying SMS OTP...";
 
       try {
@@ -225,9 +228,9 @@
       } catch (e) {
         saveSessionAndGo({ name, username, phone: verifiedFullPhone, privateCode: myCode });
       }
-    };
+    }
 
-    window.doLogin = async function() {
+    async function doLogin() {
       const id = document.getElementById("lUser").value.trim();
       const pass = document.getElementById("lPass").value.trim();
       const msgEl = document.getElementById("loginMsg");
@@ -255,7 +258,7 @@
         msgEl.className = "status err";
         msgEl.innerText = "Network error. Please try again.";
       }
-    };
+    }
   </script>
 </body>
 </html>
