@@ -42,21 +42,21 @@ app.post("/api/send_email_otp", async (req, res) => {
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     emailOtpStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
 
-        const brevoHost = ["api", "brevo", "com"].join(".");
-    const brevoUrl = "https://" + brevoHost + "/v3/smtp/email";
-    
-    const apiRes = await fetch(brevoUrl, {
+    const resendHost = ["api", "resend", "com"].join(".");
+    const resendUrl = "https://" + resendHost + "/emails";
+    const fromAddr = ["onboarding", "resend.dev"].join("@");
+
+    const apiRes = await fetch(resendUrl, {
       method: "POST",
       headers: {
-        "accept": "application/json",
-        "api-key": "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",
-        "content-type": "application/json"
+        "Authorization": "Bearer re_j7i6cF2W_9DWdaBQvGYigVZVwz1yJ8jAf",
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        sender: { name: "ChatBox", email: "firozkhan557766y@gmail.com" },
-        to: [{ email }],
+        from: "ChatBox <" + fromAddr + ">",
+        to: [email],
         subject: otp + " is your ChatBox OTP code",
-        htmlContent: `<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;"><h2 style="color:#0f172a;">ChatBox Private Verification</h2><p>Your 6-digit OTP code is:</p><h1 style="letter-spacing:8px;color:#008069;font-size:32px;">${otp}</h1><p style="color:#64748b;font-size:13px;">This code is valid for 10 minutes. Do not share it with anyone.</p></div>`
+        html: `<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;"><h2 style="color:#0f172a;">ChatBox Private Verification</h2><p>Your 6-digit OTP code is:</p><h1 style="letter-spacing:8px;color:#008069;font-size:32px;">${otp}</h1><p style="color:#64748b;font-size:13px;">Valid for 10 minutes.</p></div>`
       })
     });
 
