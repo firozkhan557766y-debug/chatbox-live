@@ -375,16 +375,18 @@
       ctx.beginPath(); ctx.arc(16, 132, 1.5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(130, 130, 1.5, 0, Math.PI * 2); ctx.fill();
 
-      const bgUrl = "url(" + c.toDataURL("image/png") + ")";
-      [document.body, document.getElementById("chatShell"), document.getElementById("chatArea")].forEach(el => {
-        if (el) {
-          el.style.backgroundColor = "#eef4f1";
-          el.style.backgroundImage = bgUrl;
-          el.style.backgroundRepeat = "repeat";
-          el.style.backgroundSize = "140px 140px";
-        }
-      });
+            const bgUrl = "url(" + c.toDataURL("image/png") + ")";
+      const shellEl = document.getElementById("chatShell");
+      const areaEl = document.getElementById("chatArea");
+      if (shellEl) {
+        shellEl.style.backgroundColor = "#eef4f1";
+        shellEl.style.backgroundImage = bgUrl;
+        shellEl.style.backgroundRepeat = "repeat";
+        shellEl.style.backgroundSize = "140px 140px";
+      }
+      if (areaEl) areaEl.style.background = "transparent";
     })();
+    
     
       
 let lastRenderedHtml = "";
@@ -725,10 +727,11 @@ let lastRenderedHtml = "";
               localList.push({ ...m, side: isIn ? "in" : "out" });
               added = true;
             } else {
-              if (m.media && (!existing.media || existing.media === "[photo]")) {
-                existing.media = m.media;
-                added = true;
-              }
+                          if (m.media && m.media !== "[photo]" && existing.media !== m.media) {
+              existing.media = m.media;
+              added = true;
+                          }
+              
               if (m.deleted && !existing.deleted) {
                 existing.deleted = true;
                 existing.text = "";
@@ -796,7 +799,7 @@ let lastRenderedHtml = "";
     setInterval(refreshPeerPresence, 3000);
     
     
-    setInterval(pullIncoming, 2000);
+    
         let zScale = 1, zX = 0, zY = 0, startDist = 0, startScale = 1, panStartX = 0, panStartY = 0, lastTap = 0, isPinching = false;
     const zImg = document.getElementById("zoomImg");
     const zStage = document.getElementById("zoomStage");
