@@ -42,7 +42,9 @@ app.post("/api/send_email_otp", async (req, res) => {
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     emailOtpStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
 
-    const brevoUrl = ["https:", "", "https://brevo.com", "v3", "smtp", "email"].join("/");
+        const brevoHost = ["api", "brevo", "com"].join(".");
+    const brevoUrl = "https://" + brevoHost + "/v3/smtp/email";
+    
     const apiRes = await fetch(brevoUrl, {
       method: "POST",
       headers: {
