@@ -202,6 +202,27 @@ function resolveUserAliases(idOrName) {
   });
   return [...set];
 }
+app.post("/api/mark_seen", (req, res) => {
+  const reader = String((req.body && req.body.reader) || "").trim().toLowerCase();
+  const sender = String((req.body && req.body.sender) || "").trim().toLowerCase();
+  if (!reader || !sender) return res.json({ ok: false });
+
+  const readerAliases = resolveUserAliases(reader);
+  const senderAliases = resolveUserAliases(sender);
+  let changed = false;
+
+  (global.httpMessages || []).forEach((m) => {
+    const f = String(m.from || "").toLowerCase();
+    const t = String(m.to || "").toLowerCase();
+    if (senderAliases.includes(f) && readerAliases.includes(t) && !m.seen) {
+      m.seen = true;
+      changed = true;
+    }
+  });
+
+  if (changed) saveMsgs(global.httpMessages);
+  res.json({ ok: true });
+});
 
 app.post("/api/push_msg", (req, res) => {
   const { from, to, text, media, reply, replyId, time, id } = req.body || {};
