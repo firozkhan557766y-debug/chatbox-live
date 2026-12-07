@@ -55,6 +55,15 @@
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: flex-end; }
     .act-sheet { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 10px 0 18px; }
     .act-item { padding: 14px 20px; font-size: 15.5px; color: #111b21; cursor: pointer; }
+        .date-pill-sticky {
+      position: sticky; top: 8px; z-index: 20; align-self: center;
+      background: rgba(255, 255, 255, 0.94); color: #54656f;
+      font-size: 11.5px; font-weight: 700; padding: 5px 13px;
+      border-radius: 10px; margin: 10px 0 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(6px);
+        }
+    
   </style>
 </head>
 <body>
@@ -402,7 +411,28 @@
           Messages and calls in <b>ChatBox</b> are private &amp; protected by your unique <b>ChatBox Code</b>. Your phone number stays completely hidden.
         </div>
       `;
+            let lastDateLabel = "";
+      function getChatDateLabel(m) {
+        const ts = Number(m.ts || m.timestamp || m.id || 0);
+        const d = ts > 1000000000000 ? new Date(ts) : (m.date ? new Date(m.date) : new Date());
+        if (isNaN(d.getTime())) return "Today";
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const msgDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((todayStart - msgDayStart) / 86400000);
+        if (diffDays === 0) return "Today";
+        if (diffDays === 1) return "Yesterday";
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      }
+
       const newHtml = privacyBanner + list.map((m, idx) => {
+        const dLabel = getChatDateLabel(m);
+        let datePillHtml = "";
+        if (dLabel !== lastDateLabel) {
+          lastDateLabel = dLabel;
+          datePillHtml = `<div class="date-pill-sticky">${dLabel}</div>`;
+        }
+        
         
         
         const isOut = norm(m.from) === myUser || m.side === "out";
@@ -410,7 +440,8 @@
         const safeReply = String(m.reply || "").replace(/'/g, "");
                 if (m.deleted) {
           const delTxt = isOut ? "You deleted this message" : "This message was deleted";
-          return `
+                  return datePillHtml + `
+                  
             <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="color:#667781;font-style:italic;">
               <span style="display:inline-flex;align-items:center;gap:5px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
@@ -421,7 +452,8 @@
           `;
                 }
         
-        return `
+                return datePillHtml + `
+                
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
                                     ${(m.media && m.media !== "[photo]") ? `<img src="${m.media}" class="msg-img" />` : ""}
