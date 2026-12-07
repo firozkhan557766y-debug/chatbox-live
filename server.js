@@ -32,6 +32,56 @@ app.post("/api/upload_media", (req, res) => {
     res.json({ ok: false });
   }
 });
+const emailOtpStore = new Map();
+
+app.post("/api/send_email_otp", async (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+    if (!email || !email.includes("@")) return res.json({ ok: false, msg: "Valid email required" });
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    emailOtpStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
+
+    const brevoUrl = ["https:", "", "https://brevo.com", "v3", "smtp", "email"].join("/");
+    const apiRes = await fetch(brevoUrl, {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": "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",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { name: "ChatBox", email: "firozkhan557766y@gmail.com" },
+        to: [{ email }],
+        subject: otp + " is your ChatBox OTP code",
+        htmlContent: `<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;"><h2 style="color:#0f172a;">ChatBox Private Verification</h2><p>Your 6-digit OTP code is:</p><h1 style="letter-spacing:8px;color:#008069;font-size:32px;">${otp}</h1><p style="color:#64748b;font-size:13px;">This code is valid for 10 minutes. Do not share it with anyone.</p></div>`
+      })
+    });
+
+    if (apiRes.ok) {
+      return res.json({ ok: true });
+    } else {
+      const errTxt = await apiRes.text();
+      return res.json({ ok: false, msg: "Email error: " + errTxt });
+    }
+  } catch (e) {
+    res.json({ ok: false, msg: "Server error sending OTP" });
+  }
+});
+
+app.post("/api/verify_email_otp", (req, res) => {
+  const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+  const otp = String((req.body && req.body.otp) || "").trim();
+  const record = emailOtpStore.get(email);
+  if (!record) return res.json({ ok: false, msg: "Tap Send OTP first." });
+  if (Date.now() > record.expires) {
+    emailOtpStore.delete(email);
+    return res.json({ ok: false, msg: "OTP expired. Send again." });
+  }
+  if (record.otp !== otp) return res.json({ ok: false, msg: "Wrong 6-digit OTP!" });
+  emailOtpStore.delete(email);
+  res.json({ ok: true });
+});
 
 const USERS_FILE = path.join(__dirname, "users.json");
 const MSGS_FILE = path.join(__dirname, "messages.json");
