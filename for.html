@@ -466,7 +466,8 @@
             ${m.text ? `<span>${m.text}</span>` : ""}
             <div class="msg-foot">
               <span>${m.time || ""}</span>
-              ${isOut ? `<span class="ticks">✓✓</span>` : ""}
+                          ${isOut ? `<span style="font-size:10px;font-weight:${m.seen ? '700' : '600'};letter-spacing:0.2px;margin-left:4px;color:${m.seen ? '#0369a1' : 'rgba(56,130,196,0.45)'};">${m.seen ? 'seen' : 'unseen'}</span>` : ""}
+                          
             </div>
           </div>
         `;
@@ -776,6 +777,11 @@
                 existing.reply = "";
                 added = true;
               }
+                        if (m.seen && !existing.seen) {
+            existing.seen = true;
+            added = true;
+                        }
+              
             }
           });
 
@@ -792,7 +798,19 @@
         }
       } catch (e) {}
     }
-
+    async function notifyPeerSeen() {
+      if (!myUser || !peerUser || peerUser === "smart_ai" || document.hidden) return;
+      try {
+        await fetch("/api/mark_seen", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reader: myUser, sender: peerUser })
+        });
+      } catch (e) {}
+    }
+    notifyPeerSeen();
+    setInterval(notifyPeerSeen, 2000);
+      
     pullIncoming();
     setInterval(pullIncoming, 2000);
     
