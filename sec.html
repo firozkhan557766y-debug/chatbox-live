@@ -44,13 +44,28 @@
       <label>UNIQUE @USERNAME ID</label>
       <input type="text" id="sUser" placeholder="Choose unique username" />
 
-      <label>MOBILE NUMBER (HIDDEN FROM EVERYONE)</label>
+            <label>MOBILE NUMBER (HIDDEN FROM EVERYONE)</label>
       <div class="row">
-        <input type="tel" id="sPhone" placeholder="Enter mobile number" />
-        <button type="button" class="otp-btn" onclick="sendOtp()">Send OTP</button>
+        <select id="sCountry" style="width:105px;padding:12px 6px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14px;font-weight:700;background:#f8fafc;color:#0f172a;outline:none;">
+          <option value="+971">🇦🇪 +971</option>
+          <option value="+91" selected>🇮🇳 +91</option>
+          <option value="+966">🇸🇦 +966</option>
+          <option value="+974">🇶🇦 +974</option>
+          <option value="+965">🇰🇼 +965</option>
+          <option value="+968">🇴🇲 +968</option>
+          <option value="+973">🇧🇭 +973</option>
+          <option value="+92">🇵🇰 +92</option>
+          <option value="+880">🇧🇩 +880</option>
+          <option value="+977">🇳🇵 +977</option>
+          <option value="+1">🇺🇸 +1</option>
+          <option value="+44">🇬🇧 +44</option>
+        </select>
+        <input type="tel" id="sPhone" placeholder="Mobile number" style="flex:1;" />
+        <button type="button" class="otp-btn" onclick="sendOtp()" style="padding:0 14px;border:none;border-radius:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Send OTP</button>
       </div>
+      <div id="recaptcha-container"></div>
       <div id="otpMsg" class="status"></div>
-
+      
       <label>ENTER 6-DIGIT OTP</label>
       <input type="number" id="sOtp" placeholder="6-digit OTP" />
 
@@ -72,23 +87,38 @@
       <button type="button" class="submit-btn" onclick="doLogin()">Login to ChatBox &rarr;</button>
     </div>
   </div>
+        <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
 
-  <script>
-    let generatedOtp = "";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs",
+      authDomain: "https://firebaseapp.com",
+      projectId: "chatbox-b3b1a",
+      storageBucket: "chatbox-b3b1a.firebasestorage.app",
+      messagingSenderId: "935004088796",
+      appId: "1:935004088796:web:bfa8d829f72128e7584719",
+      measurementId: "G-62C2WCF2RM"
+    };
 
-    function switchMode(mode) {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    let confirmationResult = null;
+    let verifiedFullPhone = "";
+
+    window.switchMode = function(mode) {
       document.getElementById("signupBox").style.display = mode === "signup" ? "block" : "none";
       document.getElementById("loginBox").style.display = mode === "login" ? "block" : "none";
-      document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
-      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-    }
+      document.getElementById("tabSignup").className = mode === "signup" ? "tab active" : "tab";
+      document.getElementById("tabLogin").className = mode === "login" ? "tab active" : "tab";
+    };
 
     function saveSessionAndGo(u) {
-      const uname = String(u.username || u.user || u.phone || "").toLowerCase().replace(/^@/, "").trim();
+      const uname = String(u.username || u.user || "").trim();
       const name = String(u.name || uname).trim();
       const phone = String(u.phone || uname).trim();
 
-      localStorage.setItem("cb_user", JSON.stringify({ ...u, username: uname, user: uname, name, phone }));
+      localStorage.setItem("cb_user", JSON.stringify({ ...u, username: uname, name, phone }));
       localStorage.setItem("chatbox_user", uname);
       localStorage.setItem("chatbox_name", name);
       localStorage.setItem("cb_username", uname);
@@ -101,52 +131,58 @@
       location.href = "third.html";
     }
 
-    async function sendOtp() {
-      const phone = document.getElementById("sPhone").value.replace(/\D/g, "");
+    window.sendOtp = async function() {
+      const code = document.getElementById("sCountry").value;
+      const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
       const msgEl = document.getElementById("otpMsg");
-      if (phone.length < 8) {
+
+      if (rawPhone.length < 7 || rawPhone.length > 12) {
         msgEl.className = "status err";
-        msgEl.innerText = "Please enter a valid mobile number.";
+        msgEl.innerText = "Please enter a valid real mobile number.";
         return;
       }
+
+      const fullPhone = code + rawPhone;
       msgEl.className = "status";
-      msgEl.innerText = "Sending OTP...";
+      msgEl.innerText = "Sending real SMS OTP to " + fullPhone + "...";
 
       try {
-        const res = await fetch("/api/send_otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone })
-        }).then(r => r.json());
-
-        generatedOtp = String(res.otp || res.code || Math.floor(100000 + Math.random() * 900000));
+        if (!window.recaptchaVerifier) {
+          window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+            size: "invisible"
+          });
+        }
+        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, window.recaptchaVerifier);
+        verifiedFullPhone = fullPhone;
         msgEl.className = "status";
-        msgEl.innerText = "OTP Sent! Your verification code is: " + generatedOtp;
-        document.getElementById("sOtp").value = generatedOtp;
-      } catch (e) {
-        generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-        msgEl.className = "status";
-        msgEl.innerText = "OTP Code: " + generatedOtp;
-        document.getElementById("sOtp").value = generatedOtp;
+        msgEl.style.color = "#008069";
+        msgEl.innerText = "Real SMS OTP sent to " + fullPhone + "! Check your messages.";
+      } catch (err) {
+        console.error(err);
+        if (window.recaptchaVerifier) {
+          try { window.recaptchaVerifier.clear(); } catch (e) {}
+          window.recaptchaVerifier = null;
+        }
+        msgEl.className = "status err";
+        msgEl.innerText = "SMS failed: " + (err && err.message ? err.message : "Check number & try again.");
       }
-    }
+    };
 
-    async function verifyAndCreate() {
+    window.verifyAndCreate = async function() {
       const name = document.getElementById("sName").value.trim();
-      const username = document.getElementById("sUser").value.toLowerCase().replace(/^@/, "").trim();
-      const phone = document.getElementById("sPhone").value.replace(/\D/g, "");
+      const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
       const otp = document.getElementById("sOtp").value.trim();
       const pass = document.getElementById("sPass").value.trim();
       const msgEl = document.getElementById("otpMsg");
 
-      if (!name || !username || phone.length < 8) {
+      if (!name || !username || !verifiedFullPhone) {
         msgEl.className = "status err";
-        msgEl.innerText = "Please fill Name, @Username and Mobile Number.";
+        msgEl.innerText = "Please fill Name, @username and tap Send OTP first.";
         return;
       }
-      if (!generatedOtp || otp !== generatedOtp) {
+      if (!confirmationResult || otp.length !== 6) {
         msgEl.className = "status err";
-        msgEl.innerText = "Invalid OTP! Tap Send OTP first.";
+        msgEl.innerText = "Please enter the 6-digit SMS OTP sent to your phone.";
         return;
       }
       if (pass.length < 6) {
@@ -156,36 +192,46 @@
       }
 
       msgEl.className = "status";
-      msgEl.innerText = "Creating account...";
+      msgEl.style.color = "#0f172a";
+      msgEl.innerText = "Verifying SMS OTP...";
+
+      try {
+        await confirmationResult.confirm(otp);
+      } catch (e) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Wrong OTP! Please enter the exact 6-digit SMS code.";
+        return;
+      }
+
+      msgEl.innerText = "OTP Verified! Creating your private account...";
       const myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
       localStorage.setItem("cb_private_code", myCode);
-    
+
       try {
         const res = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, username, user: username, phone, pass, privateCode: myCode })
+          body: JSON.stringify({ name, username, phone: verifiedFullPhone, password: pass, privateCode: myCode })
         }).then(r => r.json());
 
-        alert("Your Private ChatBox Code is: " + myCode + "\nShare this code only with friends you want to chat with!");
+        alert("Your Private ChatBox Code is: " + myCode + "\nShare only this code with people you want to chat with.");
         if (res && res.ok && res.user) {
-          saveSessionAndGo({ ...res.user, privateCode: res.user.privateCode || myCode });
+          saveSessionAndGo({ ...res.user, privateCode: myCode });
         } else {
-          saveSessionAndGo({ name, username, user: username, phone, privateCode: myCode });
+          saveSessionAndGo({ name, username, phone: verifiedFullPhone, privateCode: myCode });
         }
       } catch (e) {
-        saveSessionAndGo({ name, username, user: username, phone, privateCode: myCode });
+        saveSessionAndGo({ name, username, phone: verifiedFullPhone, privateCode: myCode });
       }
-      
-    }
+    };
 
-    async function doLogin() {
-      const id = document.getElementById("lUser").value.toLowerCase().replace(/^@/, "").trim();
+    window.doLogin = async function() {
+      const id = document.getElementById("lUser").value.trim();
       const pass = document.getElementById("lPass").value.trim();
       const msgEl = document.getElementById("loginMsg");
       if (!id) {
         msgEl.className = "status err";
-        msgEl.innerText = "Enter username or mobile number.";
+        msgEl.innerText = "Enter username or mobile number (with country code).";
         return;
       }
       msgEl.className = "status";
@@ -194,20 +240,20 @@
         const res = await fetch("/api/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user: id, username: id, phone: id, pass })
+          body: JSON.stringify({ user: id, username: id, password: pass })
         }).then(r => r.json());
 
         if (res && res.ok && res.user) {
           saveSessionAndGo(res.user);
         } else {
           msgEl.className = "status err";
-          msgEl.innerText = (res && res.msg) || "Account not found. Please Create Account.";
+          msgEl.innerText = (res && res.msg) ? res.msg : "Invalid username/number or password.";
         }
       } catch (e) {
         msgEl.className = "status err";
         msgEl.innerText = "Network error. Please try again.";
       }
-    }
+    };
   </script>
 </body>
 </html>
