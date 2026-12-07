@@ -390,7 +390,8 @@
     
       
     let lastRenderedHtml = "";
-
+    let isAiTyping = false;
+    
     function renderChat() {
       const area = document.getElementById("chatArea");
       if (!area) return;
@@ -437,7 +438,8 @@
             </div>
           </div>
         `;
-              }).join("");
+                    }).join("") + (isAiTyping ? `<div class="ai-typing-bubble"><span></span><span></span><span></span></div>` : "");
+      
       if (newHtml === lastRenderedHtml) return;
       lastRenderedHtml = newHtml;
       area.innerHTML = newHtml;
@@ -552,6 +554,12 @@
       inp.focus();
       cancelReply();
       pushMessage(msg);
+            if (peerUser === "smart_ai") {
+        isAiTyping = true;
+        renderChat();
+        setTimeout(() => { if (isAiTyping) { isAiTyping = false; renderChat(); } }, 15000);
+            }
+      
       syncViewport();
     }
 
@@ -721,6 +729,8 @@
             if (!existing) {
               localList.push({ ...m, side: isIn ? "in" : "out" });
               added = true;
+                            if (isIn && peerUser === "smart_ai") isAiTyping = false;
+              
             } else {
                           if (m.media && m.media !== "[photo]" && existing.media !== m.media) {
               existing.media = m.media;
