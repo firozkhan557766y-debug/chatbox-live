@@ -87,22 +87,24 @@
       <button type="button" class="submit-btn" onclick="doLogin()">Login to ChatBox &rarr;</button>
     </div>
   </div>
-          <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
+            <script type="module">
+    const base = "https://" + "https://gstatic.com";
+    const { initializeApp } = await import(base + "firebase-app.js");
+    const { getAuth, RecaptchaVerifier, signInWithPhoneNumber } = await import(base + "firebase-auth.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs",
-      authDomain: "https://firebaseapp.com",
+      authDomain: "chatbox-b3b1a" + ".firebaseapp.com",
       projectId: "chatbox-b3b1a",
-      storageBucket: "chatbox-b3b1a.firebasestorage.app",
+      storageBucket: "chatbox-b3b1a" + ".firebasestorage.app",
       messagingSenderId: "935004088796",
       appId: "1:935004088796:web:bfa8d829f72128e7584719",
       measurementId: "G-62C2WCF2RM"
     };
-            
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+              
     const auth = getAuth(app);
     let confirmationResult = null;
     let verifiedFullPhone = "";
