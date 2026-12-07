@@ -565,14 +565,18 @@
           c.getContext("2d").drawImage(img, 0, 0, w, h);
           const hdMedia = c.toDataURL("image/jpeg", 0.88);
 
-          let finalMediaUrl = hdMedia;finalSize = Math.max(1, Math.round((hdMedia.length * 0.75) / 1024)) + " KB";
+          let finalMediaUrl = hdMedia;
+          let finalSize = Math.max(1, Math.round((hdMedia.length * 0.75) / 1024)) + " KB";
           try {
             const up = await fetch("/api/upload_media", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ dataUrl: hdMedia })
             }).then(res => res.json());
-            if (up && up.ok && up.url) finalMediaUrl = up.url;
+            if (up && up.ok && up.url) {
+              finalMediaUrl = up.url;
+              if (up.size) finalSize = up.size;
+            }
           } catch (err) {}
 
           const msgObj = {
@@ -582,10 +586,10 @@
             side: "out",
             text: "",
             media: finalMediaUrl,
+            mediaSize: finalSize,
+            downloaded: true,
             reply: replyToText,
             replyId: replyToId,
-            mediaSize: finalSize,
-            downloaded: true
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
           cancelReply();
