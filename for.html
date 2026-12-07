@@ -384,13 +384,15 @@
     })();
     
       
-
+let lastRenderedHtml = "";
+        
     function renderChat() {
       const area = document.getElementById("chatArea");
         
       const list = (window.memChat && window.memChat.length) ? window.memChat : JSON.parse(localStorage.getItem(chatKey) || "[]");
       
-      area.innerHTML = list.map((m, idx) => {
+      const newHtml = list.map((m, idx) => {
+        
         const isOut = norm(m.from) === myUser || m.side === "out";
         const isSel = selectedMsgId && m.id === selectedMsgId;
         const safeReply = String(m.reply || "").replace(/'/g, "");
@@ -435,10 +437,14 @@
             </div>
           </div>
         `;
-      }).join("");
+              }).join("");
+      if (newHtml === lastRenderedHtml) return;
+      lastRenderedHtml = newHtml;
+      area.innerHTML = newHtml;
       attachBubbleGestures();
       if (!selectedMsgId) area.scrollTop = area.scrollHeight;
-    }
+      
+       }
 
     function attachBubbleGestures() {
       document.querySelectorAll("#chatArea .msg").forEach(el => {
