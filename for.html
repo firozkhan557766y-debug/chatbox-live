@@ -186,19 +186,22 @@
  let selectedMsg = null;
  let selectedMsgId = "";
     
-
+    let lastVpH = window.innerHeight;
     function syncViewport() {
       const shell = document.getElementById("chatShell");
       const area = document.getElementById("chatArea");
-      if (window.visualViewport && shell) {
-        shell.style.height = window.visualViewport.height + "px";
-        shell.style.top = window.visualViewport.offsetTop + "px";
+      const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+      if (Math.abs(h - lastVpH) < 40) return;
+      lastVpH = h;
+      if (shell) {
+        shell.style.height = h + "px";
+        shell.style.top = "0px";
       }
       if (area) area.scrollTop = area.scrollHeight;
     }
     if (window.visualViewport) window.visualViewport.addEventListener("resize", syncViewport);
-
-    function updateHeader() {
+    
+        function updateHeader() {
       document.getElementById("peerName").innerText = peerName;
       const av = document.getElementById("peerAv");
       if (peerDp) av.innerHTML = `<img src="${peerDp}" style="width:100%;height:100%;object-fit:cover;">`;
