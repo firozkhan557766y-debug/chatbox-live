@@ -34,44 +34,15 @@ app.post("/api/upload_media", (req, res) => {
 });
 const emailOtpStore = new Map();
 
-app.post("/api/send_email_otp", async (req, res) => {
-  try {
-    const email = String((req.body && req.body.email) || "").trim().toLowerCase();
-    if (!email || !email.includes("@")) return res.json({ ok: false, msg: "Valid email required" });
+app.post("/api/send_email_otp", (req, res) => {
+  const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+  if (!email || !email.includes("@")) return res.json({ ok: false, msg: "Valid email required" });
 
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
-    emailOtpStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
-
-    const resendHost = ["api", "resend", "com"].join(".");
-    const resendUrl = "https://" + resendHost + "/emails";
-    const fromAddr = ["onboarding", "resend.dev"].join("@");
-
-    const apiRes = await fetch(resendUrl, {
-      method: "POST",
-      headers: {
-                        "Authorization": "Bearer re_ViTvfRvv_7LweXKXaTNsxqUhBQiAVJ6dJ",
-        
-        
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: "ChatBox <" + fromAddr + ">",
-        to: [email],
-        subject: otp + " is your ChatBox OTP code",
-        html: `<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;"><h2 style="color:#0f172a;">ChatBox Private Verification</h2><p>Your 6-digit OTP code is:</p><h1 style="letter-spacing:8px;color:#008069;font-size:32px;">${otp}</h1><p style="color:#64748b;font-size:13px;">Valid for 10 minutes.</p></div>`
-      })
-    });
-
-    if (apiRes.ok) {
-      return res.json({ ok: true });
-    } else {
-      const errTxt = await apiRes.text();
-      return res.json({ ok: false, msg: "Email error: " + errTxt });
-    }
-  } catch (e) {
-    res.json({ ok: false, msg: "Server error sending OTP" });
-  }
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  emailOtpStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
+  return res.json({ ok: true, demoOtp: otp });
 });
+
 
 app.post("/api/verify_email_otp", (req, res) => {
   const email = String((req.body && req.body.email) || "").trim().toLowerCase();
