@@ -708,49 +708,51 @@ let lastRenderedHtml = "";
       if (!myUser || !peerUser) return;
       try {
         const res = await fetch("/api/pull_msg?u1=" + encodeURIComponent(myUser) + "&u2=" + encodeURIComponent(peerUser)).then(r => r.json());
-        if (res && Array.isArray(res.messages) && res.messages.length) {
-          const localList = JSON.parse(localStorage.getItem(chatKey) || "[]");
-          const existingIds = new Set(localList.map(x => x.id));
+                if (res && Array.isArray(res.messages) && res.messages.length) {
+          window.memChat = window.memChat || JSON.parse(localStorage.getItem(chatKey) || "[]");
+          const localList = window.memChat;
           let added = false;
           let inCount = 0;
 
-                    res.messages.forEach(m => {
+          res.messages.forEach(m => {
             const isIn = norm(m.from) !== myUser;
             if (isIn) inCount++;
             const existing = localList.find(x => x.id === m.id);
             if (!existing) {
               localList.push({ ...m, side: isIn ? "in" : "out" });
               added = true;
-            } else if (m.deleted && !existing.deleted) {
-              existing.deleted = true;
-              existing.text = "";
-              existing.media = "";
-              existing.reply = "";
-              added = true;
+            } else {
+              if (m.media && (!existing.media || existing.media === "[photo]")) {
+                existing.media = m.media;
+                added = true;
+              }
+              if (m.deleted && !existing.deleted) {
+                existing.deleted = true;
+                existing.text = "";
+                existing.media = "";
+                existing.reply = "";
+                added = true;
+              }
             }
           });
-          
 
           const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
           seenMap[peerUser] = inCount;
-          localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap));
+          try { localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap)); } catch (e) {}
+
           if (added) {
-            try {
-              localStorage.setItem(chatKey, JSON.stringify(localList));
-            } catch (err) {
-              localStorage.setItem(chatKey, JSON.stringify(localList.slice(-6)));
-            }
+            saveChatLight(chatKey, localList);
             const last = localList[localList.length - 1];
-            saveRecentThread(last.text || "Photo", last.time || "");
+            try { saveRecentThread(last.text || "Photo", last.time || ""); } catch (e) {}
             renderChat();
           }
-
-          
         }
       } catch (e) {}
     }
 
     pullIncoming();
+    setInterval(pullIncoming, 2000);
+    
             function sendMyPresence(isOnline) {
       if (!myUser) return;
       const body = JSON.stringify({ user: myUser, online: isOnline });
