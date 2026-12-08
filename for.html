@@ -470,7 +470,8 @@
                 ? `<video src="${m.media}" controls playsinline style="max-width:230px;max-height:280px;border-radius:10px;display:block;margin-bottom:4px;background:#000;"></video>`
                 : (m.mediaType === "audio" || String(m.media).startsWith("data:audio/"))
                   ? `<audio src="${m.media}" controls style="width:215px;height:36px;display:block;margin-bottom:4px;"></audio>`
-                  : `<img src="${m.media}" onclick="openImgModal(this.src)" style="max-width:230px;max-height:280px;border-radius:10px;display:block;margin-bottom:4px;cursor:pointer;" />`
+                                    : `<img src="${m.media}" onclick="openFullZoomDp(this.src)" style="max-width:230px;max-height:280px;border-radius:10px;display:block;margin-bottom:4px;cursor:pointer;" />`
+                                                  
             ) : ""}
             
             ${m.text ? `<span>${m.text}</span>` : ""}
