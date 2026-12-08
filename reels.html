@@ -163,7 +163,7 @@
     </div>
   </div>
 
-  <script>
+    <script>
     const YT_KEY = "AIzaSyBuOcCc4YCSreYkUhLiTnvS8i-9TOzjvFs";
     const TOPICS = ["trending shorts viral", "funny comedy shorts", "amazing facts shorts", "satisfying shorts video", "cricket football shorts"];
     let nextPageToken = "";
@@ -176,13 +176,21 @@
       if (isLoading) return;
       isLoading = true;
       try {
-        const host = ["www", "googleapis", "com"].join(".");
-        const url = `https://${host}/youtube/v3/search?part=snippet&type=video&videoDuration=short&maxResults=10&q=${encodeURIComponent(topic)}&key=${YT_KEY}${nextPageToken ? "&pageToken=" + nextPageToken : ""}`;
+        const gHost = ["www", "googleapis", "com"].join(".");
+        const url = "https://" + gHost + "/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true&maxResults=10&q=" + encodeURIComponent(topic) + "&key=" + YT_KEY + (nextPageToken ? "&pageToken=" + nextPageToken : "");
         const data = await fetch(url).then(r => r.json());
+
+        if (data.error) {
+          loader.style.display = "block";
+          loader.innerText = "YouTube API Error: " + (data.error.message || "Check key");
+          isLoading = false;
+          return;
+        }
+
         loader.style.display = "none";
         if (data.nextPageToken) nextPageToken = data.nextPageToken;
 
-        (data.items || []).forEach((item, i) => {
+        (data.items || []).forEach((item) => {
           const vid = item.id && item.id.videoId;
           if (!vid) return;
           const card = document.createElement("div");
@@ -192,7 +200,8 @@
           observer.observe(card);
         });
       } catch (e) {
-        loader.innerText = "Enable YouTube Data API v3 in Google Cloud to load Reels.";
+        loader.style.display = "block";
+        loader.innerText = "Network error loading Reels.";
       }
       isLoading = false;
     }
@@ -202,16 +211,18 @@
         const card = entry.target;
         const vid = card.dataset.vid;
         if (entry.isIntersecting) {
-          const ytHost = ["www", "youtube", "com"].join(".");
-          card.innerHTML = `<iframe src="https://${ytHost}/embed/${vid}?autoplay=1&loop=1&playlist=${vid}&controls=0&modestbranding=1&rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          const yHost = ["www", "youtube", "com"].join(".");
+          const embedUrl = "https://" + yHost + "/embed/" + vid + "?autoplay=1&mute=0&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
+          card.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
           if (card === feed.lastElementChild) loadReels();
         } else {
           card.innerHTML = "";
         }
       });
-    }, { threshold: 0.65 });
+    }, { threshold: 0.6 });
 
     loadReels();
-  </script>
+    </script>
+  
 </body>
 </html>
