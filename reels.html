@@ -163,9 +163,8 @@
     </div>
   </div>
 
-    <script>
-        const YT_KEY = "AIzaSyAbaY-yOFk9JTUZ1X0fS7vokHnRp36umb8";
-      
+      <script>
+    const YT_KEY = "AIzaSyAbaY-yOFk9JTUZ1X0fS7vokHnRp36umb8";
     const TOPICS = ["trending shorts viral", "funny comedy shorts", "amazing facts shorts", "satisfying shorts video", "cricket football shorts"];
     let nextPageToken = "";
     let isLoading = false;
@@ -173,36 +172,48 @@
     const loader = document.getElementById("loader");
     const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
 
+    function buildIframe(vid, auto) {
+      const yHost = ["www", "youtube", "com"].join(".");
+      const embedUrl = "https://" + yHost + "/embed/" + vid + "?autoplay=" + (auto ? "1" : "0") + "&mute=0&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
+      return `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+    }
+
+    function preloadAhead(currentCard) {
+      let next = currentCard ? currentCard.nextElementSibling : feed.firstElementChild;
+      for (let i = 0; i < 5 && next; i++) {
+        if (!next.innerHTML && next.dataset.vid) {
+          next.innerHTML = buildIframe(next.dataset.vid, false);
+        }
+        next = next.nextElementSibling;
+      }
+    }
+
     async function loadReels() {
       if (isLoading) return;
       isLoading = true;
       try {
         const gHost = ["www", "googleapis", "com"].join(".");
-        const url = "https://" + gHost + "/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true&maxResults=10&q=" + encodeURIComponent(topic) + "&key=" + YT_KEY + (nextPageToken ? "&pageToken=" + nextPageToken : "");
+        const url = "https://" + gHost + "/youtube/v3/search?part=id&type=video&videoDuration=short&videoEmbeddable=true&maxResults=15&q=" + encodeURIComponent(topic) + "&key=" + YT_KEY + (nextPageToken ? "&pageToken=" + nextPageToken : "");
         const data = await fetch(url).then(r => r.json());
-
-        if (data.error) {
-          loader.style.display = "block";
-          loader.innerText = "YouTube API Error: " + (data.error.message || "Check key");
-          isLoading = false;
-          return;
-        }
 
         loader.style.display = "none";
         if (data.nextPageToken) nextPageToken = data.nextPageToken;
 
-        (data.items || []).forEach((item) => {
+        const isFirstBatch = feed.children.length === 0;
+        (data.items || []).forEach((item, idx) => {
           const vid = item.id && item.id.videoId;
           if (!vid) return;
           const card = document.createElement("div");
           card.className = "reel-card";
           card.dataset.vid = vid;
+          if (isFirstBatch && idx < 5) {
+            card.innerHTML = buildIframe(vid, idx === 0);
+          }
           feed.appendChild(card);
           observer.observe(card);
         });
       } catch (e) {
-        loader.style.display = "block";
-        loader.innerText = "Network error loading Reels.";
+        loader.innerText = "Network slow. Pull down to refresh.";
       }
       isLoading = false;
     }
@@ -212,18 +223,18 @@
         const card = entry.target;
         const vid = card.dataset.vid;
         if (entry.isIntersecting) {
-          const yHost = ["www", "youtube", "com"].join(".");
-          const embedUrl = "https://" + yHost + "/embed/" + vid + "?autoplay=1&mute=0&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
-          card.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-          if (card === feed.lastElementChild) loadReels();
-        } else {
-          card.innerHTML = "";
+          card.innerHTML = buildIframe(vid, true);
+          preloadAhead(card);
+          const remaining = feed.children.length - Array.from(feed.children).indexOf(card);
+          if (remaining <= 6) loadReels();
+        } else if (card.innerHTML) {
+          card.innerHTML = buildIframe(vid, false);
         }
       });
-    }, { threshold: 0.6 });
+    }, { threshold: 0.65 });
 
     loadReels();
-    </script>
+      </script>
   
 </body>
 </html>
