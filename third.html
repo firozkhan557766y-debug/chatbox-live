@@ -507,6 +507,25 @@
           unread: 0
         };
       });
+              const grpMap = {};
+      for (const id of myIds) {
+        const gRes = await fetch("/api/my_groups?u=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({}));
+        if (gRes && Array.isArray(gRes.groups)) {
+          gRes.groups.forEach(g => {
+            grpMap[g.id] = g;
+            if (!map[g.id]) {
+              map[g.id] = {
+                user: g.id,
+                name: g.name,
+                dp: "",
+                lastMsg: "Group (" + (g.members ? g.members.length : 2) + " members)",
+                time: "Group",
+                unread: 0
+              };
+            }
+          });
+        }
+          
         
 
         let allMsgs = [];
@@ -527,6 +546,19 @@
           const f = norm(m.from);
           const t = norm(m.to);
           const isMe = myIds.includes(f) || myIds.includes(digits(f));
+                  if (t.startsWith("grp_") && grpMap[t]) {
+          if (!isMe) incomingCounts[t] = (incomingCounts[t] || 0) + 1;
+          map[t] = {
+            user: t,
+            name: grpMap[t].name,
+            dp: "",
+            lastMsg: (isMe ? "You" : (m.senderName || f)) + ": " + (m.text || (m.media ? "Media" : "")),
+            time: m.time || "Now",
+            unread: 0
+          };
+          return;
+                  }
+          
           const peerRaw = isMe ? t : f;
           if (!peerRaw || myIds.includes(peerRaw)) return;
 
