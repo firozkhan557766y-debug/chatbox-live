@@ -163,7 +163,7 @@
     </div>
   </div>
 
-        <script>
+          <script>
     const YT_KEY = "AIzaSyAbaY-yOFk9JTUZ1X0fS7vokHnRp36umb8";
     const TOPICS = ["trending shorts viral", "funny comedy shorts", "amazing facts shorts", "satisfying shorts video", "cricket football shorts"];
     let nextPageToken = "";
@@ -179,12 +179,22 @@
       }
     }
 
-    function ensureIframe(card, auto) {
+    function ensureIframe(card, isCurrent) {
       if (!card || card.querySelector("iframe") || !card.dataset.vid) return;
       const vid = card.dataset.vid;
       const yHost = ["www", "youtube", "com"].join(".");
-      const embedUrl = "https://" + yHost + "/embed/" + vid + "?enablejsapi=1&autoplay=" + (auto ? "1" : "0") + "&mute=0&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
+      const muteFlag = isCurrent ? "0" : "1";
+      const embedUrl = "https://" + yHost + "/embed/" + vid + "?enablejsapi=1&autoplay=1&mute=" + muteFlag + "&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
       card.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      const ifr = card.querySelector("iframe");
+      if (!isCurrent && ifr) {
+        ifr.onload = () => {
+          setTimeout(() => {
+            sendCmd(card, "pauseVideo");
+            sendCmd(card, "unMute");
+          }, 900);
+        };
+      }
     }
 
     function preloadAhead(currentCard) {
@@ -230,6 +240,7 @@
         const card = entry.target;
         if (entry.isIntersecting) {
           ensureIframe(card, true);
+          sendCmd(card, "unMute");
           sendCmd(card, "playVideo");
           preloadAhead(card);
           const remaining = feed.children.length - Array.from(feed.children).indexOf(card);
@@ -241,7 +252,8 @@
     }, { threshold: 0.65 });
 
     loadReels();
-        </script>
+          </script>
+  
   
   
 </body>
