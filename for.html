@@ -129,19 +129,29 @@
       <button onclick="cancelReply()" style="background:none;border:none;font-size:20px;color:#667781;padding:4px 8px;">&times;</button>
     </div>
 
-    <div class="wa-foot">
-      <div class="inp-pill">
-        <input type="text" id="waInput" placeholder="Message" autocomplete="off" onkeydown="if(event.key==='Enter')sendNow()" />
-        <input type="file" id="imgPick" accept="image/*" style="display:none" onchange="sendPhoto(this)" />
-        <button class="foot-ic" onmousedown="event.preventDefault()" onclick="document.getElementById('imgPick').click()">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </button>
-      </div>
-      <button class="send-fab" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();sendNow()" onclick="sendNow()">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      <div class="wa-foot">
+    <div class="inp-pill">
+      <input type="text" id="waInput" placeholder="Message" onkeydown="if(event.key==='Enter')sendMsg()" />
+      <input type="file" id="imgPick" accept="image/*,video/*" style="display:none;" onchange="handleMediaUpload(event)" />
+      <button type="button" class="foot-ic" onclick="document.getElementById('imgPick').click()" title="Photo or Video">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+        </svg>
       </button>
     </div>
-  </div>
+    <button type="button" id="micBtn" class="send-fab" style="background:#0f172a;margin-right:2px;" onclick="toggleVoiceRec()" title="Record Voice">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </button>
+    <button type="button" class="send-fab" onclick="sendMsg()" title="Send">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+      </div>
+    
 
   <div id="msgSheet" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
     <div class="act-sheet">
@@ -456,12 +466,13 @@
                 
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
-                                    ${(m.media && m.media !== "[photo]") ? `<img src="${m.media}" class="msg-img" />` : ""}
-
-            
-                                  
-                        
-            
+                                                ${m.media ? (
+              (m.mediaType === "video" || String(m.media).startsWith("data:video/"))
+                ? `<video src="${m.media}" controls playsinline style="max-width:230px;max-height:280px;border-radius:10px;display:block;margin-bottom:4px;background:#000;"></video>`
+                : (m.mediaType === "audio" || String(m.media).startsWith("data:audio/"))
+                  ? `<audio src="${m.media}" controls style="width:215px;height:36px;display:block;margin-bottom:4px;"></audio>`
+                  : `<img src="${m.media}" onclick="openImgModal(this.src)" style="max-width:230px;max-height:280px;border-radius:10px;display:block;margin-bottom:4px;cursor:pointer;" />`
+            ) : ""}
             
             ${m.text ? `<span>${m.text}</span>` : ""}
             <div class="msg-foot">
@@ -596,15 +607,72 @@
       syncViewport();
     }
 
-            function sendPhoto(inp) {
+                const cbMediaDB = (() => {
+      let dbp = null;
+      function open() {
+        if (dbp) return dbp;
+        dbp = new Promise((res) => {
+          const req = indexedDB.open("ChatBoxMediaStore", 1);
+          req.onupgradeneeded = () => req.result.createObjectStore("media");
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => res(null);
+        });
+        return dbp;
+      }
+      return {
+        async put(id, val) {
+          const db = await open();
+          if (!db) return;
+          const tx = db.transaction("media", "readwrite");
+          tx.objectStore("media").put(val, id);
+        },
+        async get(id) {
+          const db = await open();
+          if (!db) return null;
+          return new Promise((res) => {
+            const tx = db.transaction("media", "readonly");
+            const r = tx.objectStore("media").get(id);
+            r.onsuccess = () => res(r.result || null);
+            r.onerror = () => res(null);
+          });
+        }
+      };
+    })();
+
+    async function handleMediaUpload(inp) {
       const f = inp.files && inp.files[0];
       if (!f) return;
+      if (f.type.startsWith("video/")) {
+        if (f.size > 18 * 1024 * 1024) {
+          alert("Please select a video under 18MB.");
+          inp.value = "";
+          return;
+        }
+        const r = new FileReader();
+        r.onload = async (e) => {
+          const dataUrl = e.target.result;
+          const msgId = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          await cbMediaDB.put(msgId, dataUrl);
+          const msgObj = {
+            id: msgId, from: myUser, to: peerUser, side: "out",
+            text: "", media: dataUrl, mediaType: "video", downloaded: true,
+            reply: replyToText, replyId: replyToId,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
+          cancelReply();
+          pushMessage(msgObj);
+        };
+        r.readAsDataURL(f);
+        inp.value = "";
+        return;
+      }
+
       const r = new FileReader();
       r.onload = (e) => {
         const img = new Image();
         img.onload = async () => {
           const c = document.createElement("canvas");
-          const maxDim = 1080;
+          const maxDim = 960;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -612,33 +680,14 @@
           }
           c.width = w; c.height = h;
           c.getContext("2d").drawImage(img, 0, 0, w, h);
-          const hdMedia = c.toDataURL("image/jpeg", 0.88);
-
-          let finalMediaUrl = hdMedia;
-          let finalSize = Math.max(1, Math.round((hdMedia.length * 0.75) / 1024)) + " KB";
-          try {
-            const up = await fetch("/api/upload_media", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ dataUrl: hdMedia })
-            }).then(res => res.json());
-            if (up && up.ok && up.url) {
-              finalMediaUrl = up.url;
-              if (up.size) finalSize = up.size;
-            }
-          } catch (err) {}
+          const permanentPhoto = c.toDataURL("image/jpeg", 0.78);
+          const msgId = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          await cbMediaDB.put(msgId, permanentPhoto);
 
           const msgObj = {
-            id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            from: myUser,
-            to: peerUser,
-            side: "out",
-            text: "",
-            media: finalMediaUrl,
-            mediaSize: finalSize,
-            downloaded: true,
-            reply: replyToText,
-            replyId: replyToId,
+            id: msgId, from: myUser, to: peerUser, side: "out",
+            text: "", media: permanentPhoto, mediaType: "image", downloaded: true,
+            reply: replyToText, replyId: replyToId,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
           cancelReply();
@@ -648,7 +697,48 @@
       };
       r.readAsDataURL(f);
       inp.value = "";
-            }
+    }
+
+    let voiceRecorder = null;
+    let voiceChunks = [];
+    async function toggleVoiceRec() {
+      const btn = document.getElementById("micBtn");
+      if (voiceRecorder && voiceRecorder.state === "recording") {
+        voiceRecorder.stop();
+        btn.style.background = "#0f172a";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceChunks = [];
+        voiceRecorder = new MediaRecorder(stream);
+        voiceRecorder.ondataavailable = (e) => { if (e.data.size > 0) voiceChunks.push(e.data); };
+        voiceRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(voiceChunks, { type: "audio/webm" });
+          const r = new FileReader();
+          r.onload = async (ev) => {
+            const audioUrl = ev.target.result;
+            const msgId = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            await cbMediaDB.put(msgId, audioUrl);
+            const msgObj = {
+              id: msgId, from: myUser, to: peerUser, side: "out",
+              text: "", media: audioUrl, mediaType: "audio", downloaded: true,
+              reply: replyToText, replyId: replyToId,
+              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            };
+            cancelReply();
+            pushMessage(msgObj);
+          };
+          r.readAsDataURL(blob);
+        };
+        voiceRecorder.start();
+        btn.style.background = "#dc2626";
+      } catch (err) {
+        alert("Microphone permission denied.");
+      }
+        }
+    
     
         function downloadChatPhoto(msgId) {
       const btn = document.getElementById("dlBtn_" + msgId);
