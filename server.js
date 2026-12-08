@@ -250,18 +250,57 @@ app.post("/api/watch_sync", (req, res) => {
   res.json({ ok: true, state });
 });
 
+const groupsFile = path.join(__dirname, "groups.json");
+global.liveGroups = (() => {
+  try { return JSON.parse(fs.readFileSync(groupsFile, "utf8")); } catch (e) { return []; }
+})();
+function saveGroups() {
+  try { fs.writeFileSync(groupsFile, JSON.stringify(global.liveGroups)); } catch (e) {}
+}
+
+app.post("/api/create_group", (req, res) => {
+  const name = String((req.body && req.body.name) || "").trim();
+  const creator = String((req.body && req.body.creator) || "").trim().toLowerCase();
+  const rawMembers = Array.isArray(req.body && req.body.members) ? req.body.members : [];
+  if (!name || !creator) return res.json({ ok: false, msg: "Group name required" });
+
+  const memberSet = new Set([creator, ...rawMembers.map(m => String(m || "").trim().toLowerCase()).filter(Boolean)]);
+  const grp = {
+    id: "grp_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900),
+    name,
+    creator,
+    members: [...memberSet],
+    createdAt: Date.now()
+  };
+  global.liveGroups.unshift(grp);
+  saveGroups();
+  res.json({ ok: true, group: grp });
+});
+
+app.get("/api/my_groups", (req, res) => {
+  const u = String(req.query.u || "").trim().toLowerCase();
+  if (!u) return res.json({ ok: true, groups: [] });
+  const aliases = resolveUserAliases(u);
+  const mine = (global.liveGroups || []).filter(g =>
+    Array.isArray(g.members) && g.members.some(m => aliases.includes(String(m).toLowerCase()))
+  );
+  res.json({ ok: true, groups: mine });
+});
+
 app.post("/api/push_msg", (req, res) => {
-  const { from, to, text, media, reply, replyId, time, id } = req.body || {};
-  const f = String(from || "").toLowerCase().replace(/^@/, "").trim();
-  const t = String(to || "").toLowerCase().replace(/^@/, "").trim();
+  const { from, to, text, media, mediaType, reply, replyId, id, time, senderName } = req.body || {};
+  const f = String(from || "").toLowerCase().replace(/^@+/, "").trim();
+  const t = String(to || "").toLowerCase().replace(/^@+/, "").trim();
   if (!f || !t) return res.json({ ok: false });
 
   const msgObj = {
-    id: id || ("m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+    id: id || ("m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
     from: f,
     to: t,
+    senderName: senderName || f,
     text: text || "",
     media: media || "",
+    mediaType: mediaType || "",
     reply: reply || "",
     replyId: replyId || "",
     time: time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -270,26 +309,45 @@ app.post("/api/push_msg", (req, res) => {
   };
   global.httpMessages.push(msgObj);
   saveMsgs(global.httpMessages);
-  resolveUserAliases(t).forEach((alias) => io.to("user_" + alias).emit("receive_private_message", msgObj));
+
+  if (t.startsWith("grp_")) {
+    const grp = (global.liveGroups || []).find(g => g.id === t);
+    if (grp && Array.isArray(grp.members)) {
+      grp.members.forEach(mem => resolveUserAliases(mem).forEach(alias => io.to(alias).emit("chat_msg", msgObj)));
+    }
+  } else {
+    resolveUserAliases(t).forEach((alias) => io.to(alias).emit("chat_msg", msgObj));
+  }
   res.json({ ok: true, msg: msgObj });
 });
 
-
 app.get("/api/pull_msg", (req, res) => {
-  const u1 = String(req.query.u1 || req.query.me || "").toLowerCase().trim();
-  const u2 = String(req.query.u2 || req.query.peer || "").toLowerCase().trim();
+  const u1 = String(req.query.u1 || req.query.me || "").toLowerCase().replace(/^@+/, "").trim();
+  const u2 = String(req.query.u2 || req.query.peer || "").toLowerCase().replace(/^@+/, "").trim();
   if (!u1) return res.json({ ok: true, messages: [] });
   const a1 = resolveUserAliases(u1);
+
+  if (u2 && u2.startsWith("grp_")) {
+    const list = global.httpMessages.filter(m => String(m.to || "").toLowerCase() === u2);
+    return res.json({ ok: true, messages: list });
+  }
+
   const a2 = u2 ? resolveUserAliases(u2) : [];
+  const myGroupIds = new Set(
+    (global.liveGroups || [])
+      .filter(g => Array.isArray(g.members) && g.members.some(mem => a1.includes(String(mem).toLowerCase())))
+      .map(g => g.id)
+  );
 
   const list = global.httpMessages.filter((m) => {
-    const mf = String(m.from || "").toLowerCase().trim();
-    const mt = String(m.to || "").toLowerCase().trim();
+    const mf = String(m.from || "").toLowerCase();
+    const mt = String(m.to || "").toLowerCase();
     if (u2) return (a1.includes(mf) && a2.includes(mt)) || (a2.includes(mf) && a1.includes(mt));
-    return a1.includes(mf) || a1.includes(mt);
+    return a1.includes(mf) || a1.includes(mt) || myGroupIds.has(mt);
   });
   res.json({ ok: true, messages: list });
 });
+
 app.post("/api/delete_everyone", (req, res) => {
   const { id, ids } = req.body || {};
   const targetIds = new Set([...(Array.isArray(ids) ? ids : []), ...(id ? [id] : [])].filter(Boolean));
