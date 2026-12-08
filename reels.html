@@ -118,6 +118,13 @@
     }
     .nav-pill, .nav-item span { position: relative; z-index: 2; background: transparent !important; }
     .nav-item svg { stroke: currentColor !important; display: block !important; }
+        .reel-card iframe {
+      width: 112%;
+      height: 138%;
+      border: none;
+      pointer-events: none;
+        }
+    
   </style>
 </head>
 <body>
@@ -262,16 +269,19 @@
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         const card = entry.target;
-        if (entry.isIntersecting) {
+                if (entry.isIntersecting) {
           ensureIframe(card, true);
+          card.style.visibility = "visible";
           sendCmd(card, "unMute");
           sendCmd(card, "playVideo");
           preloadAhead(card);
           const remaining = feed.children.length - Array.from(feed.children).indexOf(card);
           if (remaining <= 6) loadReels();
         } else {
-          sendCmd(card, "pauseVideo");
-        }
+          sendCmd(card, "mute");
+          card.style.visibility = "hidden";
+            }
+        
       });
     }, { threshold: 0.65 });
 
