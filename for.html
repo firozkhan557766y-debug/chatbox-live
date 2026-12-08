@@ -722,7 +722,13 @@
       r.readAsDataURL(f);
     
     }
-
+    document.addEventListener("change", function(ev) {
+      const el = ev.target;
+      if (el && el.type === "file" && el.files && el.files[0]) {
+        handleMediaUpload(el);
+      }
+    }, true);
+    
     let voiceRecorder = null;
     let voiceChunks = [];
     async function toggleVoiceRec() {
