@@ -596,6 +596,9 @@
       saveChatLight(chatKey, window.memChat);
       try { saveRecentThread(payload.text || "Photo", payload.time || ""); } catch (e) {}
       renderChat();
+            const area = document.getElementById("chatArea");
+      if (area) area.scrollTop = area.scrollHeight;
+      
     }
     
 
@@ -625,7 +628,7 @@
         setTimeout(() => { if (isAiTyping) { isAiTyping = false; renderChat(); } }, 15000);
             }
       
-      syncViewport();
+    
     }
     window.sendMsg = sendNow;
             
