@@ -553,6 +553,26 @@
         try { localStorage.removeItem(key); } catch (e2) {}
       }
                 }
+        async function restoreCachedMedia() {
+      const list = window.memChat || JSON.parse(localStorage.getItem(chatKey) || "[]");
+      let changed = false;
+      for (const m of list) {
+        if (m && m.id) {
+          const cached = await cbMediaDB.get(m.id);
+          if (cached && m.media !== cached) {
+            m.media = cached;
+            changed = true;
+          } else if (m.media && String(m.media).startsWith("data:")) {
+            cbMediaDB.put(m.id, m.media);
+          }
+        }
+      }
+      if (changed) {
+        window.memChat = list;
+        renderChat();
+      }
+    }
+    setTimeout(restoreCachedMedia, 400);
     
 
     function pushMessage(payload) {
