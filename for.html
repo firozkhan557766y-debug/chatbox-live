@@ -599,7 +599,8 @@
     }
     
 
-    function sendNow() {
+        function sendNow() {
+          
       const inp = document.getElementById("waInput");
       const txt = inp.value.trim();
       if (!txt) { inp.focus(); return; }
@@ -626,7 +627,8 @@
       
       syncViewport();
     }
-
+    window.sendMsg = sendNow;
+            
                 const cbMediaDB = (() => {
       let dbp = null;
       function open() {
