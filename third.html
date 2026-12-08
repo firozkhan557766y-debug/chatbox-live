@@ -470,68 +470,67 @@
       }).join("");
     }
     renderList();
-
     async function syncHomeData() {
       try {
-        const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({ users: [] }));
+        const uRes = await fetch("/api/all_users").then(r => r.json()).catch(() => ({}));
         const users = Array.isArray(uRes.users) ? uRes.users : [];
 
         users.forEach(u => {
-          const keys = [u.username, u.user, u.phone].flatMap(v => [norm(v), digits(v)]).filter(Boolean);
+          const keys = [u.username, u.user, u.phone].map(norm).filter(Boolean);
           if (keys.some(k => myIds.includes(k))) {
             keys.forEach(k => { if (!myIds.includes(k)) myIds.push(k); });
           }
         });
 
-              const findPeer = (idOrName) => {
-        const q = norm(idOrName);
-        const d = digits(idOrName);
-        if (!q && d.length < 8) return null;
-        return users.find(u => {
-          const keys = [u.username, u.user, u.phone].map(norm).filter(Boolean);
-          const dKeys = [u.username, u.user, u.phone].map(digits).filter(x => x.length >= 8);
-          return (q && keys.includes(q)) || (d.length >= 8 && dKeys.includes(d));
-        }) || null;
-      };
-
-      const map = {};
-      chatItems.forEach(r => {
-        const k = norm(r.user);
-        if (!k) return;
-        const found = findPeer(k);
-        map[k] = {
-          ...r,
-          user: k,
-          name: (found && found.name) || r.name || k,
-          dp: found ? (found.dp || "") : (r.dp || ""),
-          unread: 0
+        const findPeer = (idOrName) => {
+          const q = norm(idOrName);
+          const d = digits(idOrName);
+          if (!q && d.length < 8) return null;
+          return users.find(u => {
+            const keys = [u.username, u.user, u.phone].map(norm);
+            const dKeys = [u.username, u.user, u.phone].map(digits);
+            return (q && keys.includes(q)) || (d.length >= 8 && dKeys.includes(d));
+          }) || null;
         };
-      });
-              const grpMap = {};
-      for (const id of myIds) {
-        const gRes = await fetch("/api/my_groups?u=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({}));
-        if (gRes && Array.isArray(gRes.groups)) {
-          gRes.groups.forEach(g => {
-            grpMap[g.id] = g;
-            if (!map[g.id]) {
-              map[g.id] = {
-                user: g.id,
-                name: g.name,
-                dp: "",
-                lastMsg: "Group (" + (g.members ? g.members.length : 2) + " members)",
-                time: "Group",
-                unread: 0
-              };
-            }
-          });
+
+        const map = {};
+        chatItems.forEach(r => {
+          const k = norm(r.user);
+          if (!k) return;
+          const found = findPeer(k);
+          map[k] = {
+            ...r,
+            user: k,
+            name: (found && found.name) || r.name || k,
+            dp: found ? (found.dp || "") : (r.dp || ""),
+            unread: 0
+          };
+        });
+
+        const grpMap = {};
+        for (const id of myIds) {
+          const gRes = await fetch("/api/my_groups?u=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({}));
+          if (gRes && Array.isArray(gRes.groups)) {
+            gRes.groups.forEach(g => {
+              grpMap[g.id] = g;
+              if (!map[g.id]) {
+                map[g.id] = {
+                  user: g.id,
+                  name: g.name,
+                  dp: "",
+                  lastMsg: "Group (" + (g.members ? g.members.length : 2) + " members)",
+                  time: "Group",
+                  unread: 0
+                };
+              }
+            });
+          }
         }
-          
-        
 
         let allMsgs = [];
         for (const id of myIds) {
-          const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({ messages: [] }));
-          if (Array.isArray(mRes.messages)) allMsgs = allMsgs.concat(mRes.messages);
+          const mRes = await fetch("/api/pull_msg?u1=" + encodeURIComponent(id)).then(r => r.json()).catch(() => ({}));
+          if (Array.isArray(mRes.messages)) allMsgs.push(...mRes.messages);
         }
 
         allMsgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
@@ -546,43 +545,44 @@
           const f = norm(m.from);
           const t = norm(m.to);
           const isMe = myIds.includes(f) || myIds.includes(digits(f));
-                  if (t.startsWith("grp_") && grpMap[t]) {
-          if (!isMe) incomingCounts[t] = (incomingCounts[t] || 0) + 1;
-          map[t] = {
-            user: t,
-            name: grpMap[t].name,
-            dp: "",
-            lastMsg: (isMe ? "You" : (m.senderName || f)) + ": " + (m.text || (m.media ? "Media" : "")),
-            time: m.time || "Now",
-            unread: 0
-          };
-          return;
-                  }
-          
+
+          if (t.startsWith("grp_") && grpMap[t]) {
+            if (!isMe) incomingCounts[t] = (incomingCounts[t] || 0) + 1;
+            map[t] = {
+              user: t,
+              name: grpMap[t].name,
+              dp: "",
+              lastMsg: (isMe ? "You" : (m.senderName || f)) + ": " + (m.text || (m.media ? "Media" : "")),
+              time: m.time || "Now",
+              unread: 0
+            };
+            return;
+          }
+
           const peerRaw = isMe ? t : f;
           if (!peerRaw || myIds.includes(peerRaw)) return;
 
           const found = findPeer(peerRaw);
-          const canonical = found ? norm(found.username || found.user || found.phone || peerRaw) : peerRaw;
-          const key = Object.keys(map).find(k => k === canonical || k === peerRaw) || canonical;
+          const canonical = found ? norm(found.username || found.user || peerRaw) : peerRaw;
+          const key = Object.keys(map).find(k => k === canonical || (digits(k).length >= 8 && digits(k) === digits(canonical))) || canonical;
 
           if (!isMe) incomingCounts[key] = (incomingCounts[key] || 0) + 1;
           map[key] = {
             user: key,
-            name: (found && found.name) || (map[key] && map[key].name) || key,
+            name: (found && found.name) || (map[key] && map[key].name) || peerRaw,
             dp: (found && found.dp) || (map[key] && map[key].dp) || "",
-            lastMsg: (isMe ? "✓ " : "") + (m.text || (m.media ? "Photo" : "Message")),
+            lastMsg: (isMe ? "✓ " : "") + (m.text || (m.media ? "Media" : "")),
             time: m.time || "Now",
             unread: 0
           };
         });
 
-        const seenMap = JSON.parse(localStorage.getItem("cb_seen_counts") || "{}");
+        const seenMap = JSON.parse(localStorage.getItem("cb_seen_in_counts") || "{}");
         const totalMap = JSON.parse(localStorage.getItem("cb_total_in_counts") || "{}");
         Object.keys(incomingCounts).forEach(k => {
           totalMap[k] = incomingCounts[k];
           let prev = Number(seenMap[k] || 0);
-          if (prev > incomingCounts[k]) { prev = 0; seenMap[k] = 0; localStorage.setItem("cb_seen_counts", JSON.stringify(seenMap)); }
+          if (prev > incomingCounts[k]) { prev = 0; seenMap[k] = 0; }
           if (map[k]) map[k].unread = Math.max(0, incomingCounts[k] - prev);
         });
         localStorage.setItem("cb_total_in_counts", JSON.stringify(totalMap));
@@ -598,6 +598,9 @@
 
     syncHomeData();
     setInterval(syncHomeData, 2000);
+
+    
+          
   </script>
 </body>
 </html>
