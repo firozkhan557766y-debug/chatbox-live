@@ -14,6 +14,19 @@
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
     }
+      .reel-card iframe {
+      width: 100%;
+      height: 122%;
+      border: none;
+      pointer-events: none;
+    }
+    .tap-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: transparent;
+    }
+  
     .feed::-webkit-scrollbar { display: none; }
     .reel-card {
       position: relative;
@@ -185,7 +198,18 @@
       const yHost = ["www", "youtube", "com"].join(".");
       const muteFlag = isCurrent ? "0" : "1";
       const embedUrl = "https://" + yHost + "/embed/" + vid + "?enablejsapi=1&autoplay=1&mute=" + muteFlag + "&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
-      card.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+            card.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="tap-shield"></div>`;
+      card.dataset.paused = "0";
+      card.onclick = () => {
+        if (card.dataset.paused === "1") {
+          sendCmd(card, "playVideo");
+          card.dataset.paused = "0";
+        } else {
+          sendCmd(card, "pauseVideo");
+          card.dataset.paused = "1";
+        }
+      };
+      
       const ifr = card.querySelector("iframe");
       if (!isCurrent && ifr) {
         ifr.onload = () => {
