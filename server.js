@@ -223,6 +223,32 @@ app.post("/api/mark_seen", (req, res) => {
   if (changed) saveMsgs(global.httpMessages);
   res.json({ ok: true });
 });
+const watchRooms = new Map();
+
+app.post("/api/watch_sync", (req, res) => {
+  const room = String((req.body && req.body.room) || "").trim().toUpperCase();
+  if (!room) return res.json({ ok: false });
+
+  let state = watchRooms.get(room) || { videoId: "jfKfPfyJRdk", playing: true, time: 0, updatedAt: Date.now(), chats: [] };
+
+  if (req.body.action === "update") {
+    if (req.body.videoId) state.videoId = String(req.body.videoId).trim();
+    if (typeof req.body.playing === "boolean") state.playing = req.body.playing;
+    if (typeof req.body.time === "number") state.time = req.body.time;
+    state.updatedAt = Date.now();
+    watchRooms.set(room, state);
+  } else if (req.body.action === "chat" && req.body.text) {
+    state.chats.push({
+      id: Date.now() + Math.random(),
+      user: String(req.body.user || "Guest"),
+      text: String(req.body.text).slice(0, 200)
+    });
+    if (state.chats.length > 40) state.chats.shift();
+    watchRooms.set(room, state);
+  }
+
+  res.json({ ok: true, state });
+});
 
 app.post("/api/push_msg", (req, res) => {
   const { from, to, text, media, reply, replyId, time, id } = req.body || {};
