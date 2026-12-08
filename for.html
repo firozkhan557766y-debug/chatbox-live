@@ -881,12 +881,16 @@
             const existing = localList.find(x => x.id === m.id);
             if (!existing) {
               localList.push({ ...m, side: isIn ? "in" : "out" });
+                        if (m.id && m.media && String(m.media).startsWith("data:")) cbMediaDB.put(m.id, m.media);
+              
               added = true;
                             if (isIn && peerUser === "smart_ai") isAiTyping = false;
               
             } else {
                           if (m.media && m.media !== "[photo]" && existing.media !== m.media) {
               existing.media = m.media;
+                                        if (m.id && String(m.media).startsWith("data:")) cbMediaDB.put(m.id, m.media);
+                            
               added = true;
                           }
               
