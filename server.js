@@ -249,7 +249,69 @@ app.post("/api/watch_sync", (req, res) => {
 
   res.json({ ok: true, state });
 });
+const hisabFile = path.join(__dirname, "hisab.json");
+global.hisabRooms = (() => {
+  try { return JSON.parse(fs.readFileSync(hisabFile, "utf8")); } catch (e) { return {}; }
+})();
+function saveHisab() {
+  try { fs.writeFileSync(hisabFile, JSON.stringify(global.hisabRooms)); } catch (e) {}
+}
 
+app.post("/api/hisab_sync", (req, res) => {
+  const room = String((req.body && req.body.room) || "").trim().toUpperCase();
+  if (!room) return res.json({ ok: false });
+  if (!global.hisabRooms[room]) global.hisabRooms[room] = [];
+
+  if (req.body.action === "add") {
+    const entry = {
+      id: "h_" + Date.now(),
+      payer: String(req.body.payer || "User"),
+      title: String(req.body.title || "Expense").slice(0, 60),
+      amount: Number(req.body.amount || 0),
+      currency: String(req.body.currency || "AED"),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    };
+    if (entry.amount > 0) {
+      global.hisabRooms[room].unshift(entry);
+      saveHisab();
+    }
+  } else if (req.body.action === "settle") {
+    global.hisabRooms[room].unshift({
+      id: "h_" + Date.now(),
+      payer: String(req.body.payer || "User"),
+      title: "✅ All Hisab Settled",
+      amount: 0,
+      currency: "",
+      settle: true,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    });
+    saveHisab();
+  }
+  res.json({ ok: true, list: global.hisabRooms[room] });
+});
+
+const sosRooms = new Map();
+app.post("/api/sos_sync", (req, res) => {
+  const room = String((req.body && req.body.room) || "").trim().toUpperCase();
+  if (!room) return res.json({ ok: false });
+
+  if (req.body.action === "alert" || req.body.action === "update") {
+    sosRooms.set(room, {
+      active: req.body.action === "alert",
+      user: String(req.body.user || "Friend"),
+      lat: req.body.lat || null,
+      lng: req.body.lng || null,
+      note: String(req.body.note || "Safe-Reach Timer Expired!"),
+      ts: Date.now()
+    });
+  } else if (req.body.action === "safe") {
+    sosRooms.set(room, { active: false, user: String(req.body.user || "Friend"), safe: true, ts: Date.now() });
+  }
+  res.json({ ok: true, sos: sosRooms.get(room) || null });
+});
+    
 const groupsFile = path.join(__dirname, "groups.json");
 global.liveGroups = (() => {
   try { return JSON.parse(fs.readFileSync(groupsFile, "utf8")); } catch (e) { return []; }
