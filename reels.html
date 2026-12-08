@@ -163,7 +163,7 @@
     </div>
   </div>
 
-      <script>
+        <script>
     const YT_KEY = "AIzaSyAbaY-yOFk9JTUZ1X0fS7vokHnRp36umb8";
     const TOPICS = ["trending shorts viral", "funny comedy shorts", "amazing facts shorts", "satisfying shorts video", "cricket football shorts"];
     let nextPageToken = "";
@@ -172,18 +172,25 @@
     const loader = document.getElementById("loader");
     const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
 
-    function buildIframe(vid, auto) {
+    function sendCmd(card, func) {
+      const ifr = card && card.querySelector("iframe");
+      if (ifr && ifr.contentWindow) {
+        ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*");
+      }
+    }
+
+    function ensureIframe(card, auto) {
+      if (!card || card.querySelector("iframe") || !card.dataset.vid) return;
+      const vid = card.dataset.vid;
       const yHost = ["www", "youtube", "com"].join(".");
-      const embedUrl = "https://" + yHost + "/embed/" + vid + "?autoplay=" + (auto ? "1" : "0") + "&mute=0&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
-      return `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      const embedUrl = "https://" + yHost + "/embed/" + vid + "?enablejsapi=1&autoplay=" + (auto ? "1" : "0") + "&mute=0&loop=1&playlist=" + vid + "&controls=0&modestbranding=1&rel=0&playsinline=1";
+      card.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
     }
 
     function preloadAhead(currentCard) {
       let next = currentCard ? currentCard.nextElementSibling : feed.firstElementChild;
       for (let i = 0; i < 5 && next; i++) {
-        if (!next.innerHTML && next.dataset.vid) {
-          next.innerHTML = buildIframe(next.dataset.vid, false);
-        }
+        ensureIframe(next, false);
         next = next.nextElementSibling;
       }
     }
@@ -207,7 +214,7 @@
           card.className = "reel-card";
           card.dataset.vid = vid;
           if (isFirstBatch && idx < 5) {
-            card.innerHTML = buildIframe(vid, idx === 0);
+            ensureIframe(card, idx === 0);
           }
           feed.appendChild(card);
           observer.observe(card);
@@ -221,20 +228,21 @@
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         const card = entry.target;
-        const vid = card.dataset.vid;
         if (entry.isIntersecting) {
-          card.innerHTML = buildIframe(vid, true);
+          ensureIframe(card, true);
+          sendCmd(card, "playVideo");
           preloadAhead(card);
           const remaining = feed.children.length - Array.from(feed.children).indexOf(card);
           if (remaining <= 6) loadReels();
-        } else if (card.innerHTML) {
-          card.innerHTML = buildIframe(vid, false);
+        } else {
+          sendCmd(card, "pauseVideo");
         }
       });
     }, { threshold: 0.65 });
 
     loadReels();
-      </script>
+        </script>
+  
   
 </body>
 </html>
