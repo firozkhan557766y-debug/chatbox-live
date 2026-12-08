@@ -464,6 +464,8 @@
                 return datePillHtml + `
                 
           <div id="dom_${m.id}" data-idx="${idx}" class="msg ${isOut ? 'msg-out' : 'msg-in'} ${isSel ? 'selected-msg' : ''}" style="transition:transform 0.15s ease;">
+                    ${(!isOut && String(peerUser || "").startsWith("grp_")) ? `<div style="font-size:11.5px;font-weight:800;color:#0284c7;margin-bottom:3px;">${m.senderName || m.from || "Member"}</div>` : ""}
+                    
             ${m.reply ? `<div class="reply-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${m.replyId || ''}','${safeReply}')">${m.reply}</div>` : ""}
                                                 ${m.media ? (
               (m.mediaType === "video" || String(m.media).startsWith("data:video/"))
@@ -587,7 +589,9 @@
           media: payload.media || "",
           reply: payload.reply || "",
           replyId: payload.replyId || "",
-          time: payload.time || ""
+          time: payload.time || "",
+                      senderName: localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || myUser,
+          
         })
       }).catch(() => {});
 
