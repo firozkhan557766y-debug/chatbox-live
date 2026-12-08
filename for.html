@@ -6,8 +6,8 @@
   <title>Chat</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; overflow: hidden; background: #efeae2; }
-        #chatShell { position: fixed; top: 0; left: 0; right: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    #chatShell { position: fixed; top: 0; left: 0; right: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
     
 
     .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.18); z-index: 10; }
@@ -206,7 +206,20 @@
  let selectedMsg = null;
  let selectedMsgId = "";
     
-        function syncViewport() {}
+      function syncViewport() {
+      window.scrollTo(0, 0);
+      const shell = document.getElementById("chatShell");
+      if (shell && window.visualViewport) {
+        shell.style.height = Math.round(window.visualViewport.height) + "px";
+        shell.style.top = Math.round(window.visualViewport.offsetTop) + "px";
+      }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewport);
+      window.visualViewport.addEventListener("scroll", syncViewport);
+    }
+    syncViewport();
+    
     
     
         function updateHeader() {
