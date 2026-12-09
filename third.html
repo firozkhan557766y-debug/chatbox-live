@@ -112,17 +112,25 @@
 </head>
 <body>
   <!-- Header -->
-  <div class="wa-hdr">
+    <div class="wa-hdr" style="flex-wrap:wrap;gap:10px;">
     <div class="hdr-title">ChatBox</div>
-    <div class="hdr-acts">
-      <button class="ic-btn" onclick="location.href='new_chat.html'" title="New Chat">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <div class="hdr-acts" style="margin-left:auto;">
+      <button class="ic-btn" onclick="location.href='new_chat.html'" title="Search">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
       </button>
       <button class="ic-btn" onclick="toggleMenu(event)" title="Menu">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>
+        </svg>
       </button>
     </div>
-      <div class="srch-wrap">
+    <div class="srch-wrap" style="flex:0 0 100%;width:100%;margin:0;">
+      <input type="text" id="srchBox" class="srch-inp" placeholder="Ask Smart AI or Search chats" oninput="renderList()" />
+    </div>
+    </div>
+  
     <input type="text" id="srchBox" class="srch-inp" placeholder="Ask Smart AI or Search chats" oninput="renderList()" />
       </div>
   </div>
