@@ -144,7 +144,7 @@
     const isChats = p.includes("third.html") || p === "/" || p.endsWith("/");
     const isHub = p.includes("smart_hub.html");
     const isUpdates = p.includes("status.html");
-    const isTools = p.includes("settings.html") || p.includes("new_chat.html");
+    const isTools = p.includes("setting.html") || p.includes("new_chat.html");
     const unread = getUnreadTotal();
 
     const tabs = [
