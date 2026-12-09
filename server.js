@@ -14,86 +14,91 @@ const uploadsDir = path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use("/uploads", express.static(uploadsDir));
 
-
 const CLEAN_UI_HEAD = `
-<style id="cb-royal-sapphire-theme">
+<style id="cb-obsidian-gold-theme">
   html, body {
-    background: #0b1120 !important;
-    color: #f1f5f9 !important;
+    background: #121215 !important;
+    color: #f4f4f5 !important;
     padding-bottom: 76px !important;
   }
-  .top-hdr, header, .wa-top, .app-hdr, .hdr, .wa-header, .topbar {
-    background: #0f172a !important;
-    color: #f8fafc !important;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.16) !important;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3) !important;
+  .top-hdr, header, .wa-top, .app-hdr, .hdr, .wa-header, .topbar, [style*="008069"], [style*="00a884"] {
+    background: #18181c !important;
+    color: #fbbf24 !important;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.16) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
   }
   .top-hdr h1, header h1, .wa-top h1, .wa-header h1, .brand-title, .logo-txt {
-    color: #38bdf8 !important;
+    color: #fbbf24 !important;
     font-size: 22px !important;
     font-weight: 900 !important;
+    letter-spacing: -0.2px !important;
+  }
+  .search-wrap, .search-area, .filter-bar, .tabs-row, [style*="ffffff"], [style*="#fff"] {
+    background: #121215 !important;
   }
   .search-box, #searchInp, .srch-wrap, .search-bar, .search-pill, input[type="search"], input[placeholder*="Search"] {
-    background: #1e293b !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    background: #222228 !important;
+    color: #f4f4f5 !important;
+    border: 1px solid rgba(251, 191, 36, 0.2) !important;
     border-radius: 16px !important;
   }
   .pill-tab, .chip-tab, .f-pill, .tab, .filter-chip, .chips button {
-    background: #1e293b !important;
-    color: #94a3b8 !important;
-    border: 1px solid rgba(148, 163, 184, 0.15) !important;
+    background: #222228 !important;
+    color: #a1a1aa !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 14px !important;
     font-weight: 600 !important;
   }
   .pill-tab.active, .chip-tab.active, .f-pill.active, .tab.active, .filter-chip.active, .chips button.active {
-    background: linear-gradient(135deg, #0284c7, #2563eb) !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    color: #18181b !important;
     border-color: transparent !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
   }
-  .chat-row, .u-row, .card, .ai-card, .ai-banner, .smart-ai-row, [class*="row"], [class*="item"] {
-    background-color: transparent !important;
-    color: #f1f5f9 !important;
-    border-color: rgba(148, 163, 184, 0.1) !important;
+  .chat-row, .u-row, .ai-card, .ai-banner, .smart-ai-row {
+    background: #121215 !important;
+    color: #f4f4f5 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
   }
   .card {
-    background: #111827 !important;
+    background: #18181c !important;
+    color: #f4f4f5 !important;
+    border: 1px solid rgba(251, 191, 36, 0.14) !important;
   }
   .u-name, .c-name, .name, b, strong {
-    color: #f8fafc !important;
+    color: #fafafa !important;
   }
   .u-about, .c-msg, .c-time, .sub, .time {
-    color: #94a3b8 !important;
+    color: #a1a1aa !important;
   }
   .bal-box {
-    background: linear-gradient(135deg, #0c4a6e, #1e1b4b) !important;
-    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    background: linear-gradient(135deg, #292012, #18181c) !important;
+    border: 1px solid rgba(251, 191, 36, 0.35) !important;
   }
-  .bal-box * { color: #e0f2fe !important; }
+  .bal-box * { color: #fde68a !important; }
   .inp, .mem-bar, .h-item {
-    background: #0f172a !important;
-    color: #f1f5f9 !important;
-    border-color: #1e293b !important;
+    background: #1e1e24 !important;
+    color: #f4f4f5 !important;
+    border-color: #2e2e36 !important;
   }
   .curr-sel, .room-inp {
-    background: #1e293b !important;
-    color: #38bdf8 !important;
-    border-color: #334155 !important;
+    background: #222228 !important;
+    color: #fbbf24 !important;
+    border-color: #3f3f46 !important;
   }
-  .fab-chat, .new-fab, .fab {
-    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-    color: #ffffff !important;
-    box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35) !important;
+  .fab-chat, .new-fab, .fab, [class*="fab"] {
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    color: #18181b !important;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35) !important;
   }
 
-  /* Royal Midnight & Sapphire Bottom Bar */
+  /* Royal Obsidian & Gold Bottom Bar */
   .bot-bar {
     position: fixed !important;
     bottom: 0 !important; left: 0 !important; right: 0 !important;
     height: 68px !important;
-    background: #0f172a !important;
-    border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
+    background: #18181c !important;
+    border-top: 1px solid rgba(251, 191, 36, 0.18) !important;
     display: flex !important;
     justify-content: space-around !important;
     align-items: center !important;
@@ -107,7 +112,7 @@ const CLEAN_UI_HEAD = `
     align-items: center !important;
     justify-content: center !important;
     gap: 3px !important;
-    color: #94a3b8 !important;
+    color: #a1a1aa !important;
     font-size: 11.5px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
@@ -123,12 +128,19 @@ const CLEAN_UI_HEAD = `
     justify-content: center !important;
   }
   .bot-bar .nav-item.active {
-    color: #38bdf8 !important;
+    color: #fbbf24 !important;
     font-weight: 800 !important;
   }
   .bot-bar .nav-item.active .nav-pill {
-    background: rgba(56, 189, 248, 0.18) !important;
-    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.38) !important;
+    background: rgba(251, 191, 36, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.4) !important;
+  }
+  .bot-bar svg {
+    display: block !important;
+    width: 22px !important;
+    height: 22px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 </style>
 `;
@@ -136,71 +148,77 @@ const CLEAN_UI_HEAD = `
 const CLEAN_UI_BAR_JS = `
 <script>
   (function() {
+    document.querySelectorAll("*").forEach(function(el) {
+      const bg = (el.style && el.style.backgroundColor || "").toLowerCase();
+      if (bg.includes("0, 128, 105") || bg.includes("0, 168, 132") || bg.includes("255, 255, 255")) {
+        el.style.backgroundColor = "#18181c";
+      }
+    });
+
     const p = location.pathname.toLowerCase();
     const bar = document.querySelector(".bot-bar");
     if (!bar) return;
-    const isChats = p.includes("third.html") || p === "/";
-    const isHub = p.includes("smart_hub.html");
-    const isUpd = p.includes("status.html");
-    const isTools = p.includes("settings.html") || p.includes("new_chat.html");
 
-    const cStroke = isChats ? "#38bdf8" : "#94a3b8";
-    const cFill = isChats ? "rgba(56,189,248,0.22)" : "none";
-    const hStroke = isHub ? "#38bdf8" : "#94a3b8";
-    const hFill = isHub ? "rgba(56,189,248,0.22)" : "none";
-    const uStroke = isUpd ? "#38bdf8" : "#94a3b8";
-    const tStroke = isTools ? "#38bdf8" : "#94a3b8";
-    const tFill = isTools ? "rgba(56,189,248,0.22)" : "none";
+    const tabs = [
+      {
+        label: "Chats",
+        href: "third.html",
+        active: p.includes("third.html") || p === "/",
+        paths: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/>'
+      },
+      {
+        label: "Smart Hub",
+        href: "smart_hub.html",
+        active: p.includes("smart_hub.html"),
+        paths: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>'
+      },
+      {
+        label: "Updates",
+        href: "status.html",
+        active: p.includes("status.html"),
+        paths: '<circle cx="12" cy="12" r="9" stroke-dasharray="16 4"/><circle cx="12" cy="12" r="4.5"/>'
+      },
+      {
+        label: "Tools",
+        href: "settings.html",
+        active: p.includes("settings.html") || p.includes("new_chat.html"),
+        paths: '<path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><rect x="9" y="14" width="6" height="6"/>'
+      }
+    ];
 
-    bar.innerHTML = [
-      '<div class="nav-item ' + (isChats ? 'active' : '') + '" data-go="third.html">',
-        '<div class="nav-pill">',
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + cFill + '" stroke="' + cStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
-            '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-            '<line x1="8" y1="9" x2="16" y2="9"/>',
-            '<line x1="8" y1="13" x2="13" y2="13"/>',
-          '</svg>',
-        '</div>',
-        '<span>Chats</span>',
-      '</div>',
-      '<div class="nav-item ' + (isHub ? 'active' : '') + '" data-go="smart_hub.html">',
-        '<div class="nav-pill">',
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + hFill + '" stroke="' + hStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
-            '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
-          '</svg>',
-        '</div>',
-        '<span>Smart Hub</span>',
-      '</div>',
-      '<div class="nav-item ' + (isUpd ? 'active' : '') + '" data-go="status.html">',
-        '<div class="nav-pill">',
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + uStroke + '" stroke-width="2">',
-            '<circle cx="12" cy="12" r="9" stroke-dasharray="16 4"/>',
-            '<circle cx="12" cy="12" r="4.5"/>',
-          '</svg>',
-        '</div>',
-        '<span>Updates</span>',
-      '</div>',
-      '<div class="nav-item ' + (isTools ? 'active' : '') + '" data-go="settings.html">',
-        '<div class="nav-pill">',
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + tFill + '" stroke="' + tStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
-            '<path d="M3 9l2-5h14l2 5"/>',
-            '<path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
-            '<path d="M5 11v9h14v-9"/>',
-            '<rect x="9" y="14" width="6" height="6"/>',
-          '</svg>',
-        '</div>',
-        '<span>Tools</span>',
-      '</div>'
-    ].join("");
+    bar.textContent = "";
+    tabs.forEach(function(t) {
+      const item = document.createElement("div");
+      item.className = "nav-item" + (t.active ? " active" : "");
+      item.onclick = function() { location.href = t.href; };
 
-    bar.querySelectorAll(".nav-item").forEach(function(el) {
-      el.addEventListener("click", function() {
-        location.href = el.getAttribute("data-go");
-      });
+      const pill = document.createElement("div");
+      pill.className = "nav-pill";
+
+      const svg = document.createElementNS("http://w3.org", "svg");
+      svg.setAttribute("width", "22");
+      svg.setAttribute("height", "22");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", t.active ? "rgba(251,191,36,0.22)" : "none");
+      svg.setAttribute("stroke", t.active ? "#fbbf24" : "#a1a1aa");
+      svg.setAttribute("stroke-width", "2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.innerHTML = t.paths;
+
+      const span = document.createElement("span");
+      span.textContent = t.label;
+
+      pill.appendChild(svg);
+      item.appendChild(pill);
+      item.appendChild(span);
+      bar.appendChild(item);
     });
   })();
 </script>
 `;
+
+            '
 
 
 
