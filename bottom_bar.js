@@ -41,7 +41,25 @@
     }
     .cb-nav-item:active .cb-nav-pill { transform: scale(0.94); }
     .cb-nav-item.active { font-weight: 800; }
-    .cb-nav-item.active .cb-nav-pill { background: #bce8f5; }
+        .cb-nav-item.active .cb-nav-pill {
+      background: #d6f1fa !important;
+      color: #0369a1 !important;
+    }
+    .cb-badge, .cb-dot {
+      background: #0284c7 !important;
+    }
+    .btn-main, .sync-btn, .fab-chat, .new-fab, .fab {
+      background: linear-gradient(135deg, #bce8f5 0%, #8ad4eb 100%) !important;
+      color: #0f172a !important;
+      border: 1px solid #bae6fd !important;
+      font-weight: 800 !important;
+    }
+    .tab-btn.active, .pill-tab.active, .chip-tab.active, .f-pill.active, .tab.active, .filter-chip.active {
+      background: #d6f1fa !important;
+      color: #0369a1 !important;
+      border-color: #bae6fd !important;
+    }
+    
     .cb-badge {
       position: absolute;
       top: -2px; right: 8px;
