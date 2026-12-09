@@ -326,38 +326,85 @@ function saveHisab() {
 
 app.post("/api/hisab_sync", (req, res) => {
   const room = String((req.body && req.body.room) || "").trim().toUpperCase();
+  const me = String((req.body && req.body.user) || "").trim();
   if (!room) return res.json({ ok: false });
-  if (!global.hisabRooms[room]) global.hisabRooms[room] = [];
 
-  if (req.body.action === "add") {
-    const entry = {
-      id: "h_" + Date.now(),
-      payer: String(req.body.payer || "User"),
-      title: String(req.body.title || "Expense").slice(0, 60),
-      amount: Number(req.body.amount || 0),
-      currency: String(req.body.currency || "AED"),
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-    };
-    if (entry.amount > 0) {
-      global.hisabRooms[room].unshift(entry);
+  if (!global.hisabRooms[room] || Array.isArray(global.hisabRooms[room])) {
+    const oldList = Array.isArray(global.hisabRooms[room]) ? global.hisabRooms[room] : [];
+    global.hisabRooms[room] = { currency: "AED", members: [], entries: oldList };
+  }
+  const rData = global.hisabRooms[room];
+
+  if (me && !rData.members.includes(me)) {
+    if (rData.members.length >= 15) {
+      return res.json({ ok: false, msg: "Maximum 15 members allowed in one Hisab room!" });
+    }
+    rData.members.push(me);
+    saveHisab();
+  }
+
+  if (req.body.action === "currency" && req.body.currency) {
+    rData.currency = String(req.body.currency).toUpperCase().slice(0, 6);
+    saveHisab();
+  } else if (req.body.action === "add") {
+    const amount = Number(req.body.amount || 0);
+    const title = String(req.body.title || "Expense").slice(0, 60);
+    const photo = String(req.body.photo || "");
+    if (amount > 0) {
+      const entry = {
+        id: "h_" + Date.now(),
+        payer: me || "Member",
+        title,
+        amount,
+        currency: rData.currency || "AED",
+        photo,
+        signedBy: me ? [me] : [],
+        requiredMembers: [...rData.members],
+        approved: rData.members.length <= 1,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+      };
+      rData.entries.unshift(entry);
+      saveHisab();
+      io.emit("hisab_alert", {
+        room,
+        entryId: entry.id,
+        payer: entry.payer,
+        title: entry.title,
+        amount: entry.amount,
+        currency: entry.currency,
+        members: rData.members
+      });
+    }
+  } else if (req.body.action === "sign" && req.body.entryId && me) {
+    const ent = rData.entries.find(e => e.id === req.body.entryId);
+    if (ent) {
+      if (!Array.isArray(ent.signedBy)) ent.signedBy = [];
+      if (!ent.signedBy.includes(me)) ent.signedBy.push(me);
+      const reqList = (ent.requiredMembers && ent.requiredMembers.length) ? ent.requiredMembers : rData.members;
+      ent.approved = reqList.every(m => ent.signedBy.includes(m));
       saveHisab();
     }
   } else if (req.body.action === "settle") {
-    global.hisabRooms[room].unshift({
+    rData.entries.unshift({
       id: "h_" + Date.now(),
-      payer: String(req.body.payer || "User"),
+      payer: me || "Member",
       title: "✅ All Hisab Settled",
       amount: 0,
-      currency: "",
+      currency: rData.currency,
       settle: true,
+      approved: true,
+      signedBy: [...rData.members],
+      requiredMembers: [...rData.members],
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
     });
     saveHisab();
   }
-  res.json({ ok: true, list: global.hisabRooms[room] });
+
+  res.json({ ok: true, data: rData });
 });
+
 
 const sosRooms = new Map();
 app.post("/api/sos_sync", (req, res) => {
