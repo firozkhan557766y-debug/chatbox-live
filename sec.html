@@ -3,246 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ChatBox - Secure Live Auth</title>
+  <title>ChatBox — Welcome</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #eef3f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-    .card { width: 100%; max-width: 400px; background: #fff; border-radius: 22px; padding: 26px 22px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); }
-    .logo { width: 52px; height: 52px; border-radius: 15px; background: #0f172a; color: #10b981; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-    h1 { text-align: center; margin: 0 0 4px; font-size: 23px; color: #0f172a; }
-    .sub { text-align: center; font-size: 12.5px; color: #64748b; margin-bottom: 18px; }
-    .tabs { display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 16px; }
-    .tab { flex: 1; text-align: center; padding: 9px; font-size: 13.5px; font-weight: 700; border-radius: 9px; cursor: pointer; color: #64748b; }
-    .tab.active { background: #fff; color: #008069; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin: 12px 0 6px; letter-spacing: 0.4px; }
-    input { width: 100%; padding: 12px 13px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; outline: none; background: #f8fafc; }
-    input:focus { border-color: #008069; background: #fff; }
-    .row { display: flex; gap: 8px; }
-    .otp-btn { background: #0f172a; color: #fff; padding: 0 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 13px; }
-    .otp-btn:active { opacity: 0.85; }
-    .status { font-size: 12.5px; font-weight: 600; margin-top: 8px; min-height: 16px; color: #008069; line-height: 1.4; }
-    .err { color: #dc2626 !important; }
-    .submit-btn { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, #008069, #059669); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #064e3b 0%, #090d16 55%, #05070c 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .glass-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(17, 24, 39, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .brand { text-align: center; margin-bottom: 20px; }
+    .logo-ring {
+      width: 60px; height: 60px; border-radius: 18px; margin: 0 auto 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+    }
+    .brand h1 { font-size: 23px; font-weight: 900; letter-spacing: 0.3px; color: #fff; }
+    .brand p { font-size: 12.5px; color: #94a3b8; margin-top: 3px; }
+
+    .mode-tabs {
+      display: flex; background: rgba(15, 23, 42, 0.9); padding: 4px;
+      border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.07); margin-bottom: 18px;
+    }
+    .m-tab {
+      flex: 1; padding: 9px; border: none; border-radius: 11px; background: transparent;
+      color: #94a3b8; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .m-tab.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 5px; letter-spacing: 0.3px; }
+    .inp-box {
+      display: flex; align-items: center; background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #1e293b; border-radius: 14px; padding: 0 12px; transition: 0.2s;
+    }
+    .inp-box:focus-within { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+    .inp-box input, .inp-box select {
+      width: 100%; border: none; outline: none; background: transparent;
+      color: #f8fafc; font-size: 14.5px; padding: 12px 4px;
+    }
+    .inp-box select { width: auto; max-width: 96px; color: #34d399; font-weight: 700; border-right: 1px solid #1e293b; margin-right: 8px; }
+    .auto-badge {
+      font-size: 10px; font-weight: 800; color: #34d399; background: rgba(16, 185, 129, 0.14);
+      padding: 3px 7px; border-radius: 6px; white-space: nowrap;
+    }
+    .submit-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 14px; margin-top: 6px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #022c22;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
+    }
+    .status { text-align: center; font-size: 12.5px; margin-top: 10px; min-height: 18px; font-weight: 600; color: #38bdf8; }
+    .status.err { color: #f87171; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo">C</div>
-    <h1>ChatBox Private</h1>
-    <div class="sub">Email OTP Verified &bull; Number 100% Hidden</div>
-
-    <div class="tabs">
-      <div id="tabSignup" class="tab active" onclick="switchMode('signup')">Create Account</div>
-      <div id="tabLogin" class="tab" onclick="switchMode('login')">Login</div>
+  <div class="glass-card">
+    <div class="brand">
+      <div class="logo-ring">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#022c22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+      </div>
+      <h1>ChatBox</h1>
+      <p>Private Code-Protected Messaging</p>
     </div>
 
-    <div id="signupBox">
-      <label>DISPLAY NAME</label>
-      <input type="text" id="sName" placeholder="Your full name" />
-
-      <label>UNIQUE @USERNAME ID</label>
-      <input type="text" id="sUser" placeholder="e.g. firoz_khan" />
-
-      <label>MOBILE NUMBER (HIDDEN FROM EVERYONE)</label>
-      <div class="row">
-        <select id="sCountry" style="width:105px;padding:12px 6px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14px;font-weight:700;background:#f8fafc;color:#0f172a;outline:none;">
-          <option value="+971" selected>🇦🇪 +971</option>
-          <option value="+91">🇮🇳 +91</option>
-          <option value="+966">🇸🇦 +966</option>
-          <option value="+974">🇶🇦 +974</option>
-          <option value="+965">🇰🇼 +965</option>
-          <option value="+968">🇴🇲 +968</option>
-          <option value="+973">🇧🇭 +973</option>
-          <option value="+92">🇵🇰 +92</option>
-          <option value="+880">🇧🇩 +880</option>
-          <option value="+977">🇳🇵 +977</option>
-          <option value="+1">🇺🇸 +1</option>
-          <option value="+44">🇬🇧 +44</option>
-        </select>
-        <input type="tel" id="sPhone" placeholder="Mobile number" style="flex:1;" />
-      </div>
-
-      <label>EMAIL ADDRESS (FOR 6-DIGIT OTP)</label>
-      <div class="row">
-        <input type="email" id="sEmail" placeholder="you@gmail.com" style="flex:1;" />
-        <button type="button" class="otp-btn" onclick="sendOtp()">Send OTP</button>
-      </div>
-      <div id="otpMsg" class="status"></div>
-
-      <label>ENTER 6-DIGIT EMAIL OTP</label>
-      <input type="number" id="sOtp" placeholder="6-digit OTP from Gmail" />
-
-      <label>CREATE STRONG PASSWORD (MIN 6 CHARS)</label>
-      <input type="password" id="sPass" placeholder="Enter password" />
-
-      <button type="button" class="submit-btn" onclick="verifyAndCreate()">Verify OTP &amp; Create Account &rarr;</button>
+    <div class="mode-tabs">
+      <button id="tabReg" class="m-tab active" onclick="switchMode('reg')">Create Account</button>
+      <button id="tabLog" class="m-tab" onclick="switchMode('log')">Password Login</button>
     </div>
 
-    <div id="loginBox" style="display:none;">
-      <label>USERNAME OR MOBILE NUMBER</label>
-      <input type="text" id="lUser" placeholder="Enter @username or +971..." />
+    <!-- SIGN UP FORM -->
+    <div id="regBox">
+      <div class="field">
+        <label>FULL NAME</label>
+        <div class="inp-box">
+          <input id="rName" type="text" placeholder="e.g. Firoz Khan" oninput="autoMakeHandle(this.value)" />
+        </div>
+      </div>
 
-      <label>PASSWORD</label>
-      <input type="password" id="lPass" placeholder="Enter password" />
+      <div class="field">
+        <label>UNIQUE CHATBOX HANDLE (AUTO-GENERATED)</label>
+        <div class="inp-box">
+          <input id="rUser" type="text" placeholder="@firoz_44" oninput="userEditedHandle=true" />
+          <span class="auto-badge">UNIQUE ID</span>
+        </div>
+      </div>
 
-      <div id="loginMsg" class="status"></div>
-      <button type="button" class="submit-btn" onclick="doLogin()">Login to ChatBox &rarr;</button>
+      <div class="field">
+        <label>MOBILE NUMBER (10 DIGITS ONLY)</label>
+        <div class="inp-box">
+          <select id="rCode">
+            <option value="+971">+971</option>
+            <option value="+91">+91</option>
+            <option value="+966">+966</option>
+            <option value="+974">+974</option>
+            <option value="+1">+1</option>
+          </select>
+          <input id="rPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit number" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>CREATE PASSWORD</label>
+        <div class="inp-box">
+          <input id="rPass" type="password" placeholder="Min 4 characters" />
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="doRegister()">Create Private Account</button>
+      <div id="rStatus" class="status"></div>
+    </div>
+
+    <!-- PASSWORD LOGIN FORM -->
+    <div id="logBox" style="display:none;">
+      <div class="field">
+        <label>USERNAME, NAME OR MOBILE NUMBER</label>
+        <div class="inp-box">
+          <input id="lUser" type="text" placeholder="@firoz_44 or 10-digit number" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>YOUR PASSWORD</label>
+        <div class="inp-box">
+          <input id="lPass" type="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="doLogin()">Login to ChatBox</button>
+      <div id="lStatus" class="status"></div>
     </div>
   </div>
-    <script>
-    let verifiedEmail = "";
 
-    function switchMode(mode) {
-      document.getElementById("signupBox").style.display = mode === "signup" ? "block" : "none";
-      document.getElementById("loginBox").style.display = mode === "login" ? "block" : "none";
-      document.getElementById("tabSignup").className = mode === "signup" ? "tab active" : "tab";
-      document.getElementById("tabLogin").className = mode === "login" ? "tab active" : "tab";
+  <script>
+    let userEditedHandle = false;
+    const randSuffix = Math.floor(10 + Math.random() * 89);
+
+    function autoMakeHandle(val) {
+      if (userEditedHandle) return;
+      const first = String(val || "").trim().toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, "");
+      document.getElementById("rUser").value = first ? ("@" + first + "_" + randSuffix) : "";
+    }
+
+    function switchMode(m) {
+      document.getElementById("regBox").style.display = m === "reg" ? "block" : "none";
+      document.getElementById("logBox").style.display = m === "log" ? "block" : "none";
+      document.getElementById("tabReg").classList.toggle("active", m === "reg");
+      document.getElementById("tabLog").classList.toggle("active", m === "log");
     }
 
     function saveSessionAndGo(u) {
-      const uname = String(u.username || u.user || "").trim();
-      const name = String(u.name || uname).trim();
-      const phone = String(u.phone || uname).trim();
-
-      localStorage.setItem("cb_user", JSON.stringify({ ...u, username: uname, name, phone }));
+      const uname = String(u.username || u.user || "").replace(/^@+/, "").toLowerCase();
+      const fullPhone = u.phone || "";
+      const name = u.name || uname;
+      const code = u.chatCode || ("CB-" + Math.floor(100000 + Math.random() * 900000));
       localStorage.setItem("chatbox_user", uname);
+      localStorage.setItem("cb_user", uname);
       localStorage.setItem("chatbox_name", name);
-      localStorage.setItem("cb_username", uname);
       localStorage.setItem("cb_name", name);
-      localStorage.setItem("cb_phone", phone);
-      if (u.dp) {
-        localStorage.setItem("cb_dp", u.dp);
-        localStorage.setItem("chatbox_dp", u.dp);
-      }
+      localStorage.setItem("chatbox_phone", fullPhone);
+      localStorage.setItem("cb_phone", fullPhone);
+      localStorage.setItem("cb_my_code", code);
+      if (u.dp) localStorage.setItem("cb_my_dp", u.dp);
       location.href = "third.html";
     }
 
-    async function sendOtp() {
-      const email = document.getElementById("sEmail").value.trim().toLowerCase();
-      const msgEl = document.getElementById("otpMsg");
-      if (!email || !email.includes("@")) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Please enter a valid Gmail / Email address.";
-        return;
+    async function doRegister() {
+      const name = document.getElementById("rName").value.trim();
+      let username = document.getElementById("rUser").value.trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+      const code = document.getElementById("rCode").value;
+      const rawPhone = document.getElementById("rPhone").value.replace(/[^0-9]/g, "");
+      const password = document.getElementById("rPass").value.trim();
+      const msgEl = document.getElementById("rStatus");
+
+      if (!name) { msgEl.className = "status err"; msgEl.innerText = "Please enter your full name."; return; }
+      if (!username) {
+        const first = name.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, "") || "user";
+        username = first + "_" + randSuffix;
       }
+      if (rawPhone.length !== 10) { msgEl.className = "status err"; msgEl.innerText = "Mobile number must be exactly 10 digits."; return; }
+      if (password.length < 4) { msgEl.className = "status err"; msgEl.innerText = "Create a password (at least 4 characters)."; return; }
+
+      const phone = code + rawPhone;
       msgEl.className = "status";
-      msgEl.innerText = "Sending 6-digit OTP to " + email + "...";
-      try {
-        const res = await fetch("/api/send_email_otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email })
-        }).then(r => r.json());
-        if (res && res.ok) {
-          verifiedEmail = email;
-          msgEl.className = "status";
-          msgEl.innerText = "Your 6-digit ChatBox OTP is: " + (res.demoOtp || "") + " (Valid for 10 mins)";
-      
-          
-      } else {
-          msgEl.className = "status err";
-          msgEl.innerText = (res && res.msg) ? res.msg : "Failed to send OTP.";
-        }
-      } catch (e) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Network error sending OTP.";
-      }
-    }
-
-    async function verifyAndCreate() {
-      const name = document.getElementById("sName").value.trim();
-      const username = document.getElementById("sUser").value.trim().replace(/^@+/, "").toLowerCase();
-      const code = document.getElementById("sCountry").value;
-      const rawPhone = document.getElementById("sPhone").value.replace(/\D/g, "").replace(/^0+/, "");
-      const email = document.getElementById("sEmail").value.trim().toLowerCase();
-      const otp = document.getElementById("sOtp").value.trim();
-      const pass = document.getElementById("sPass").value.trim();
-      const msgEl = document.getElementById("otpMsg");
-
-      if (!name || !username || rawPhone.length < 7) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Please enter Name, @username and valid mobile number.";
-        return;
-      }
-      if (!verifiedEmail || verifiedEmail !== email || otp.length !== 6) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Enter the 6-digit OTP sent to your email.";
-        return;
-      }
-      if (pass.length < 6) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Password must be at least 6 characters.";
-        return;
-      }
-
-      msgEl.className = "status";
-      msgEl.innerText = "Verifying 6-digit OTP...";
+      msgEl.innerText = "Checking availability & creating account...";
 
       try {
-        const vRes = await fetch("/api/verify_email_otp", {
+        const res = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, otp })
-        }).then(r => r.json());
-
-        if (!vRes || !vRes.ok) {
-          msgEl.className = "status err";
-          msgEl.innerText = (vRes && vRes.msg) ? vRes.msg : "Invalid OTP!";
-          return;
-        }
-      } catch (e) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Verification failed. Try again.";
-        return;
-      }
-
-      const fullPhone = code + rawPhone;
-      const myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
-      localStorage.setItem("cb_private_code", myCode);
-      msgEl.innerText = "OTP Verified! Creating your private account...";
-
-      try {
-                const res = await fetch("/api/quick_register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: username, username, name, phone: fullPhone, email, password: pass, privateCode: myCode })
-        }).then(r => r.json());
-        
-
-        alert("Your Private ChatBox Code is: " + myCode + "\nShare only this code with people you want to chat with.");
-        if (res && res.ok && res.user) {
-          saveSessionAndGo({ ...res.user, privateCode: myCode });
-        } else {
-          saveSessionAndGo({ name, username, phone: fullPhone, email, privateCode: myCode });
-        }
-      } catch (e) {
-        saveSessionAndGo({ name, username, phone: fullPhone, email, privateCode: myCode });
-      }
-    }
-
-    async function doLogin() {
-      const id = document.getElementById("lUser").value.trim();
-      const pass = document.getElementById("lPass").value.trim();
-      const msgEl = document.getElementById("loginMsg");
-      if (!id) {
-        msgEl.className = "status err";
-        msgEl.innerText = "Enter username or mobile number (with country code).";
-        return;
-      }
-      msgEl.className = "status";
-      msgEl.innerText = "Logging in...";
-      try {
-        const res = await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user: id, username: id, password: pass })
+          body: JSON.stringify({ name, username, user: username, phone, password })
         }).then(r => r.json());
 
         if (res && res.ok && res.user) {
           saveSessionAndGo(res.user);
         } else {
           msgEl.className = "status err";
-          msgEl.innerText = (res && res.msg) ? res.msg : "Invalid username/number or password.";
+          msgEl.innerText = (res && res.msg) ? res.msg : "Name or handle already taken! Try another.";
+        }
+      } catch (e) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Server connecting... try again in a second.";
+      }
+    }
+
+    async function doLogin() {
+      const id = document.getElementById("lUser").value.trim().toLowerCase().replace(/^@+/, "");
+          const password = document.getElementById("lPass").value.trim();
+      const msgEl = document.getElementById("lStatus");
+
+      if (!id || !password) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Enter username/mobile and password.";
+        return;
+      }
+      msgEl.className = "status";
+      msgEl.innerText = "Verifying password...";
+
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: id, username: id, password })
+        }).then(r => r.json());
+
+        if (res && res.ok && res.user) {
+          saveSessionAndGo(res.user);
+        } else {
+          msgEl.className = "status err";
+          msgEl.innerText = (res && res.msg) ? res.msg : "Wrong username or password!";
         }
       } catch (e) {
         msgEl.className = "status err";
