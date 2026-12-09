@@ -81,7 +81,7 @@
   document.head.appendChild(style);
 
   // 2. बिना बॉटम बार गायब हुए स्मूद पेज स्विच (SPA Swap)
-  async function smoothNavigate(targetUrl) {
+    async function smoothNavigate(targetUrl) {
     const curPath = location.pathname.toLowerCase();
     if (curPath.endsWith(targetUrl.toLowerCase())) return;
 
@@ -91,24 +91,27 @@
       const htmlText = await res.text();
       const doc = new DOMParser().parseFromString(htmlText, "text/html");
 
-      // पुराना बॉटम बार सुरक्षित रखें
       const existingBar = document.querySelector(".cb-bot-bar");
+      const oldStyles = Array.from(document.head.querySelectorAll("style:not(#cb-bar-style), link[rel='stylesheet']"));
 
-      // नए पेज के स्टाइल और कंटेंट लगाएँ
-      document.title = doc.title || document.title;
-      document.head.querySelectorAll("style:not(#cb-bar-style)").forEach(s => s.remove());
+      // पहले नए स्टाइल जोड़ें ताकि पेज कभी बिना स्टाइल के न दिखे
       doc.head.querySelectorAll("style, link[rel='stylesheet']").forEach(el => {
-        document.head.appendChild(el.cloneNode(true));
+        const clone = el.cloneNode(true);
+        clone.setAttribute("data-spa-style", "1");
+        document.head.appendChild(clone);
       });
 
+      document.title = doc.title || document.title;
       document.body.innerHTML = doc.body.innerHTML;
       document.querySelectorAll(".bot-bar, .cb-bot-bar").forEach(el => el.remove());
       if (existingBar) document.body.appendChild(existingBar);
 
+      // अब पुराने स्टाइल हटाएँ
+      oldStyles.forEach(s => s.remove());
+
       history.pushState(null, "", targetUrl);
       updateActiveTab(targetUrl);
 
-      // नए पेज की स्क्रिप्ट्स चलाएँ (bottom_bar.js को छोड़कर)
       doc.querySelectorAll("script").forEach(oldScript => {
         const src = oldScript.getAttribute("src") || "";
         if (src.includes("bottom_bar.js")) return;
@@ -121,6 +124,7 @@
       location.href = targetUrl;
     }
   }
+
 
   function getUnreadTotal() {
     let unreadTotal = 0;
