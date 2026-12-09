@@ -176,15 +176,11 @@
       const uname = String(u.username || u.user || "").replace(/^@+/, "").toLowerCase();
       const fullPhone = u.phone || "";
       const name = u.name || uname;
-      const code = u.chatCode || ("CB-" + Math.floor(100000 + Math.random() * 900000));
-      localStorage.setItem("chatbox_user", uname);
-      localStorage.setItem("cb_user", uname);
-      localStorage.setItem("chatbox_name", name);
-      localStorage.setItem("cb_name", name);
-      localStorage.setItem("chatbox_phone", fullPhone);
-      localStorage.setItem("cb_phone", fullPhone);
+            const code = u.privateCode || u.chatCode || ("CB-" + Math.floor(100000 + Math.random() * 900000));
       localStorage.setItem("cb_my_code", code);
-      if (u.dp) localStorage.setItem("cb_my_dp", u.dp);
+      localStorage.setItem("cb_private_code", code);
+      
+            if (u.dp) localStorage.setItem("cb_my_dp", u.dp);
       location.href = "third.html";
     }
 
