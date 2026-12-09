@@ -218,7 +218,7 @@ const CLEAN_UI_BAR_JS = `
 </script>
 `;
 
-            '
+            
 
 
 
