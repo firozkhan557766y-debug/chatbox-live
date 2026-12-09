@@ -8,19 +8,24 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0b0e14; color: #f8fafc; min-height: 100vh; padding-bottom: 88px; }
     .top-hdr {
-      background: #141821; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: space-between;
+      background: #141821; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .top-hdr h1 { font-size: 17px; font-weight: 800; color: #10b981; }
-    .room-pill { display: flex; gap: 6px; align-items: center; }
-    .room-pill input {
-      width: 92px; padding: 6px 8px; border-radius: 8px; border: 1px solid #334155;
-      background: #0f172a; color: #fff; font-size: 12px; font-weight: 800; text-align: center; text-transform: uppercase;
+    .top-hdr h1 { font-size: 16px; font-weight: 800; color: #10b981; white-space: nowrap; }
+    .hdr-right { display: flex; gap: 5px; align-items: center; }
+    .curr-sel {
+      padding: 6px 6px; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: #34d399; font-size: 11.5px; font-weight: 800; outline: none;
     }
-    .room-pill button {
-      padding: 6px 10px; border: none; border-radius: 8px; background: #10b981; color: #052e16; font-weight: 800; font-size: 12px;
+    .room-inp {
+      width: 78px; padding: 6px 6px; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; font-size: 11.5px; font-weight: 800; text-align: center; text-transform: uppercase;
     }
-    .tabs { display: flex; gap: 8px; padding: 12px 14px 4px; }
+    .sync-btn {
+      padding: 6px 9px; border: none; border-radius: 8px; background: #10b981;
+      color: #052e16; font-weight: 800; font-size: 11.5px; cursor: pointer;
+    }
+    .tabs { display: flex; gap: 8px; padding: 10px 14px 4px; }
     .tab-btn {
       flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #1e293b;
       background: #141821; color: #94a3b8; font-weight: 800; font-size: 13px; cursor: pointer;
@@ -28,25 +33,45 @@
     .tab-btn.active { background: #10b981; color: #052e16; border-color: #10b981; }
     .tab-btn.sos-tab.active { background: #ef4444; color: #fff; border-color: #ef4444; }
     .card {
-      background: #141821; margin: 12px 14px; padding: 14px; border-radius: 16px;
+      background: #141821; margin: 10px 14px; padding: 14px; border-radius: 16px;
       border: 1px solid rgba(255,255,255,0.07);
     }
     .bal-box {
       display: flex; justify-content: space-between; align-items: center;
-      background: linear-gradient(135deg, #064e3b, #0f172a); padding: 14px; border-radius: 14px; margin-bottom: 12px;
+      background: linear-gradient(135deg, #064e3b, #0f172a); padding: 13px; border-radius: 14px; margin-bottom: 10px;
     }
-    .inp-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .mem-bar {
+      font-size: 11.5px; color: #94a3b8; background: #0f172a; padding: 7px 10px;
+      border-radius: 10px; margin-bottom: 10px; border: 1px solid #1e293b;
+    }
+    .inp-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
     .inp {
-      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
+      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
       background: #0f172a; color: #fff; font-size: 13.5px; outline: none;
+    }
+    .photo-btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px dashed #10b981;
+      background: rgba(16,185,129,0.12); color: #34d399; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .btn-main {
       width: 100%; padding: 11px; border: none; border-radius: 11px; background: #10b981;
       color: #052e16; font-weight: 800; font-size: 14px; cursor: pointer;
     }
     .h-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 12px; border-radius: 14px; margin-bottom: 10px;
+      background: #0f172a; border: 1px solid #1e293b;
+    }
+    .h-item.pending { border-color: #f59e0b; background: rgba(245, 158, 11, 0.06); }
+    .h-item.verified { border-color: #10b981; }
+    .sig-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .chip {
+      font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700;
+      background: #1e293b; color: #94a3b8;
+    }
+    .chip.done { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .sign-now-btn {
+      margin-top: 8px; width: 100%; padding: 8px; border: none; border-radius: 9px;
+      background: #f59e0b; color: #1c1917; font-weight: 900; font-size: 13px; cursor: pointer;
     }
     .sos-circle {
       width: 150px; height: 150px; border-radius: 50%; margin: 16px auto;
@@ -57,7 +82,7 @@
     .timer-display { font-size: 32px; font-weight: 900; text-align: center; color: #f87171; margin: 10px 0; }
     .alert-banner {
       display: none; background: #dc2626; color: #fff; padding: 14px; border-radius: 14px;
-      margin: 12px 14px; text-align: center; font-weight: 800; animation: pulse 1s infinite;
+      margin: 10px 14px; text-align: center; font-weight: 800; animation: pulse 1s infinite;
     }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
@@ -90,43 +115,65 @@
 <body>
   <div class="top-hdr">
     <h1>⚡ Smart Hub</h1>
-    <div class="room-pill">
-      <input id="hubRoom" placeholder="ROOM" />
-      <button onclick="setHubRoom()">Sync</button>
+    <div class="hdr-right">
+      <select id="currBox" class="curr-sel" onchange="changeCurrency(this.value)">
+        <option value="AED">🇦🇪 AED</option>
+        <option value="INR">🇮🇳 INR</option>
+        <option value="SAR">🇸🇦 SAR</option>
+        <option value="QAR">🇶🇦 QAR</option>
+        <option value="KWD">🇰🇼 KWD</option>
+        <option value="OMR">🇴🇲 OMR</option>
+        <option value="BHD">🇧🇭 BHD</option>
+        <option value="USD">🇺🇸 USD</option>
+        <option value="EUR">🇪🇺 EUR</option>
+        <option value="GBP">🇬🇧 GBP</option>
+      </select>
+      <input id="hubRoom" class="room-inp" placeholder="ROOM" />
+      <button class="sync-btn" onclick="setHubRoom()">Join</button>
     </div>
   </div>
 
   <div id="sosAlertBox" class="alert-banner"></div>
 
   <div class="tabs">
-    <button id="tHisab" class="tab-btn active" onclick="switchTab('hisab')">💸 Split Hisab</button>
+    <button id="tHisab" class="tab-btn active" onclick="switchTab('hisab')">💸 Multi-Sign Hisab</button>
     <button id="tSos" class="tab-btn sos-tab" onclick="switchTab('sos')">🚨 Safe-Reach SOS</button>
   </div>
 
-  <!-- TAB 1: LIVE SPLIT HISAB -->
+  <!-- TAB 1: MULTI-SIGNATURE HISAB (MAX 15 MEMBERS) -->
   <div id="secHisab">
     <div class="card">
       <div class="bal-box">
         <div>
-          <div style="font-size:11.5px;color:#a7f3d0;">Total Shared Expense</div>
-          <div id="totalSpent" style="font-size:22px;font-weight:900;color:#fff;">0 AED</div>
+          <div style="font-size:11px;color:#a7f3d0;">Verified Total Expense</div>
+          <div id="totalSpent" style="font-size:21px;font-weight:900;color:#fff;">0.00 AED</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:11.5px;color:#a7f3d0;">Each Person Share (50%)</div>
-          <div id="halfShare" style="font-size:17px;font-weight:800;color:#34d399;">0 AED</div>
+          <div id="splitLabel" style="font-size:11px;color:#a7f3d0;">Per Member Share</div>
+          <div id="perShare" style="font-size:17px;font-weight:800;color:#34d399;">0.00 AED</div>
         </div>
+      </div>
+
+      <div id="memberBar" class="mem-bar">Members (1/15): Loading...</div>
+
+      <div class="inp-row">
+        <input id="expTitle" class="inp" placeholder="Item name (e.g. Grocery, Room Rent)" />
+        <input id="expAmt" class="inp" type="number" placeholder="Amount" style="max-width:95px;" />
       </div>
 
       <div class="inp-row">
-        <input id="expTitle" class="inp" placeholder="Item (e.g. Dinner, Taxi)" />
-        <input id="expAmt" class="inp" type="number" placeholder="AED" style="max-width:95px;" />
+        <input type="file" id="itemPhotoInp" accept="image/*" style="display:none;" onchange="pickItemPhoto(this)" />
+        <button type="button" id="photoPickBtn" class="photo-btn" onclick="document.getElementById('itemPhotoInp').click()">📷 Add Item/Bill Photo</button>
+        <button type="button" onclick="enableAlerts()" style="padding:10px;border-radius:10px;border:none;background:#1e293b;color:#38bdf8;font-size:11.5px;font-weight:800;cursor:pointer;">🔔 Enable Alerts</button>
       </div>
-      <button class="btn-main" onclick="addExpense()">+ Add Live Expense</button>
+      <img id="photoPreview" style="display:none;max-height:90px;border-radius:10px;margin-bottom:8px;border:1px solid #334155;" />
+
+      <button class="btn-main" onclick="addExpense()">+ Add & Request All Signatures</button>
     </div>
 
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13px;font-weight:800;color:#94a3b8;">Live Immutable Ledger</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:800;color:#94a3b8;">Expense Signatures & Proof</span>
         <button onclick="settleHisab()" style="background:#1e293b;color:#38bdf8;border:none;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:700;">Settle All</button>
       </div>
       <div id="hisabList"></div>
@@ -140,7 +187,7 @@
       <div style="display:flex;gap:8px;justify-content:center;margin:10px 0;">
         <button onclick="startSafeTimer(5)" style="padding:8px 14px;border-radius:10px;border:none;background:#1e293b;color:#fff;font-weight:700;">5 Min</button>
         <button onclick="startSafeTimer(15)" style="padding:8px 14px;border-radius:10px;border:none;background:#1e293b;color:#fff;font-weight:700;">15 Min</button>
-        <button onclick="startSafeTimer(30)" style="padding:8px 14px;border-radius:10px;border:none;background:#1e293b;color:#fff;font-weight:700;">30 Min</button>
+                <button onclick="startSafeTimer(30)" style="padding:8px 14px;border-radius:10px;border:none;background:#1e293b;color:#fff;font-weight:700;">30 Min</button>
       </div>
 
       <div id="timerDisplay" class="timer-display">00:00</div>
@@ -197,18 +244,68 @@
       <div class="nav-pill">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/>
-                <circle cx="12" cy="12" r="3"/>
+          <circle cx="12" cy="12" r="3"/>
         </svg>
       </div>
       <span>Settings</span>
     </div>
   </div>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script>
-    const myName = localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || "User";
+    const myName = localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || "Member";
     let room = localStorage.getItem("cb_hub_room") || ("HUB-" + Math.floor(1000 + Math.random() * 9000));
     localStorage.setItem("cb_hub_room", room);
     document.getElementById("hubRoom").value = room;
+
+    let selectedPhoto = "";
+    let notifiedIds = new Set(JSON.parse(localStorage.getItem("cb_notified_hisab") || "[]"));
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    async function enableAlerts() {
+      if (!("Notification" in window)) return alert("Notifications not supported on this browser.");
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        alert("🔔 Alerts Enabled! You will get pop-up notifications to sign expenses.");
+      } else {
+        alert("Please allow Notifications in browser/app settings.");
+      }
+    }
+
+    function pushDeviceNotification(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      navigator.serviceWorker.ready.then(reg => {
+        reg.showNotification(title, {
+          body,
+          icon: "/favicon.ico",
+          badge: "/favicon.ico",
+          vibrate:,
+          requireInteraction: true,
+          data: { url: "/smart_hub.html" }
+        });
+      }).catch(() => {
+        new Notification(title, { body });
+      });
+    }
+
+    try {
+      const sock = io();
+      sock.on("hisab_alert", (payload) => {
+        if (payload && payload.room === room && payload.payer !== myName && !notifiedIds.has(payload.entryId)) {
+          notifiedIds.add(payload.entryId);
+          localStorage.setItem("cb_notified_hisab", JSON.stringify([...notifiedIds].slice(-50)));
+          pushDeviceNotification(
+            `✍️ Sign Hisab (${payload.room})`,
+            `${payload.payer} added "${payload.title}" (${payload.amount} ${payload.currency}). Tap to sign!`
+          );
+          pollHub();
+        }
+      });
+    } catch (e) {}
 
     function setHubRoom() {
       const v = document.getElementById("hubRoom").value.trim().toUpperCase();
@@ -225,16 +322,67 @@
       document.getElementById("tSos").classList.toggle("active", t === "sos");
     }
 
-    async function addExpense() {
-      const title = document.getElementById("expTitle").value.trim();
-      const amount = Number(document.getElementById("expAmt").value);
-      if (!title || !amount || amount <= 0) return alert("Enter item and valid amount!");
-      document.getElementById("expTitle").value = "";
-      document.getElementById("expAmt").value = "";
+    async function changeCurrency(curr) {
       await fetch("/api/hisab_sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ room, action: "add", payer: myName, title, amount, currency: "AED" })
+        body: JSON.stringify({ room, user: myName, action: "currency", currency: curr })
+      });
+      pollHub();
+    }
+
+    function pickItemPhoto(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const maxD = 720;
+          let w = img.width, h = img.height;
+          if (w > maxD || h > maxD) {
+            if (w > h) { h = Math.round((h * maxD) / w); w = maxD; }
+            else { w = Math.round((w * maxD) / h); h = maxD; }
+          }
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          selectedPhoto = c.toDataURL("image/jpeg", 0.72);
+          const prev = document.getElementById("photoPreview");
+          prev.src = selectedPhoto;
+          prev.style.display = "block";
+          document.getElementById("photoPickBtn").innerText = "✅ Photo Attached";
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function addExpense() {
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = Number(document.getElementById("expAmt").value);
+      if (!title || !amount || amount <= 0) return alert("Enter item name and valid amount!");
+
+      const photoToSend = selectedPhoto;
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmt").value = "";
+      selectedPhoto = "";
+      document.getElementById("photoPreview").style.display = "none";
+      document.getElementById("photoPickBtn").innerText = "📷 Add Item/Bill Photo";
+
+      await fetch("/api/hisab_sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room, user: myName, action: "add", title, amount, photo: photoToSend })
+      });
+      pollHub();
+    }
+
+    async function signEntry(entryId) {
+      await fetch("/api/hisab_sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room, user: myName, action: "sign", entryId })
       });
       pollHub();
     }
@@ -244,13 +392,12 @@
       await fetch("/api/hisab_sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ room, action: "settle", payer: myName })
+        body: JSON.stringify({ room, user: myName, action: "settle" })
       });
       pollHub();
     }
 
-    let safeEnd = 0;
-    let safeTick = null;
+    let safeEnd = 0, safeTick = null;
     function startSafeTimer(mins) {
       safeEnd = Date.now() + mins * 60000;
       if (safeTick) clearInterval(safeTick);
@@ -259,10 +406,7 @@
         const m = String(Math.floor(left / 60000)).padStart(2, "0");
         const s = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
         document.getElementById("timerDisplay").innerText = m + ":" + s;
-        if (left === 0) {
-          clearInterval(safeTick);
-          triggerInstantSOS("Safe-Reach Timer Expired!");
-        }
+        if (left === 0) { clearInterval(safeTick); triggerInstantSOS("Safe-Reach Timer Expired!"); }
       }, 1000);
     }
 
@@ -275,14 +419,8 @@
         });
       };
       if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          p => sendAlert(p.coords.latitude, p.coords.longitude),
-          () => sendAlert(null, null),
-          { timeout: 4000 }
-        );
-      } else {
-        sendAlert(null, null);
-      }
+        navigator.geolocation.getCurrentPosition(p => sendAlert(p.coords.latitude, p.coords.longitude), () => sendAlert(null, null), { timeout: 4000 });
+      } else sendAlert(null, null);
       alert("🚨 Emergency SOS Alert sent to your room!");
     }
 
@@ -297,45 +435,67 @@
       });
     }
 
-    function beepSiren() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 400);
-        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
-      } catch (e) {}
-    }
-
-    async function pollHub() {
+        async function pollHub() {
       try {
         const hRes = await fetch("/api/hisab_sync", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ room, action: "poll" })
+          body: JSON.stringify({ room, user: myName, action: "poll" })
         }).then(r => r.json());
 
-        if (hRes && Array.isArray(hRes.list)) {
-          let total = 0;
-          for (const item of hRes.list) {
-            if (item.settle) break;
-            total += Number(item.amount || 0);
-          }
-          document.getElementById("totalSpent").innerText = total.toFixed(2) + " AED";
-          document.getElementById("halfShare").innerText = (total / 2).toFixed(2) + " AED";
+        if (hRes && hRes.ok && hRes.data) {
+          const d = hRes.data;
+          const curr = d.currency || "AED";
+          document.getElementById("currBox").value = curr;
 
-          document.getElementById("hisabList").innerHTML = hRes.list.length
-            ? hRes.list.map(i => `<div class="h-item">
-                <div>
-                  <div style="font-weight:700;font-size:13.5px;">${i.title}</div>
-                  <div style="font-size:11px;color:#64748b;">Paid by ${i.payer} • ${i.date}, ${i.time}</div>
-                </div>
-                <div style="font-weight:800;color:${i.settle ? '#38bdf8' : '#34d399'};">${i.settle ? 'SETTLED' : i.amount + ' AED'}</div>
-              </div>`).join("")
-            : `<div style="color:#64748b;font-size:12.5px;text-align:center;padding:14px;">No expenses yet. Add one above!</div>`;
+          const members = Array.isArray(d.members) ? d.members : [myName];
+          const count = Math.max(1, Math.min(15, members.length));
+          document.getElementById("memberBar").innerText = `Members (${count}/15): ${members.join(", ")}`;
+          document.getElementById("splitLabel").innerText = `Each Share (${count} Members)`;
+
+          let total = 0;
+          const entries = Array.isArray(d.entries) ? d.entries : [];
+          for (const item of entries) {
+            if (item.settle) break;
+            if (item.approved) total += Number(item.amount || 0);
+          }
+          document.getElementById("totalSpent").innerText = total.toFixed(2) + " " + curr;
+          document.getElementById("perShare").innerText = (total / count).toFixed(2) + " " + curr;
+
+          entries.forEach(ent => {
+            if (!ent.approved && ent.payer !== myName && !notifiedIds.has(ent.id)) {
+              notifiedIds.add(ent.id);
+              localStorage.setItem("cb_notified_hisab", JSON.stringify([...notifiedIds].slice(-50)));
+              pushDeviceNotification(`✍️ Sign Hisab (${room})`, `${ent.payer} added "${ent.title}" (${ent.amount} ${ent.currency}). Tap to sign!`);
+            }
+          });
+
+          document.getElementById("hisabList").innerHTML = entries.length
+            ? entries.map(i => {
+                const reqMems = (i.requiredMembers && i.requiredMembers.length) ? i.requiredMembers : members;
+                const signed = Array.isArray(i.signedBy) ? i.signedBy : [];
+                const iSigned = signed.includes(myName);
+                const chipsHtml = reqMems.map(m => {
+                  const ok = signed.includes(m);
+                  return `<span class="chip ${ok ? 'done' : ''}">${ok ? '✍️ ' + m : '⏳ ' + m}</span>`;
+                }).join("");
+
+                return `<div class="h-item ${i.approved ? 'verified' : 'pending'}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div>
+                      <div style="font-weight:800;font-size:14px;">${i.title} ${i.approved ? '✅' : '⏳ (Pending Sign)'}</div>
+                      <div style="font-size:11px;color:#94a3b8;">Added by <b>${i.payer}</b> • ${i.date}, ${i.time}</div>
+                    </div>
+                    <div style="font-weight:900;font-size:14.5px;color:${i.settle ? '#38bdf8' : (i.approved ? '#34d399' : '#fbbf24')};">
+                      ${i.settle ? 'SETTLED' : i.amount + ' ' + (i.currency || curr)}
+                    </div>
+                  </div>
+                  ${i.photo ? `<img src="${i.photo}" style="max-width:100%;max-height:160px;border-radius:10px;margin-top:8px;border:1px solid #334155;" />` : ""}
+                  ${!i.settle ? `<div class="sig-chips">${chipsHtml}</div>` : ""}
+                  ${(!i.settle && !i.approved && !iSigned) ? `<button class="sign-now-btn" onclick="signEntry('${i.id}')">✍️ Tap to Sign & Approve (${signed.length}/${reqMems.length})</button>` : ""}
+                </div>`;
+              }).join("")
+            : `<div style="color:#64748b;font-size:12.5px;text-align:center;padding:14px;">No expenses yet. Add an item with photo above!</div>`;
         }
 
         const sRes = await fetch("/api/sos_sync", {
@@ -352,13 +512,15 @@
             : "";
           box.style.display = "block";
           box.innerHTML = `🚨 SOS ALERT from ${sRes.sos.user}: ${sRes.sos.note}${mapLink}`;
-          beepSiren();
         } else {
           box.style.display = "none";
         }
       } catch (e) {}
     }
 
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
     pollHub();
     setInterval(pollHub, 2500);
   </script>
