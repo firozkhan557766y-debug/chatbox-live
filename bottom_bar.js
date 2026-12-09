@@ -41,7 +41,7 @@
     }
     .cb-nav-item:active .cb-nav-pill { transform: scale(0.94); }
     .cb-nav-item.active { font-weight: 800; }
-    .cb-nav-item.active .cb-nav-pill { background: #d9fdd3; }
+    .cb-nav-item.active .cb-nav-pill { background: #bce8f5; }
     .cb-badge {
       position: absolute;
       top: -2px; right: 8px;
