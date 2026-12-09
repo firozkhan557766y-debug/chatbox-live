@@ -64,6 +64,100 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
       backdrop-filter: blur(6px);
         }
+        /* === FROSTED GLASS & SKY-MIST UI UPGRADE (ZERO FUNCTION CHANGE) === */
+    body, #chatShell {
+      background: linear-gradient(160deg, #f3f6f9 0%, #e5eef5 50%, #dce8f2 100%) !important;
+      color: #1e293b !important;
+    }
+    .wa-hdr {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      color: #0f172a !important;
+      margin: 10px 12px 4px !important;
+      padding: 8px 12px !important;
+      border-radius: 26px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+    }
+    .wa-hdr * {
+      color: #0f172a !important;
+    }
+    .wa-hdr svg {
+      stroke: #1e293b !important;
+    }
+    #peerSub, .hdr-sub {
+      color: #64748b !important;
+      font-size: 11.5px !important;
+    }
+    #chatArea {
+      background: transparent !important;
+      padding: 10px 14px !important;
+    }
+    /* Incoming Glass Bubble */
+    .msg-in, .b-in, [class*="in"] > .bubble, .row-in .bubble {
+      background: rgba(255, 255, 255, 0.86) !important;
+      backdrop-filter: blur(12px) !important;
+      color: #1e293b !important;
+      border-radius: 20px 20px 20px 6px !important;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+    }
+    /* Outgoing Soft Aqua-Sky Glass Bubble */
+    .msg-out, .b-out, [class*="out"] > .bubble, .row-out .bubble {
+      background: linear-gradient(135deg, #c5ecf7 0%, #aee2f2 100%) !important;
+      color: #0f172a !important;
+      border-radius: 20px 20px 6px 20px !important;
+      border: 1px solid rgba(255, 255, 255, 0.8) !important;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.12) !important;
+    }
+    /* Floating Glass Bottom Input Bar */
+    .wa-foot {
+      padding: 8px 12px 12px !important;
+      background: transparent !important;
+      gap: 8px !important;
+    }
+    .inp-pill {
+      background: rgba(255, 255, 255, 0.82) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-radius: 28px !important;
+      padding: 5px 10px 5px 16px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07) !important;
+    }
+    #waInput {
+      color: #0f172a !important;
+      font-size: 15px !important;
+    }
+    #waInput::placeholder {
+      color: #94a3b8 !important;
+    }
+    .foot-ic {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50% !important;
+      background: #ffffff !important;
+      color: #334155 !important;
+      justify-content: center !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    }
+    #micBtn {
+      background: rgba(255, 255, 255, 0.88) !important;
+      border: 1.5px solid #ffffff !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    }
+    #micBtn svg {
+      stroke: #0f172a !important;
+    }
+    .send-fab:not(#micBtn) {
+      background: linear-gradient(135deg, #9adcf0 0%, #67c5e3 100%) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25) !important;
+    }
+    .send-fab:not(#micBtn) svg {
+      stroke: #0f172a !important;
+    }
     
   </style>
 </head>
