@@ -22,57 +22,53 @@ const CLEAN_UI_HEAD = `
     color: #f1f5f9 !important;
     padding-bottom: 76px !important;
   }
-  .top-hdr, header, .wa-top, .app-hdr, .hdr {
+  .top-hdr, header, .wa-top, .app-hdr, .hdr, .wa-header, .topbar {
     background: #0f172a !important;
     color: #f8fafc !important;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.14) !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.16) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3) !important;
   }
-  .top-hdr h1, header h1, .wa-top h1, .brand-title, .logo-txt {
+  .top-hdr h1, header h1, .wa-top h1, .wa-header h1, .brand-title, .logo-txt {
     color: #38bdf8 !important;
     font-size: 22px !important;
     font-weight: 900 !important;
-    letter-spacing: -0.3px !important;
   }
-  .top-hdr svg, header svg, .wa-top svg {
-    stroke: #e2e8f0 !important;
-  }
-  .search-box, #searchInp, .srch-wrap {
+  .search-box, #searchInp, .srch-wrap, .search-bar, .search-pill, input[type="search"], input[placeholder*="Search"] {
     background: #1e293b !important;
     color: #f8fafc !important;
-    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
     border-radius: 16px !important;
   }
-  .pill-tab, .chip-tab, .f-pill {
+  .pill-tab, .chip-tab, .f-pill, .tab, .filter-chip, .chips button {
     background: #1e293b !important;
     color: #94a3b8 !important;
-    border: 1px solid rgba(148, 163, 184, 0.12) !important;
+    border: 1px solid rgba(148, 163, 184, 0.15) !important;
     border-radius: 14px !important;
     font-weight: 600 !important;
   }
-  .pill-tab.active, .chip-tab.active, .f-pill.active {
+  .pill-tab.active, .chip-tab.active, .f-pill.active, .tab.active, .filter-chip.active, .chips button.active {
     background: linear-gradient(135deg, #0284c7, #2563eb) !important;
     color: #ffffff !important;
     border-color: transparent !important;
     font-weight: 700 !important;
   }
-  .chat-row, .u-row, .card {
-    background: #111827 !important;
+  .chat-row, .u-row, .card, .ai-card, .ai-banner, .smart-ai-row, [class*="row"], [class*="item"] {
+    background-color: transparent !important;
     color: #f1f5f9 !important;
     border-color: rgba(148, 163, 184, 0.1) !important;
-    box-shadow: none !important;
   }
-  .u-name, .c-name {
+  .card {
+    background: #111827 !important;
+  }
+  .u-name, .c-name, .name, b, strong {
     color: #f8fafc !important;
-    font-weight: 700 !important;
   }
-  .u-about, .c-msg, .c-time {
+  .u-about, .c-msg, .c-time, .sub, .time {
     color: #94a3b8 !important;
   }
   .bal-box {
     background: linear-gradient(135deg, #0c4a6e, #1e1b4b) !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important;
-    color: #e0f2fe !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
   }
   .bal-box * { color: #e0f2fe !important; }
   .inp, .mem-bar, .h-item {
@@ -85,7 +81,7 @@ const CLEAN_UI_HEAD = `
     color: #38bdf8 !important;
     border-color: #334155 !important;
   }
-  .fab-chat, .new-fab {
+  .fab-chat, .new-fab, .fab {
     background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
     color: #ffffff !important;
     box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35) !important;
@@ -97,7 +93,7 @@ const CLEAN_UI_HEAD = `
     bottom: 0 !important; left: 0 !important; right: 0 !important;
     height: 68px !important;
     background: #0f172a !important;
-    border-top: 1px solid rgba(56, 189, 248, 0.16) !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
     display: flex !important;
     justify-content: space-around !important;
     align-items: center !important;
@@ -113,8 +109,8 @@ const CLEAN_UI_HEAD = `
     gap: 3px !important;
     color: #94a3b8 !important;
     font-size: 11.5px !important;
-    font-weight: 500 !important;
-    background: transparent !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
   }
   .bot-bar .nav-item::before, .bot-bar .nav-item::after {
     display: none !important;
@@ -125,7 +121,6 @@ const CLEAN_UI_HEAD = `
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    transition: 0.2s !important;
   }
   .bot-bar .nav-item.active {
     color: #38bdf8 !important;
@@ -133,12 +128,7 @@ const CLEAN_UI_HEAD = `
   }
   .bot-bar .nav-item.active .nav-pill {
     background: rgba(56, 189, 248, 0.18) !important;
-    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
-  }
-  .bot-bar svg {
-    display: block !important;
-    width: 22px !important;
-    height: 22px !important;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.38) !important;
   }
 </style>
 `;
@@ -162,48 +152,56 @@ const CLEAN_UI_BAR_JS = `
     const tStroke = isTools ? "#38bdf8" : "#94a3b8";
     const tFill = isTools ? "rgba(56,189,248,0.22)" : "none";
 
-    bar.innerHTML =
-      '<div class="nav-item ' + (isChats ? 'active' : '') + '" onclick="location.href=\\'third.html\\'">' +
-        '<div class="nav-pill">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + cFill + '" stroke="' + cStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
-            '<line x1="8" y1="9" x2="16" y2="9" stroke="' + cStroke + '" stroke-width="2"/>' +
-            '<line x1="8" y1="13" x2="13" y2="13" stroke="' + cStroke + '" stroke-width="2"/>' +
-          '</svg>' +
-        '</div>' +
-        '<span>Chats</span>' +
-      '</div>' +
-      '<div class="nav-item ' + (isHub ? 'active' : '') + '" onclick="location.href=\\'smart_hub.html\\'">' +
-        '<div class="nav-pill">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + hFill + '" stroke="' + hStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' +
-          '</svg>' +
-        '</div>' +
-        '<span>Smart Hub</span>' +
-      '</div>' +
-      '<div class="nav-item ' + (isUpd ? 'active' : '') + '" onclick="location.href=\\'status.html\\'">' +
-        '<div class="nav-pill">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + uStroke + '" stroke-width="2">' +
-            '<circle cx="12" cy="12" r="9" stroke-dasharray="16 4"/>' +
-            '<circle cx="12" cy="12" r="4.5"/>' +
-          '</svg>' +
-        '</div>' +
-        '<span>Updates</span>' +
-      '</div>' +
-      '<div class="nav-item ' + (isTools ? 'active' : '') + '" onclick="location.href=\\'settings.html\\'">' +
-        '<div class="nav-pill">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + tFill + '" stroke="' + tStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M3 9l2-5h14l2 5"/>' +
-            '<path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>' +
-            '<path d="M5 11v9h14v-9"/>' +
-            '<rect x="9" y="14" width="6" height="6"/>' +
-          '</svg>' +
-        '</div>' +
-        '<span>Tools</span>' +
-      '</div>';
+    bar.innerHTML = [
+      '<div class="nav-item ' + (isChats ? 'active' : '') + '" data-go="third.html">',
+        '<div class="nav-pill">',
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + cFill + '" stroke="' + cStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+            '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+            '<line x1="8" y1="9" x2="16" y2="9"/>',
+            '<line x1="8" y1="13" x2="13" y2="13"/>',
+          '</svg>',
+        '</div>',
+        '<span>Chats</span>',
+      '</div>',
+      '<div class="nav-item ' + (isHub ? 'active' : '') + '" data-go="smart_hub.html">',
+        '<div class="nav-pill">',
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + hFill + '" stroke="' + hStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+            '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+          '</svg>',
+        '</div>',
+        '<span>Smart Hub</span>',
+      '</div>',
+      '<div class="nav-item ' + (isUpd ? 'active' : '') + '" data-go="status.html">',
+        '<div class="nav-pill">',
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + uStroke + '" stroke-width="2">',
+            '<circle cx="12" cy="12" r="9" stroke-dasharray="16 4"/>',
+            '<circle cx="12" cy="12" r="4.5"/>',
+          '</svg>',
+        '</div>',
+        '<span>Updates</span>',
+      '</div>',
+      '<div class="nav-item ' + (isTools ? 'active' : '') + '" data-go="settings.html">',
+        '<div class="nav-pill">',
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + tFill + '" stroke="' + tStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+            '<path d="M3 9l2-5h14l2 5"/>',
+            '<path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
+            '<path d="M5 11v9h14v-9"/>',
+            '<rect x="9" y="14" width="6" height="6"/>',
+          '</svg>',
+        '</div>',
+        '<span>Tools</span>',
+      '</div>'
+    ].join("");
+
+    bar.querySelectorAll(".nav-item").forEach(function(el) {
+      el.addEventListener("click", function() {
+        location.href = el.getAttribute("data-go");
+      });
+    });
   })();
 </script>
 `;
+
 
 
 app.use((req, res, next) => {
