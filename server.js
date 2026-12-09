@@ -13,79 +13,91 @@ app.use(express.urlencoded({ extended: true, limit: "15mb" }));
 const uploadsDir = path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use("/uploads", express.static(uploadsDir));
+
+
 const CLEAN_UI_HEAD = `
-<style id="cb-clean-wa-theme">
+<style id="cb-royal-sapphire-theme">
   html, body {
-    background: #ffffff !important;
-    color: #111b21 !important;
+    background: #0b1120 !important;
+    color: #f1f5f9 !important;
     padding-bottom: 76px !important;
   }
-  .top-hdr, header, .wa-top {
-    background: #ffffff !important;
-    color: #111b21 !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
+  .top-hdr, header, .wa-top, .app-hdr, .hdr {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.14) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
   }
-  .top-hdr h1, .brand-title {
-    color: #111b21 !important;
-    font-size: 23px !important;
-    font-weight: 800 !important;
+  .top-hdr h1, header h1, .wa-top h1, .brand-title, .logo-txt {
+    color: #38bdf8 !important;
+    font-size: 22px !important;
+    font-weight: 900 !important;
     letter-spacing: -0.3px !important;
   }
+  .top-hdr svg, header svg, .wa-top svg {
+    stroke: #e2e8f0 !important;
+  }
   .search-box, #searchInp, .srch-wrap {
-    background: #f0f2f5 !important;
-    color: #111b21 !important;
-    border: none !important;
-    border-radius: 24px !important;
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 16px !important;
   }
   .pill-tab, .chip-tab, .f-pill {
-    background: #f0f2f5 !important;
-    color: #54656f !important;
-    border: none !important;
-    border-radius: 20px !important;
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(148, 163, 184, 0.12) !important;
+    border-radius: 14px !important;
     font-weight: 600 !important;
   }
   .pill-tab.active, .chip-tab.active, .f-pill.active {
-    background: #d9fdd3 !important;
-    color: #005c4b !important;
+    background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
     font-weight: 700 !important;
   }
   .chat-row, .u-row, .card {
-    background: #ffffff !important;
-    color: #111b21 !important;
-    border-color: #f1f5f9 !important;
+    background: #111827 !important;
+    color: #f1f5f9 !important;
+    border-color: rgba(148, 163, 184, 0.1) !important;
     box-shadow: none !important;
   }
   .u-name, .c-name {
-    color: #111b21 !important;
+    color: #f8fafc !important;
     font-weight: 700 !important;
   }
   .u-about, .c-msg, .c-time {
-    color: #667781 !important;
+    color: #94a3b8 !important;
   }
   .bal-box {
-    background: linear-gradient(135deg, #d9fdd3, #ecfdf5) !important;
-    color: #005c4b !important;
+    background: linear-gradient(135deg, #0c4a6e, #1e1b4b) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    color: #e0f2fe !important;
   }
-  .bal-box * { color: #005c4b !important; }
+  .bal-box * { color: #e0f2fe !important; }
   .inp, .mem-bar, .h-item {
-    background: #f8fafc !important;
-    color: #111b21 !important;
-    border-color: #e2e8f0 !important;
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #1e293b !important;
   }
   .curr-sel, .room-inp {
-    background: #f0f2f5 !important;
-    color: #111b21 !important;
-    border-color: #cbd5e1 !important;
+    background: #1e293b !important;
+    color: #38bdf8 !important;
+    border-color: #334155 !important;
+  }
+  .fab-chat, .new-fab {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35) !important;
   }
 
-  /* Instant Clean Light Bottom Bar */
+  /* Royal Midnight & Sapphire Bottom Bar */
   .bot-bar {
     position: fixed !important;
     bottom: 0 !important; left: 0 !important; right: 0 !important;
     height: 68px !important;
-    background: #ffffff !important;
-    border-top: 1px solid #e9edef !important;
+    background: #0f172a !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.16) !important;
     display: flex !important;
     justify-content: space-around !important;
     align-items: center !important;
@@ -99,7 +111,7 @@ const CLEAN_UI_HEAD = `
     align-items: center !important;
     justify-content: center !important;
     gap: 3px !important;
-    color: #111b21 !important;
+    color: #94a3b8 !important;
     font-size: 11.5px !important;
     font-weight: 500 !important;
     background: transparent !important;
@@ -109,17 +121,24 @@ const CLEAN_UI_HEAD = `
   }
   .bot-bar .nav-pill {
     padding: 4px 18px !important;
-    border-radius: 18px !important;
+    border-radius: 16px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    transition: 0.2s !important;
   }
   .bot-bar .nav-item.active {
+    color: #38bdf8 !important;
     font-weight: 800 !important;
   }
   .bot-bar .nav-item.active .nav-pill {
-    background: #d9fdd3 !important;
-    color: #005c4b !important;
+    background: rgba(56, 189, 248, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+  }
+  .bot-bar svg {
+    display: block !important;
+    width: 22px !important;
+    height: 22px !important;
   }
 </style>
 `;
@@ -134,49 +153,58 @@ const CLEAN_UI_BAR_JS = `
     const isHub = p.includes("smart_hub.html");
     const isUpd = p.includes("status.html");
     const isTools = p.includes("settings.html") || p.includes("new_chat.html");
-    bar.innerHTML = \`
-      <div class="nav-item \${isChats ? 'active' : ''}" onclick="location.href='third.html'">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="\${isChats ? '#005c4b' : 'none'}" stroke="\${isChats ? '#005c4b' : '#111b21'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
-            <line x1="7" y1="8" x2="17" y2="8" stroke="\${isChats ? '#d9fdd3' : '#111b21'}" stroke-width="2"/>
-            <line x1="7" y1="12" x2="13" y2="12" stroke="\${isChats ? '#d9fdd3' : '#111b21'}" stroke-width="2"/>
-          </svg>
-        </div>
-        <span>Chats</span>
-      </div>
-      <div class="nav-item \${isHub ? 'active' : ''}" onclick="location.href='smart_hub.html'">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="\${isHub ? '#005c4b' : 'none'}" stroke="\${isHub ? '#005c4b' : '#111b21'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-          </svg>
-        </div>
-        <span>Smart Hub</span>
-      </div>
-      <div class="nav-item \${isUpd ? 'active' : ''}" onclick="location.href='status.html'">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="\${isUpd ? '#005c4b' : '#111b21'}" stroke-width="2">
-            <circle cx="12" cy="12" r="9" stroke-dasharray="16 4"/>
-            <circle cx="12" cy="12" r="4.5"/>
-          </svg>
-        </div>
-        <span>Updates</span>
-      </div>
-      <div class="nav-item \${isTools ? 'active' : ''}" onclick="location.href='settings.html'">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="\${isTools ? '#005c4b' : 'none'}" stroke="\${isTools ? '#005c4b' : '#111b21'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l2-5h14l2 5"/>
-            <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
-            <path d="M5 11v9h14v-9"/>
-            <rect x="9" y="14" width="6" height="6"/>
-          </svg>
-        </div>
-        <span>Tools</span>
-      </div>
-    \`;
+
+    const cStroke = isChats ? "#38bdf8" : "#94a3b8";
+    const cFill = isChats ? "rgba(56,189,248,0.22)" : "none";
+    const hStroke = isHub ? "#38bdf8" : "#94a3b8";
+    const hFill = isHub ? "rgba(56,189,248,0.22)" : "none";
+    const uStroke = isUpd ? "#38bdf8" : "#94a3b8";
+    const tStroke = isTools ? "#38bdf8" : "#94a3b8";
+    const tFill = isTools ? "rgba(56,189,248,0.22)" : "none";
+
+    bar.innerHTML =
+      '<div class="nav-item ' + (isChats ? 'active' : '') + '" onclick="location.href=\\'third.html\\'">' +
+        '<div class="nav-pill">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + cFill + '" stroke="' + cStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+            '<line x1="8" y1="9" x2="16" y2="9" stroke="' + cStroke + '" stroke-width="2"/>' +
+            '<line x1="8" y1="13" x2="13" y2="13" stroke="' + cStroke + '" stroke-width="2"/>' +
+          '</svg>' +
+        '</div>' +
+        '<span>Chats</span>' +
+      '</div>' +
+      '<div class="nav-item ' + (isHub ? 'active' : '') + '" onclick="location.href=\\'smart_hub.html\\'">' +
+        '<div class="nav-pill">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + hFill + '" stroke="' + hStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' +
+          '</svg>' +
+        '</div>' +
+        '<span>Smart Hub</span>' +
+      '</div>' +
+      '<div class="nav-item ' + (isUpd ? 'active' : '') + '" onclick="location.href=\\'status.html\\'">' +
+        '<div class="nav-pill">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + uStroke + '" stroke-width="2">' +
+            '<circle cx="12" cy="12" r="9" stroke-dasharray="16 4"/>' +
+            '<circle cx="12" cy="12" r="4.5"/>' +
+          '</svg>' +
+        '</div>' +
+        '<span>Updates</span>' +
+      '</div>' +
+      '<div class="nav-item ' + (isTools ? 'active' : '') + '" onclick="location.href=\\'settings.html\\'">' +
+        '<div class="nav-pill">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + tFill + '" stroke="' + tStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M3 9l2-5h14l2 5"/>' +
+            '<path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>' +
+            '<path d="M5 11v9h14v-9"/>' +
+            '<rect x="9" y="14" width="6" height="6"/>' +
+          '</svg>' +
+        '</div>' +
+        '<span>Tools</span>' +
+      '</div>';
   })();
 </script>
 `;
+
 
 app.use((req, res, next) => {
   if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
