@@ -15,7 +15,7 @@
     .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
     /* Search Bar */
-    .srch-wrap { padding: 8px 14px; background: black; border-bottom: 1px solid #f0f2f5; }
+    .srch-wrap { padding: 8px 14px; background: #ffffff; border-bottom: 1px solid #f0f2f5; }
     .srch-inp { width: 100%; background: #f0f2f5; border: none; border-radius: 20px; padding: 9px 16px; font-size: 14.5px; outline: none; color: #111b21; }
 
     /* Smart AI Row */
@@ -122,6 +122,9 @@
         <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
     </div>
+      <div class="srch-wrap">
+    <input type="text" id="srchBox" class="srch-inp" placeholder="Ask Smart AI or Search chats" oninput="renderList()" />
+      </div>
   </div>
 
   <!-- 3-Dot Menu -->
@@ -134,9 +137,7 @@
   </div>
 
   <!-- Search -->
-  <div class="srch-wrap">
-    <input type="text" id="srchBox" class="srch-inp" placeholder="Ask Smart AI or Search chats" oninput="renderList()" />
-  </div>
+
   <!-- Filter & Action Bubbles Below Search Input -->
   <div style="display:flex;gap:8px;padding:8px 14px;background:#fff;overflow-x:auto;border-bottom:1px solid #f0f2f5;">
     <button type="button" id="pillAll" onclick="setChatFilter('all')" style="background:#d9fdd3;color:#008069;border:none;border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">All</button>
