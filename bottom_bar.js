@@ -56,7 +56,7 @@
       position: absolute;
       top: 2px; right: 12px;
       width: 9px; height: 9px;
-      background: #25d366; border-radius: 50%;
+      background: #bce8f5; border-radius: 50%;
       border: 1.5px solid #ffffff;
     }
   `;
