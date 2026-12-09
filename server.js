@@ -134,6 +134,73 @@ app.post("/api/ask_ai", async (req, res) => {
 });
 
 // === 2. OTP, SIGNUP, LOGIN & USER DIRECTORY APIs ===
+app.post("/api/register", (req, res) => {
+  const { name, username, phone, password } = req.body || {};
+  const cleanName = String(name || "").trim();
+  const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+  const cleanPhone = String(phone || "").trim();
+  const cleanPass = String(password || "").trim();
+
+  if (!cleanName || !cleanUser || !cleanPhone || cleanPass.length < 4) {
+    return res.json({ ok: false, msg: "Fill all fields (password min 4 chars)." });
+  }
+
+  const all = Object.values(global.liveUsers || {});
+  const nameTaken = all.some(u => String(u.name || "").trim().toLowerCase() === cleanName.toLowerCase());
+  if (nameTaken) {
+    return res.json({ ok: false, msg: "This Full Name is already registered! Use another name." });
+  }
+
+  const userTaken = all.some(u => String(u.username || u.user || "").trim().toLowerCase() === cleanUser) || Boolean(global.liveUsers[cleanUser]);
+  if (userTaken) {
+    return res.json({ ok: false, msg: "This @handle is already taken! Choose another." });
+  }
+
+  const phoneDigits = cleanPhone.replace(/[^0-9]/g, "").slice(-10);
+  const phoneTaken = all.some(u => String(u.phone || "").replace(/[^0-9]/g, "").slice(-10) === phoneDigits);
+  if (phoneTaken) {
+    return res.json({ ok: false, msg: "Mobile number already registered! Use Password Login." });
+  }
+
+  const newUser = {
+    username: cleanUser,
+    user: cleanUser,
+    phone: cleanPhone,
+    name: cleanName,
+    password: cleanPass,
+    dp: "",
+    about: "Hey there! I am using ChatBox.",
+    online: true,
+    privateCode: "CB-" + Math.floor(100000 + Math.random() * 900000)
+  };
+  global.liveUsers[cleanUser] = newUser;
+  writeJson(USERS_FILE, global.liveUsers);
+  res.json({ ok: true, user: newUser });
+});
+
+app.post("/api/login", (req, res) => {
+  const rawId = String((req.body && (req.body.user || req.body.username)) || "").trim().toLowerCase().replace(/^@+/, "");
+  const rawPass = String((req.body && req.body.password) || "").trim();
+  if (!rawId || !rawPass) return res.json({ ok: false, msg: "Enter ID and password." });
+
+  const idDigits = rawId.replace(/[^0-9]/g, "").slice(-10);
+  const found = Object.values(global.liveUsers || {}).find(u => {
+    const uName = String(u.username || u.user || "").trim().toLowerCase();
+    const fName = String(u.name || "").trim().toLowerCase();
+    const pDigits = String(u.phone || "").replace(/[^0-9]/g, "").slice(-10);
+    return uName === rawId || fName === rawId || (idDigits.length === 10 && pDigits === idDigits);
+  });
+
+  if (!found) return res.json({ ok: false, msg: "Account not found! Create a new account first." });
+  if (found.password && String(found.password) !== rawPass) {
+    return res.json({ ok: false, msg: "Incorrect password! Try again." });
+  }
+  if (!found.password) {
+    found.password = rawPass;
+    writeJson(USERS_FILE, global.liveUsers);
+  }
+  res.json({ ok: true, user: found });
+});
 
 app.post("/api/quick_register", (req, res) => {
     const { id, name, phone, dp, about, privateCode } = req.body || {};
