@@ -307,50 +307,65 @@
       await fetch("/api/sos_sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room, action: "safe", user: myName }) });
     }
 
+        function renderHubData(d) {
+      if (!d) return;
+      const curr = d.currency || "AED";
+      document.getElementById("currBox").value = curr;
+      const members = Array.isArray(d.members) && d.members.length ? d.members : [myName];
+      const count = Math.max(1, Math.min(15, members.length));
+      document.getElementById("memberBar").innerText = `Members (${count}/15): ${members.join(", ")}`;
+      document.getElementById("splitLabel").innerText = `Each Share (${count} Members)`;
+      let total = 0;
+      const entries = Array.isArray(d.entries) ? d.entries : [];
+      for (const item of entries) { if (item.settle) break; if (item.approved) total += Number(item.amount || 0); }
+      document.getElementById("totalSpent").innerText = total.toFixed(2) + " " + curr;
+      document.getElementById("perShare").innerText = (total / count).toFixed(2) + " " + curr;
+      document.getElementById("hisabList").innerHTML = entries.length
+        ? entries.map(i => {
+            const reqMems = (i.requiredMembers && i.requiredMembers.length) ? i.requiredMembers : members;
+            const signed = Array.isArray(i.signedBy) ? i.signedBy : [];
+            const iSigned = signed.includes(myName);
+            const chipsHtml = reqMems.map(m => `<span class="chip ${signed.includes(m) ? 'done' : ''}">${signed.includes(m) ? '✍️ ' + m : '⏳ ' + m}</span>`).join("");
+            const photoHtml = i.photo ? `<img src="${i.photo}" style="margin-top:8px;max-width:100%;max-height:170px;border-radius:10px;border:1px solid #cbd5e1;display:block;" />` : "";
+            const signBtnHtml = (!i.settle && !i.approved && !iSigned) ? `<button class="sign-now-btn" onclick="signEntry('${i.id}')">✍️ Tap to Sign & Approve (${signed.length}/${reqMems.length})</button>` : "";
+            return `<div class="h-item ${i.approved ? 'verified' : 'pending'}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <div style="font-weight:800;font-size:14px;color:#111b21;">${i.title} ${i.approved ? '✅' : '⏳'}</div>
+                  <div style="font-size:11px;color:#667781;">Added by <b>${i.payer}</b> • ${i.date}, ${i.time}</div>
+                </div>
+                <div style="font-weight:900;font-size:14.5px;color:${i.settle ? '#0284c7' : (i.approved ? '#008069' : '#d97706')};">${i.settle ? 'SETTLED' : i.amount + ' ' + (i.currency || curr)}</div>
+              </div>
+              ${photoHtml}
+              ${!i.settle ? `<div class="sig-chips">${chipsHtml}</div>` : ""}
+              ${signBtnHtml}
+            </div>`;
+          }).join("")
+        : `<div style="color:#667781;font-size:12.5px;text-align:center;padding:14px;">No expenses yet. Add an item with photo above!</div>`;
+    }
+
     async function pollHub() {
+      const cacheKey = "cb_hisab_backup_" + room;
       try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (cached) renderHubData(cached);
+
         const hRes = await fetch("/api/hisab_sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room, user: myName, action: "poll" }) }).then(r => r.json());
         if (hRes && hRes.ok && hRes.data) {
-          const d = hRes.data;
-          const curr = d.currency || "AED";
-          document.getElementById("currBox").value = curr;
-          const members = Array.isArray(d.members) ? d.members : [myName];
-          const count = Math.max(1, Math.min(15, members.length));
-          document.getElementById("memberBar").innerText = `Members (${count}/15): ${members.join(", ")}`;
-          document.getElementById("splitLabel").innerText = `Each Share (${count} Members)`;
-          let total = 0;
-          const entries = Array.isArray(d.entries) ? d.entries : [];
-          for (const item of entries) { if (item.settle) break; if (item.approved) total += Number(item.amount || 0); }
-          document.getElementById("totalSpent").innerText = total.toFixed(2) + " " + curr;
-          document.getElementById("perShare").innerText = (total / count).toFixed(2) + " " + curr;
-          document.getElementById("hisabList").innerHTML = entries.length
-            ? entries.map(i => {
-                const reqMems = (i.requiredMembers && i.requiredMembers.length) ? i.requiredMembers : members;
-                const signed = Array.isArray(i.signedBy) ? i.signedBy : [];
-                const iSigned = signed.includes(myName);
-                const chipsHtml = reqMems.map(m => `<span class="chip ${signed.includes(m) ? 'done' : ''}">${signed.includes(m) ? '✍️ ' + m : '⏳ ' + m}</span>`).join("");
-                const photoHtml = i.photo ? `<img src="${i.photo}" style="margin-top:8px;max-width:100%;max-height:170px;border-radius:10px;border:1px solid #cbd5e1;display:block;" />` : "";
-                const signBtnHtml = (!i.settle && !i.approved && !iSigned) ? `<button class="sign-now-btn" onclick="signEntry('${i.id}')">✍️ Tap to Sign & Approve (${signed.length}/${reqMems.length})</button>` : "";
-                return `<div class="h-item ${i.approved ? 'verified' : 'pending'}">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                    <div>
-                      <div style="font-weight:800;font-size:14px;color:#111b21;">${i.title} ${i.approved ? '✅' : '⏳'}</div>
-                      <div style="font-size:11px;color:#667781;">Added by <b>${i.payer}</b> • ${i.date}, ${i.time}</div>
-                    </div>
-                    <div style="font-weight:900;font-size:14.5px;color:${i.settle ? '#0284c7' : (i.approved ? '#008069' : '#d97706')};">${i.settle ? 'SETTLED' : i.amount + ' ' + (i.currency || curr)}</div>
-                  </div>
-                  ${photoHtml}
-                  ${!i.settle ? `<div class="sig-chips">${chipsHtml}</div>` : ""}
-                  ${signBtnHtml}
-                </div>`;
-              }).join("")
-            : `<div style="color:#667781;font-size:12.5px;text-align:center;padding:14px;">No expenses yet. Add an item with photo above!</div>`;
+          const srv = hRes.data;
+          if ((!srv.entries || srv.entries.length === 0) && cached && Array.isArray(cached.entries) && cached.entries.length > 0) {
+            srv.entries = cached.entries;
+            srv.currency = cached.currency || srv.currency;
+          }
+          localStorage.setItem(cacheKey, JSON.stringify(srv));
+          renderHubData(srv);
         }
       } catch (e) {}
     }
 
     pollHub();
     setInterval(pollHub, 2500);
+    
   </script>
   <script src="bottom_bar.js"></script>
 </body>
