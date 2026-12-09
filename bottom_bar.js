@@ -171,7 +171,7 @@
       },
       {
         label: "Tools",
-        href: "settings.html",
+        href: "setting.html",
         active: isTools,
         dot: true,
         svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="${isTools ? '#005c4b' : 'none'}" stroke="${isTools ? '#005c4b' : '#111b21'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11v9h14v-9"/><rect x="9" y="14" width="6" height="6"/></svg>`
