@@ -314,13 +314,24 @@
     
     
     
-        function updateHeader() {
-      document.getElementById("peerName").innerText = peerName;
-      const av = document.getElementById("peerAv");
-      if (peerDp) av.innerHTML = `<img src="${peerDp}" style="width:100%;height:100%;object-fit:cover;">`;
-      else av.innerText = (peerName[0] || "U").toUpperCase();
+            let appliedHeaderDp = "";
+    function updateHeader() {
+      const nameEl = document.getElementById("peerName");
+      if (nameEl && nameEl.innerText !== peerName) nameEl.innerText = peerName;
+      const av = document.getElementById("peerAvatar");
+      if (!av) return;
+      if (peerDp) {
+        if (appliedHeaderDp !== peerDp) {
+          appliedHeaderDp = peerDp;
+          av.innerHTML = `<img src="${peerDp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+        }
+      } else if (appliedHeaderDp !== "TEXT") {
+        appliedHeaderDp = "TEXT";
+        av.innerText = (peerName[0] || "U").toUpperCase();
+      }
     }
     updateHeader();
+    
 
     function openPeerDp() {
       if (!peerDp) return;
