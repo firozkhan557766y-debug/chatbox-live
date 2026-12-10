@@ -478,24 +478,36 @@
         const msgObj = allMsgs.find(x => String(x.id) === String(id));
         if (!msgObj) return;
 
-        let pressTimer = null, startX = 0, moved = false;
+                let pressTimer = null, startX = 0, startY = 0, moved = false;
         row.addEventListener("touchstart", e => {
-          moved = false; startX = e.touches[0].clientX;
-          pressTimer = setTimeout(() => { if (!moved) openLongPressMenu(msgObj); }, 460);
+          moved = false;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          pressTimer = setTimeout(() => { if (!moved) openLongPressMenu(msgObj); }, 480);
         }, { passive: true });
 
         row.addEventListener("touchmove", e => {
           const dx = e.touches[0].clientX - startX;
-          if (Math.abs(dx) > 10) { moved = true; clearTimeout(pressTimer); }
-          if (dx > 15 && dx < 85) row.style.transform = `translateX(${dx}px)`;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+            moved = true;
+            clearTimeout(pressTimer);
+          }
+          if (dx > 28 && Math.abs(dx) > Math.abs(dy) * 1.8 && dx < 130) {
+            row.style.transform = `translateX(${dx - 20}px)`;
+          }
         }, { passive: true });
 
         row.addEventListener("touchend", e => {
           clearTimeout(pressTimer);
           const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
           row.style.transform = "translateX(0)";
-          if (dx > 55) startReply(msgObj);
+          if (dx > 110 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+            startReply(msgObj);
+          }
         });
+        
 
         row.addEventListener("contextmenu", e => { e.preventDefault(); openLongPressMenu(msgObj); });
       });
@@ -738,6 +750,9 @@
           shell.style.height = window.visualViewport.height + "px";
           shell.style.top = window.visualViewport.offsetTop + "px";
         }
+                const area = document.getElementById("chatArea");
+        if (area) area.scrollTop = area.scrollHeight;
+        
         window.scrollTo(0, 0);
       };
       window.visualViewport.addEventListener("resize", syncViewport);
