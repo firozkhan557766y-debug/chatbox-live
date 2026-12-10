@@ -433,6 +433,34 @@ app.post("/api/watch_sync", (req, res) => {
   }
   res.json({ ok: true, state: watchRooms.get(room) || null });
 });
+app.post("/api/mark_seen", (req, res) => {
+  const fromU = String((req.body && req.body.from) || "").toLowerCase().replace(/^@+/, "");
+  const toU = String((req.body && req.body.to) || "").toLowerCase().replace(/^@+/, "");
+  let updated = false;
+  const nowTs = Date.now();
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  if (Array.isArray(global.liveMessages)) {
+    global.liveMessages.forEach(m => {
+      const mf = String(m.from || "").toLowerCase().replace(/^@+/, "");
+      const mt = String(m.to || "").toLowerCase().replace(/^@+/, "");
+      if (mf === fromU && mt === toU && !m.seen) {
+        m.seen = true;
+        m.seenAt = nowTs;
+        m.seenTime = nowStr;
+        updated = true;
+      }
+    });
+  }
+
+  if (updated) {
+    if (typeof writeJson === "function" && typeof MSGS_FILE !== "undefined") {
+      writeJson(MSGS_FILE, global.liveMessages);
+    }
+    io.emit("seen", { from: fromU, to: toU, seenAt: nowTs, seenTime: nowStr });
+  }
+  res.json({ ok: true, updated });
+});
 
 // === 6. SOCKET.IO LIVE RELAY ===
 io.on("connection", (socket) => {
