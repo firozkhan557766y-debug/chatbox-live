@@ -226,30 +226,29 @@ app.post("/api/quick_register", (req, res) => {
 app.post("/api/update_profile", (req, res) => {
   const { phone, username, user, name, about, dp } = req.body || {};
   const qUser = String(username || user || "").trim().toLowerCase().replace(/^@+/, "");
-  const qPhone = String(phone || "").trim();
-  const qDigits = qPhone.replace(/\D/g, "").slice(-10);
+  const qName = String(name || "").trim().toLowerCase();
+  const qDigits = String(phone || "").replace(/\D/g, "").slice(-10);
 
-  let targetKey = null;
-  if (qUser && global.liveUsers[qUser]) targetKey = qUser;
-  else if (qPhone && global.liveUsers[qPhone]) targetKey = qPhone;
-  else {
-    targetKey = Object.keys(global.liveUsers || {}).find(k => {
-      const u = global.liveUsers[k];
-      const uName = String(u.username || u.user || k).toLowerCase().replace(/^@+/, "");
-      const uDigits = String(u.phone || "").replace(/\D/g, "").slice(-10);
-      return (qUser && uName === qUser) || (qDigits.length === 10 && uDigits === qDigits);
-    });
-  }
+  let updated = false;
+  Object.keys(global.liveUsers || {}).forEach(k => {
+    const u = global.liveUsers[k];
+    const uName = String(u.username || u.user || k).toLowerCase().replace(/^@+/, "");
+    const fName = String(u.name || "").trim().toLowerCase();
+    const uDigits = String(u.phone || "").replace(/\D/g, "").slice(-10);
 
-  if (targetKey && global.liveUsers[targetKey]) {
-    if (name) global.liveUsers[targetKey].name = name;
-    if (about) global.liveUsers[targetKey].about = about;
-    if (dp) global.liveUsers[targetKey].dp = dp;
-    if (qPhone) global.liveUsers[targetKey].phone = qPhone;
-    writeJson(USERS_FILE, global.liveUsers);
-  }
+    if ((qUser && uName === qUser) || (qName && fName === qName) || (qDigits.length === 10 && uDigits === qDigits)) {
+      if (name) u.name = name;
+      if (about) u.about = about;
+      if (dp) u.dp = dp;
+      if (phone) u.phone = phone;
+      updated = true;
+    }
+  });
+
+  if (updated) writeJson(USERS_FILE, global.liveUsers);
   res.json({ ok: true });
 });
+
 
 app.get("/api/all_users", (req, res) => {
   res.json({ ok: true, users: Object.values(global.liveUsers || {}) });
