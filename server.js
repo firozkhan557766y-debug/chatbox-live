@@ -224,12 +224,28 @@ app.post("/api/quick_register", (req, res) => {
 });
 
 app.post("/api/update_profile", (req, res) => {
-  const { phone, username, name, about, dp } = req.body || {};
-  const cleanId = String(phone || username || "").replace(/^\+/, "").trim();
-  if (cleanId && global.liveUsers[cleanId]) {
-    if (name) global.liveUsers[cleanId].name = name;
-    if (about) global.liveUsers[cleanId].about = about;
-    if (dp) global.liveUsers[cleanId].dp = dp;
+  const { phone, username, user, name, about, dp } = req.body || {};
+  const qUser = String(username || user || "").trim().toLowerCase().replace(/^@+/, "");
+  const qPhone = String(phone || "").trim();
+  const qDigits = qPhone.replace(/\D/g, "").slice(-10);
+
+  let targetKey = null;
+  if (qUser && global.liveUsers[qUser]) targetKey = qUser;
+  else if (qPhone && global.liveUsers[qPhone]) targetKey = qPhone;
+  else {
+    targetKey = Object.keys(global.liveUsers || {}).find(k => {
+      const u = global.liveUsers[k];
+      const uName = String(u.username || u.user || k).toLowerCase().replace(/^@+/, "");
+      const uDigits = String(u.phone || "").replace(/\D/g, "").slice(-10);
+      return (qUser && uName === qUser) || (qDigits.length === 10 && uDigits === qDigits);
+    });
+  }
+
+  if (targetKey && global.liveUsers[targetKey]) {
+    if (name) global.liveUsers[targetKey].name = name;
+    if (about) global.liveUsers[targetKey].about = about;
+    if (dp) global.liveUsers[targetKey].dp = dp;
+    if (qPhone) global.liveUsers[targetKey].phone = qPhone;
     writeJson(USERS_FILE, global.liveUsers);
   }
   res.json({ ok: true });
