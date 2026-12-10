@@ -455,7 +455,7 @@
         }
         if (m.text) bodyHtml += `<div>${escapeHtml(m.text)}</div>`;
 
-        const reacts = m.reactions ? Object.values(m.reactions) : [];
+        
                 const reacts = m.reactions ? Object.values(m.reactions) : [];
         const hasMyReact = m.reactions && m.reactions[myUser];
         const reactHtml = reacts.length
