@@ -440,15 +440,15 @@
         const senderLabel = mine ? "You" : (m.senderName || peerName);
 
         let bodyHtml = "";
-        if (m.replyTo) {
-          bodyHtml += `<div class="rep-quote"><b>${escapeHtml(m.replyTo.sender)}</b>${escapeHtml(m.replyTo.text)}</div>`;
+                if (m.replyTo) {
+          const rid = escapeHtml(m.replyTo.id || "");
+          const rtxt = escapeHtml(m.replyTo.text || "");
+          bodyHtml += `<div class="rep-quote" onclick="event.stopPropagation();scrollToOriginalMsg('${rid}', this.querySelector('span').innerText)" style="cursor:pointer;"><b>${escapeHtml(m.replyTo.sender)}</b><span>${rtxt}</span></div>`;
         }
         if (m.type === "image" && m.media) {
-                  if (m.type === "image" && m.media) {
-          bodyHtml += `<img src="${m.media}" onclick="document.getElementById('viewerImg').src=this.src;document.getElementById('photoViewer').style.display='flex';" style="max-width:220px;border-radius:14px;display:block;cursor:pointer;" />`;
-                  }
+          bodyHtml += `<img src="${m.media}" onclick="openPhotoModal(this.src)" style="max-width:220px;border-radius:14px;display:block;cursor:pointer;" />`;
+                } else if (m.type === "video" && m.media) {
           
-        } else if (m.type === "video" && m.media) {
           bodyHtml += `<video src="${m.media}" controls style="max-width:230px;border-radius:14px;display:block;"></video>`;
         } else if (m.type === "audio" && m.media) {
           bodyHtml += `<audio src="${m.media}" controls style="max-width:215px;height:34px;"></audio>`;
@@ -565,15 +565,31 @@
       triggerSingularityDelete(targetId, mode);
     }
 
-    function startReply(msgObj) {
+        function startReply(msgObj) {
       const sender = String(msgObj.from || "").toLowerCase() === myUser ? myName : peerName;
       const txt = msgObj.text || (msgObj.type === "image" ? "Photo" : msgObj.type === "video" ? "Video" : "Voice Note");
-      replyState = { sender, text: txt };
+      replyState = { id: msgObj.id, sender, text: txt };
       document.getElementById("replyWho").innerText = "Replying to " + sender;
       document.getElementById("replyPreview").innerText = txt;
       document.getElementById("replyBar").style.display = "flex";
       document.getElementById("waInput").focus();
     }
+        function scrollToOriginalMsg(targetId, fallbackText) {
+      let targetEl = targetId ? document.querySelector(`.entry[data-id="${targetId}"]`) : null;
+      if (!targetEl && fallbackText) {
+        const found = allMsgs.find(x => isForThisChat(x) && String(x.text || "").trim() === String(fallbackText).trim());
+        if (found) targetEl = document.querySelector(`.entry[data-id="${found.id}"]`);
+      }
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        const card = targetEl.querySelector(".note-card");
+        if (card) {
+          card.style.boxShadow = "0 0 0 3px #0284c7, 0 12px 28px rgba(2,132,199,0.35)";
+          setTimeout(() => { card.style.boxShadow = ""; }, 1300);
+        }
+      }
+                                   }
+    
 
     function cancelReply() { replyState = null; document.getElementById("replyBar").style.display = "none"; }
 
