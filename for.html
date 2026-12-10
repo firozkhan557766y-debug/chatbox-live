@@ -752,6 +752,13 @@
       if (isForThisChat(m) && !allMsgs.some(x => String(x.id) === String(m.id))) {
         allMsgs.push(m);
         renderMessages();
+                if (String(m.from || "").toLowerCase().replace(/^@+/, "") === peerUser) {
+          fetch("/api/mark_seen", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ from: peerUser, to: myUser })
+          }).catch(() => {});
+    }
+    
       }
     });
     socket.on("react_msg", d => {
