@@ -375,16 +375,17 @@
           }
         });
 
-        const findPeer = (idOrName) => {
+                const findPeer = (idOrName) => {
           const q = norm(idOrName);
           const d = digits(idOrName);
           if (!q && d.length < 8) return null;
           return users.find(u => {
-            const keys = [u.username, u.user, u.phone].map(norm);
+            const keys = [u.username, u.user, u.phone, u.name].map(norm);
             const dKeys = [u.username, u.user, u.phone].map(digits);
             return (q && keys.includes(q)) || (d.length >= 8 && dKeys.includes(d));
           }) || null;
         };
+        
 
         const map = {};
         chatItems.forEach(r => {
