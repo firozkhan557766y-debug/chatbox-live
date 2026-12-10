@@ -133,7 +133,25 @@
         }
     
     .entry.in .note-card { background: #ffffff; color: #0f172a; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12); }
-    .entry.out .note-card { background: linear-gradient(135deg, #e1f5fc 0%, #c8ecfa 100%); color: #0f172a; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); }
+        .entry.in .note-card {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+    .entry.out .note-card {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.34);
+    }
+    .entry.out .note-card.seen-prism {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      border-bottom: 3px solid #ffffff;
+      box-shadow: 0 12px 28px rgba(3, 105, 161, 0.42);
+    }
+        .entry.out .rep-quote { background: rgba(255, 255, 255, 0.18); border-left-color: #ffffff; color: #f0f9ff; }
+    .entry.out .rep-quote b { color: #ffffff; }
+    
     .entry.selected .note-card { outline: 2.5px solid #0284c7; }
 
     /* Chosen Seen Style: Prism Border-Beam Sweep */
