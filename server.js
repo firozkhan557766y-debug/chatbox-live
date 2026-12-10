@@ -1,165 +1,79 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
-const fs = require("fs");
 const path = require("path");
+const fs = require("fs");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" }, maxHttpBufferSize: 15e6 });
+const io = new Server(server, {
+  cors: { origin: "*" },
+  maxHttpBufferSize: 25 * 1024 * 1024
+});
 
-app.use(express.json({ limit: "15mb" }));
-app.use(express.urlencoded({ extended: true, limit: "15mb" }));
-const uploadsDir = path.join(__dirname, "uploads");
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
-app.use("/uploads", express.static(uploadsDir));
+app.use(express.json({ limit: "25mb" }));
+app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(express.static(__dirname));
 
-app.post("/api/upload_media", (req, res) => {
-  try {
-    const { dataUrl } = req.body || {};
-    if (!dataUrl || typeof dataUrl !== "string") return res.json({ ok: false });
-    const match = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
-    if (!match) return res.json({ ok: false });
-    const ext = match[1] === "jpeg" ? "jpg" : match[1];
-    const fileName = "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "." + ext;
-        const buf = Buffer.from(match[2], "base64");
-    fs.writeFileSync(path.join(uploadsDir, fileName), buf);
-    const kb = buf.length / 1024;
-    const sizeText = kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(kb)) + " KB";
-    res.json({ ok: true, url: "/uploads/" + fileName, size: sizeText });
-    
-  } catch (e) {
-    res.json({ ok: false });
-  }
-});
-const emailOtpStore = new Map();
-
-app.post("/api/send_email_otp", (req, res) => {
-  const email = String((req.body && req.body.email) || "").trim().toLowerCase();
-  if (!email || !email.includes("@")) return res.json({ ok: false, msg: "Valid email required" });
-
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
-  emailOtpStore.set(email, { otp, expires: Date.now() + 10 * 60 * 1000 });
-  return res.json({ ok: true, demoOtp: otp });
-});
-
-
-app.post("/api/verify_email_otp", (req, res) => {
-  const email = String((req.body && req.body.email) || "").trim().toLowerCase();
-  const otp = String((req.body && req.body.otp) || "").trim();
-  const record = emailOtpStore.get(email);
-  if (!record) return res.json({ ok: false, msg: "Tap Send OTP first." });
-  if (Date.now() > record.expires) {
-    emailOtpStore.delete(email);
-    return res.json({ ok: false, msg: "OTP expired. Send again." });
-  }
-  if (record.otp !== otp) return res.json({ ok: false, msg: "Wrong 6-digit OTP!" });
-  emailOtpStore.delete(email);
-  res.json({ ok: true });
-});
-
+// === JSON STORAGE HELPERS ===
 const USERS_FILE = path.join(__dirname, "users.json");
 const MSGS_FILE = path.join(__dirname, "messages.json");
+const STATUS_FILE = path.join(__dirname, "statuses.json");
+const HISAB_FILE = path.join(__dirname, "hisab.json");
 
 function readJson(file, fallback) {
   try {
-    if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8") || "null") || fallback;
+    if (fs.existsSync(file)) {
+      return JSON.parse(fs.readFileSync(file, "utf8"));
+    }
   } catch (e) {}
   return fallback;
 }
+
 function writeJson(file, data) {
-  try { fs.writeFileSync(file, JSON.stringify(data, null, 2)); } catch (e) {}
+  try {
+    fs.writeFileSync(file, JSON.stringify(data));
+  } catch (e) {}
 }
 
 global.liveUsers = readJson(USERS_FILE, {});
-global.chatBoxStore = readJson(MSGS_FILE, []);
-global.blockedMap = {};
-// Auto-inject socket.io, app_global.js & live_call.js into every HTML page
-app.use((req, res, next) => {
-  if (req.method === "GET" && (req.path === "/" || req.path.endsWith(".html"))) {
-    const file = req.path === "/" ? "index.html" : req.path.slice(1);
-    const fullPath = path.join(__dirname, file);
-    if (fs.existsSync(fullPath)) {
-      let html = fs.readFileSync(fullPath, "utf8");
-      const inject = `\n<script src="/socket.io/socket.io.js"></script>\n<script src="/live_call.js"></script>\n</body>`;
-      if (html.includes("</body>") && !html.includes("live_call.js")) {
-        html = html.replace("</body>", inject);
-      }
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return res.send(html);
-    }
-  }
-  next();
-});
+global.liveMessages = readJson(MSGS_FILE, []);
+global.liveStatuses = readJson(STATUS_FILE, []);
+global.hisabRooms = readJson(HISAB_FILE, {});
+const sosRooms = new Map();
+const watchRooms = new Map();
 
-app.use(express.static(__dirname));
-
-// === 1. SMART AI ENDPOINT ===
-app.post("/api/ask_ai", async (req, res) => {
-  try {
-    const prompt = String((req.body && req.body.prompt) || "").trim();
-    if (!prompt) return res.json({ ok: true, reply: "Please ask something!" });
-
-    const k1 = "sk-or-v1-c254580b5782e209ac2b7f940f8a4b172";
-    const k2 = "daab5453d50ab11eba9f02d7c2974de";
-    const apiKey = String(process.env.OPENROUTER_API_KEY || (k1 + k2)).trim();
-
-    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + apiKey,
-        "HTTP-Referer": "https://railway.app",
-        "X-Title": "ChatBox"
-      },
-      body: JSON.stringify({
-        model: "openrouter/free",
-        messages: [
-          { role: "system", content: "You are Meta-style Smart AI inside ChatBox app. Reply naturally, warmly, and concisely in the exact language/style (Hindi, Hinglish, or English) the user speaks." },
-          { role: "user", content: prompt }
-        ]
-      })
-    });
-
-    const raw = await r.text();
-    let data = {};
-    try { data = JSON.parse(raw); } catch (e) { return res.json({ ok: true, reply: "API status " + r.status + ": " + raw.slice(0, 80) }); }
-    const msg = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
-    const reply = (msg.content || msg.reasoning || (data.error && data.error.message) || "Please try again.").trim();
-    return res.json({ ok: true, reply });
-  } catch (e) {
-    return res.json({ ok: true, reply: "Error: " + e.message });
-  }
-});
-
-// === 2. OTP, SIGNUP, LOGIN & USER DIRECTORY APIs ===
+// === 1. SIGN UP, PASSWORD LOGIN & PROFILE SYNC ===
 app.post("/api/register", (req, res) => {
-  const { name, username, phone, password } = req.body || {};
+  const { name, username, phone, password, privateCode, chatCode } = req.body || {};
   const cleanName = String(name || "").trim();
   const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
   const cleanPhone = String(phone || "").trim();
   const cleanPass = String(password || "").trim();
 
   if (!cleanName || !cleanUser || !cleanPhone || cleanPass.length < 4) {
-    return res.json({ ok: false, msg: "Fill all fields (password min 4 chars)." });
+    return res.json({ ok: false, msg: "Fill Name, Username, 10-digit Mobile & Password (min 4 chars)." });
   }
 
   const all = Object.values(global.liveUsers || {});
-  const nameTaken = all.some(u => String(u.name || "").trim().toLowerCase() === cleanName.toLowerCase());
-  if (nameTaken) {
-    return res.json({ ok: false, msg: "This Full Name is already registered! Use another name." });
+  if (all.some(u => String(u.name || "").trim().toLowerCase() === cleanName.toLowerCase())) {
+    return res.json({ ok: false, msg: "This Full Name is already registered! Choose another name." });
+  }
+  if (all.some(u => String(u.username || u.user || "").trim().toLowerCase() === cleanUser) || global.liveUsers[cleanUser]) {
+    return res.json({ ok: false, msg: "This @username is already taken! Try another." });
   }
 
-  const userTaken = all.some(u => String(u.username || u.user || "").trim().toLowerCase() === cleanUser) || Boolean(global.liveUsers[cleanUser]);
-  if (userTaken) {
-    return res.json({ ok: false, msg: "This @handle is already taken! Choose another." });
+  const phoneDigits = cleanPhone.replace(/\D/g, "").slice(-10);
+  if (phoneDigits.length !== 10) {
+    return res.json({ ok: false, msg: "Mobile number must be exactly 10 digits." });
   }
-
-  const phoneDigits = cleanPhone.replace(/[^0-9]/g, "").slice(-10);
-  const phoneTaken = all.some(u => String(u.phone || "").replace(/[^0-9]/g, "").slice(-10) === phoneDigits);
-  if (phoneTaken) {
+  if (all.some(u => String(u.phone || "").replace(/\D/g, "").slice(-10) === phoneDigits)) {
     return res.json({ ok: false, msg: "Mobile number already registered! Use Password Login." });
+  }
+
+  let code = String(privateCode || chatCode || "").trim();
+  if (!code || code === "CB-000000") {
+    code = "CB-" + Math.floor(100000 + Math.random() * 900000);
   }
 
   const newUser = {
@@ -171,56 +85,49 @@ app.post("/api/register", (req, res) => {
     dp: "",
     about: "Hey there! I am using ChatBox.",
     online: true,
-    privateCode: "CB-" + Math.floor(100000 + Math.random() * 900000)
+    lastSeen: Date.now(),
+    privateCode: code,
+    chatCode: code
   };
+
   global.liveUsers[cleanUser] = newUser;
   writeJson(USERS_FILE, global.liveUsers);
   res.json({ ok: true, user: newUser });
 });
 
 app.post("/api/login", (req, res) => {
-  const rawId = String((req.body && (req.body.user || req.body.username)) || "").trim().toLowerCase().replace(/^@+/, "");
+  const rawId = String((req.body && (req.body.user || req.body.username || req.body.phone)) || "").trim().toLowerCase().replace(/^@+/, "");
   const rawPass = String((req.body && req.body.password) || "").trim();
-  if (!rawId || !rawPass) return res.json({ ok: false, msg: "Enter ID and password." });
 
-  const idDigits = rawId.replace(/[^0-9]/g, "").slice(-10);
+  if (!rawId || !rawPass) {
+    return res.json({ ok: false, msg: "Enter Username, Name or Mobile and Password." });
+  }
+
+  const idDigits = rawId.replace(/\D/g, "").slice(-10);
   const found = Object.values(global.liveUsers || {}).find(u => {
     const uName = String(u.username || u.user || "").trim().toLowerCase();
     const fName = String(u.name || "").trim().toLowerCase();
-    const pDigits = String(u.phone || "").replace(/[^0-9]/g, "").slice(-10);
+    const pDigits = String(u.phone || "").replace(/\D/g, "").slice(-10);
     return uName === rawId || fName === rawId || (idDigits.length === 10 && pDigits === idDigits);
   });
 
-  if (!found) return res.json({ ok: false, msg: "Account not found! Create a new account first." });
+  if (!found) {
+    return res.json({ ok: false, msg: "Account not found! Please create an account first." });
+  }
   if (found.password && String(found.password) !== rawPass) {
-    return res.json({ ok: false, msg: "Incorrect password! Try again." });
+    return res.json({ ok: false, msg: "Wrong password! Please try again." });
   }
-  if (!found.password) {
-    found.password = rawPass;
-    writeJson(USERS_FILE, global.liveUsers);
+  if (!found.password) found.password = rawPass;
+  if (!found.privateCode || found.privateCode === "CB-000000") {
+    const fresh = "CB-" + Math.floor(100000 + Math.random() * 900000);
+    found.privateCode = fresh;
+    found.chatCode = fresh;
   }
-  res.json({ ok: true, user: found });
-});
 
-app.post("/api/quick_register", (req, res) => {
-    const { id, name, phone, dp, about, privateCode } = req.body || {};
-  
-  const cleanId = String(id || phone || "").replace(/^\+/, "").trim();
-  if (!cleanId) return res.json({ ok: false });
-  global.liveUsers[cleanId] = {
-    ...(global.liveUsers[cleanId] || {}),
-    username: cleanId,
-    user: cleanId,
-    phone: cleanId,
-    name: String(name || cleanId).trim(),
-    dp: dp || (global.liveUsers[cleanId] && global.liveUsers[cleanId].dp) || "",
-    about: about || (global.liveUsers[cleanId] && global.liveUsers[cleanId].about) || "Hey there! I am using ChatBox.",
-     online: true,
- privateCode: privateCode ? String(privateCode).toUpperCase().trim() : (global.liveUsers[cleanId] && global.liveUsers[cleanId].privateCode) || ("CB-" + Math.floor(100000 + Math.random() * 900000))
-};
-  
+  found.online = true;
+  found.lastSeen = Date.now();
   writeJson(USERS_FILE, global.liveUsers);
-  res.json({ ok: true, user: global.liveUsers[cleanId] });
+  res.json({ ok: true, user: found });
 });
 
 app.post("/api/update_profile", (req, res) => {
@@ -229,7 +136,7 @@ app.post("/api/update_profile", (req, res) => {
   const qName = String(name || "").trim().toLowerCase();
   const qDigits = String(phone || "").replace(/\D/g, "").slice(-10);
 
-  let updated = false;
+  let updatedUser = null;
   Object.keys(global.liveUsers || {}).forEach(k => {
     const u = global.liveUsers[k];
     const uName = String(u.username || u.user || k).toLowerCase().replace(/^@+/, "");
@@ -239,145 +146,150 @@ app.post("/api/update_profile", (req, res) => {
     if ((qUser && uName === qUser) || (qName && fName === qName) || (qDigits.length === 10 && uDigits === qDigits)) {
       if (name) u.name = name;
       if (about) u.about = about;
-      if (dp) u.dp = dp;
+      if (dp !== undefined && dp !== null && dp !== "") u.dp = dp;
       if (phone) u.phone = phone;
-      updated = true;
+      u.online = true;
+      u.lastSeen = Date.now();
+      updatedUser = u;
     }
   });
 
-  if (!updated && (qUser || qDigits.length === 10)) {
+  if (!updatedUser && (qUser || qDigits.length === 10)) {
     const newKey = qUser || qDigits;
-    global.liveUsers[newKey] = {
+    const fresh = "CB-" + Math.floor(100000 + Math.random() * 900000);
+    updatedUser = {
       username: qUser || newKey,
       user: qUser || newKey,
       phone: phone || "",
       name: name || qUser || "User",
       dp: dp || "",
       about: about || "Hey there! I am using ChatBox.",
-      online: true
+      online: true,
+      lastSeen: Date.now(),
+      privateCode: fresh,
+      chatCode: fresh
     };
+    global.liveUsers[newKey] = updatedUser;
   }
 
   writeJson(USERS_FILE, global.liveUsers);
-  res.json({ ok: true });
+  if (updatedUser) {
+    io.emit("profile_updated", {
+      username: updatedUser.username || updatedUser.user,
+      name: updatedUser.name,
+      phone: updatedUser.phone,
+      dp: updatedUser.dp || "",
+      about: updatedUser.about || ""
+    });
+  }
+  res.json({ ok: true, user: updatedUser });
 });
-
-
+  
 
 app.get("/api/all_users", (req, res) => {
-  res.json({ ok: true, users: Object.values(global.liveUsers || {}) });
+  const list = Object.values(global.liveUsers || {}).map(u => ({
+    username: u.username || u.user,
+    user: u.user || u.username,
+    name: u.name,
+    phone: u.phone,
+    dp: u.dp || "",
+    about: u.about || "",
+    online: Boolean(u.online),
+    lastSeen: u.lastSeen || Date.now(),
+    privateCode: u.privateCode || u.chatCode || ""
+  }));
+  res.json({ ok: true, users: list });
 });
 
-// Real Block / Unblock API
-app.post("/api/toggle_block", (req, res) => {
-  const me = String(req.body.me || "").replace(/\D/g, "");
-  const peer = String(req.body.peer || "").replace(/\D/g, "");
-  const block = Boolean(req.body.block);
-  if (me && peer) {
-    global.blockedMap[me] = global.blockedMap[me] || {};
-    global.blockedMap[me][peer] = block;
+app.post("/api/lookup_code", (req, res) => {
+  const code = String((req.body && req.body.code) || "").trim().toUpperCase();
+  if (!code) return res.json({ ok: false, msg: "Enter a valid ChatBox Code." });
+
+  const found = Object.values(global.liveUsers || {}).find(u => {
+    const c1 = String(u.privateCode || "").trim().toUpperCase();
+    const c2 = String(u.chatCode || "").trim().toUpperCase();
+    return c1 === code || c2 === code;
+  });
+
+  if (!found) return res.json({ ok: false, msg: "Invalid ChatBox Code! User not found." });
+  res.json({
+    ok: true,
+    user: {
+      username: found.username || found.user,
+      name: found.name,
+      phone: found.phone,
+      dp: found.dp || "",
+      about: found.about || "",
+      privateCode: found.privateCode || found.chatCode
+    }
+  });
+});
+
+// === 2. REAL-TIME MESSAGES & GROUPS ===
+app.post("/api/send_msg", (req, res) => {
+  const msg = req.body || {};
+  if (!msg.id) msg.id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  if (!msg.ts) msg.ts = Date.now();
+  global.liveMessages.push(msg);
+  if (global.liveMessages.length > 2500) {
+    global.liveMessages = global.liveMessages.slice(-2500);
   }
-  res.json({ ok: true, blocked: block });
+  writeJson(MSGS_FILE, global.liveMessages);
+  io.emit("new_msg", msg);
+  res.json({ ok: true, msg });
 });
 
-// Push & Pull Messages + Delete for Everyone + Blue Ticks
-try { global.httpMessages = global.httpMessages || JSON.parse(fs.readFileSync(path.join(__dirname, "messages.json"), "utf8") || "[]"); } catch (e) { global.httpMessages = []; }
-function saveMsgs(l) { try { fs.writeFileSync(path.join(__dirname, "messages.json"), JSON.stringify((l || []).slice(-500), null, 2)); } catch (e) {} }
+app.get("/api/get_msgs", (req, res) => {
+  res.json({ ok: true, messages: global.liveMessages || [] });
+});
 
-function resolveUserAliases(idOrName) {
-  const q = String(idOrName || "").toLowerCase().replace(/^@/, "").trim();
-  const d = q.replace(/\D/g, "");
-  const set = new Set([q, d].filter(Boolean));
-  Object.values(global.liveUsers || {}).forEach((u) => {
-    const keys = [u.username, u.user, u.phone, u.name].map((v) => String(v || "").toLowerCase().replace(/^@/, "").trim()).filter(Boolean);
-    const dKeys = [u.username, u.user, u.phone].map((v) => String(v || "").replace(/\D/g, "")).filter(Boolean);
-    if ((q && keys.includes(q)) || (d && d.length >= 6 && dKeys.includes(d))) {
-      keys.forEach((k) => set.add(k));
-      dKeys.forEach((k) => set.add(k));
-    }
-  });
-  return [...set];
-}
-app.post("/api/mark_seen", (req, res) => {
-  const reader = String((req.body && req.body.reader) || "").trim().toLowerCase();
-  const sender = String((req.body && req.body.sender) || "").trim().toLowerCase();
-  if (!reader || !sender) return res.json({ ok: false });
-
-  const readerAliases = resolveUserAliases(reader);
-  const senderAliases = resolveUserAliases(sender);
-  let changed = false;
-
-  (global.httpMessages || []).forEach((m) => {
-    const f = String(m.from || "").toLowerCase();
-    const t = String(m.to || "").toLowerCase();
-    if (senderAliases.includes(f) && readerAliases.includes(t) && !m.seen) {
-      m.seen = true;
-      changed = true;
-    }
-  });
-
-  if (changed) saveMsgs(global.httpMessages);
+app.post("/api/delete_msg", (req, res) => {
+  const id = String((req.body && req.body.id) || "");
+  if (id) {
+    global.liveMessages = (global.liveMessages || []).filter(m => String(m.id) !== id);
+    writeJson(MSGS_FILE, global.liveMessages);
+    io.emit("del_msg", { id });
+  }
   res.json({ ok: true });
 });
-const watchRooms = new Map();
 
-app.post("/api/watch_sync", (req, res) => {
-  const room = String((req.body && req.body.room) || "").trim().toUpperCase();
-  if (!room) return res.json({ ok: false });
+// === 3. STATUS / UPDATES ===
+app.post("/api/status_sync", (req, res) => {
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  global.liveStatuses = (global.liveStatuses || []).filter(s => Number(s.ts || 0) > cutoff);
 
-  let state = watchRooms.get(room) || { videoId: "jfKfPfyJRdk", playing: true, time: 0, updatedAt: Date.now(), chats: [] };
-
-  if (req.body.action === "update") {
-    if (req.body.videoId) state.videoId = String(req.body.videoId).trim();
-    if (typeof req.body.playing === "boolean") state.playing = req.body.playing;
-    if (typeof req.body.time === "number") state.time = req.body.time;
-    state.updatedAt = Date.now();
-    watchRooms.set(room, state);
-  } else if (req.body.action === "chat" && req.body.text) {
-    state.chats.push({
-      id: Date.now() + Math.random(),
-      user: String(req.body.user || "Guest"),
-      text: String(req.body.text).slice(0, 200)
-    });
-    if (state.chats.length > 40) state.chats.shift();
-    watchRooms.set(room, state);
+  if (req.body && req.body.action === "add" && req.body.status) {
+    global.liveStatuses.unshift(req.body.status);
+    writeJson(STATUS_FILE, global.liveStatuses);
   }
-
-  res.json({ ok: true, state });
+  res.json({ ok: true, statuses: global.liveStatuses });
 });
-const hisabFile = path.join(__dirname, "hisab.json");
-global.hisabRooms = (() => {
-  try { return JSON.parse(fs.readFileSync(hisabFile, "utf8")); } catch (e) { return {}; }
-})();
-function saveHisab() {
-  try { fs.writeFileSync(hisabFile, JSON.stringify(global.hisabRooms)); } catch (e) {}
-}
 
+// === 4. SMART HUB: 15-MEMBER MULTI-SIGN HISAB & SOS ===
 app.post("/api/hisab_sync", (req, res) => {
   const room = String((req.body && req.body.room) || "").trim().toUpperCase();
   const me = String((req.body && req.body.user) || "").trim();
   if (!room) return res.json({ ok: false });
 
   if (!global.hisabRooms[room] || Array.isArray(global.hisabRooms[room])) {
-    const oldList = Array.isArray(global.hisabRooms[room]) ? global.hisabRooms[room] : [];
-    global.hisabRooms[room] = { currency: "AED", members: [], entries: oldList };
+    global.hisabRooms[room] = { currency: "AED", members: [], entries: [] };
   }
   const rData = global.hisabRooms[room];
 
   if (me && !rData.members.includes(me)) {
     if (rData.members.length >= 15) {
-      return res.json({ ok: false, msg: "Maximum 15 members allowed in one Hisab room!" });
+      return res.json({ ok: false, msg: "Maximum 15 members allowed!" });
     }
     rData.members.push(me);
-    saveHisab();
+    writeJson(HISAB_FILE, global.hisabRooms);
   }
 
   if (req.body.action === "currency" && req.body.currency) {
     rData.currency = String(req.body.currency).toUpperCase().slice(0, 6);
-    saveHisab();
+    writeJson(HISAB_FILE, global.hisabRooms);
   } else if (req.body.action === "add") {
     const amount = Number(req.body.amount || 0);
-    const title = String(req.body.title || "Expense").slice(0, 60);
+        const title = String(req.body.title || "Expense").slice(0, 60);
     const photo = String(req.body.photo || "");
     if (amount > 0) {
       const entry = {
@@ -394,15 +306,14 @@ app.post("/api/hisab_sync", (req, res) => {
         date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
       };
       rData.entries.unshift(entry);
-      saveHisab();
+      writeJson(HISAB_FILE, global.hisabRooms);
       io.emit("hisab_alert", {
         room,
         entryId: entry.id,
         payer: entry.payer,
         title: entry.title,
         amount: entry.amount,
-        currency: entry.currency,
-        members: rData.members
+        currency: entry.currency
       });
     }
   } else if (req.body.action === "sign" && req.body.entryId && me) {
@@ -412,7 +323,7 @@ app.post("/api/hisab_sync", (req, res) => {
       if (!ent.signedBy.includes(me)) ent.signedBy.push(me);
       const reqList = (ent.requiredMembers && ent.requiredMembers.length) ? ent.requiredMembers : rData.members;
       ent.approved = reqList.every(m => ent.signedBy.includes(m));
-      saveHisab();
+      writeJson(HISAB_FILE, global.hisabRooms);
     }
   } else if (req.body.action === "settle") {
     rData.entries.unshift({
@@ -428,14 +339,12 @@ app.post("/api/hisab_sync", (req, res) => {
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
     });
-    saveHisab();
+    writeJson(HISAB_FILE, global.hisabRooms);
   }
 
   res.json({ ok: true, data: rData });
 });
 
-
-const sosRooms = new Map();
 app.post("/api/sos_sync", (req, res) => {
   const room = String((req.body && req.body.room) || "").trim().toUpperCase();
   if (!room) return res.json({ ok: false });
@@ -454,261 +363,38 @@ app.post("/api/sos_sync", (req, res) => {
   }
   res.json({ ok: true, sos: sosRooms.get(room) || null });
 });
-    
-const groupsFile = path.join(__dirname, "groups.json");
-global.liveGroups = (() => {
-  try { return JSON.parse(fs.readFileSync(groupsFile, "utf8")); } catch (e) { return []; }
-})();
-function saveGroups() {
-  try { fs.writeFileSync(groupsFile, JSON.stringify(global.liveGroups)); } catch (e) {}
-}
 
-app.post("/api/create_group", (req, res) => {
-  const name = String((req.body && req.body.name) || "").trim();
-  const creator = String((req.body && req.body.creator) || "").trim().toLowerCase();
-  const rawMembers = Array.isArray(req.body && req.body.members) ? req.body.members : [];
-  if (!name || !creator) return res.json({ ok: false, msg: "Group name required" });
-
-  const memberSet = new Set([creator, ...rawMembers.map(m => String(m || "").trim().toLowerCase()).filter(Boolean)]);
-  const grp = {
-    id: "grp_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900),
-    name,
-    creator,
-    members: [...memberSet],
-    createdAt: Date.now()
-  };
-  global.liveGroups.unshift(grp);
-  saveGroups();
-  res.json({ ok: true, group: grp });
-});
-
-app.get("/api/my_groups", (req, res) => {
-  const u = String(req.query.u || "").trim().toLowerCase();
-  if (!u) return res.json({ ok: true, groups: [] });
-  const aliases = resolveUserAliases(u);
-  const mine = (global.liveGroups || []).filter(g =>
-    Array.isArray(g.members) && g.members.some(m => aliases.includes(String(m).toLowerCase()))
-  );
-  res.json({ ok: true, groups: mine });
-});
-
-app.post("/api/push_msg", (req, res) => {
-  const { from, to, text, media, mediaType, reply, replyId, id, time, senderName } = req.body || {};
-  const f = String(from || "").toLowerCase().replace(/^@+/, "").trim();
-  const t = String(to || "").toLowerCase().replace(/^@+/, "").trim();
-  if (!f || !t) return res.json({ ok: false });
-
-  const msgObj = {
-    id: id || ("m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
-    from: f,
-    to: t,
-    senderName: senderName || f,
-    text: text || "",
-    media: media || "",
-    mediaType: mediaType || "",
-    reply: reply || "",
-    replyId: replyId || "",
-    time: time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    read: false,
-    ts: Date.now()
-  };
-  global.httpMessages.push(msgObj);
-  saveMsgs(global.httpMessages);
-
-  if (t.startsWith("grp_")) {
-    const grp = (global.liveGroups || []).find(g => g.id === t);
-    if (grp && Array.isArray(grp.members)) {
-      grp.members.forEach(mem => resolveUserAliases(mem).forEach(alias => io.to(alias).emit("chat_msg", msgObj)));
-    }
-  } else {
-    resolveUserAliases(t).forEach((alias) => io.to(alias).emit("chat_msg", msgObj));
+// === 5. WATCH PARTY SYNC ===
+app.post("/api/watch_sync", (req, res) => {
+  const room = String((req.body && req.body.room) || "").trim().toUpperCase();
+  if (!room) return res.json({ ok: false });
+  if (req.body.action === "set") {
+    watchRooms.set(room, { url: req.body.url || "", playing: Boolean(req.body.playing), time: Number(req.body.time || 0), ts: Date.now() });
   }
-  res.json({ ok: true, msg: msgObj });
+  res.json({ ok: true, state: watchRooms.get(room) || null });
 });
 
-app.get("/api/pull_msg", (req, res) => {
-  const u1 = String(req.query.u1 || req.query.me || "").toLowerCase().replace(/^@+/, "").trim();
-  const u2 = String(req.query.u2 || req.query.peer || "").toLowerCase().replace(/^@+/, "").trim();
-  if (!u1) return res.json({ ok: true, messages: [] });
-  const a1 = resolveUserAliases(u1);
-
-  if (u2 && u2.startsWith("grp_")) {
-    const list = global.httpMessages.filter(m => String(m.to || "").toLowerCase() === u2);
-    return res.json({ ok: true, messages: list });
-  }
-
-  const a2 = u2 ? resolveUserAliases(u2) : [];
-  const myGroupIds = new Set(
-    (global.liveGroups || [])
-      .filter(g => Array.isArray(g.members) && g.members.some(mem => a1.includes(String(mem).toLowerCase())))
-      .map(g => g.id)
-  );
-
-  const list = global.httpMessages.filter((m) => {
-    const mf = String(m.from || "").toLowerCase();
-    const mt = String(m.to || "").toLowerCase();
-    if (u2) return (a1.includes(mf) && a2.includes(mt)) || (a2.includes(mf) && a1.includes(mt));
-    return a1.includes(mf) || a1.includes(mt) || myGroupIds.has(mt);
-  });
-  res.json({ ok: true, messages: list });
-});
-
-app.post("/api/delete_everyone", (req, res) => {
-  const { id, ids } = req.body || {};
-  const targetIds = new Set([...(Array.isArray(ids) ? ids : []), ...(id ? [id] : [])].filter(Boolean));
-  (global.httpMessages || []).forEach((m) => {
-    if (targetIds.has(m.id)) {
-      m.deleted = true;
-      m.text = "";
-      m.media = "";
-      m.reply = "";
-    }
-  });
-  saveMsgs(global.httpMessages);
-  res.json({ ok: true });
-});
-                                                                     
-
-// Socket.IO Real-time Calls & Typing
+// === 6. SOCKET.IO LIVE RELAY ===
 io.on("connection", (socket) => {
-    socket.on("register_call_user", (uid) => {
-    if (uid) resolveUserAliases(uid).forEach((alias) => socket.join("call_" + alias));
-  });
-  socket.on("typing_status", (d) => {
-    socket.broadcast.emit("peer_typing", d);
-  });
-  socket.on("call_offer", (d) => {
-    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("incoming_call", d));
-  });
-  socket.on("call_answer", (d) => {
-    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("call_answered", d));
-  });
-  socket.on("call_ice", (d) => {
-    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("call_ice_candidate", d));
-  });
-  socket.on("call_end", (d) => {
-    if (d && d.to) resolveUserAliases(d.to).forEach((alias) => io.to("call_" + alias).emit("call_ended", d));
-  });
-  
-});
-// === LIVE STATUS (24-HOUR UPDATES) APIs ===
-global.liveStatuses = global.liveStatuses || [];
-
-app.post("/api/post_status", (req, res) => {
-  const { user, name, dp, type, text, bg, media, caption } = req.body || {};
-  const uid = String(user || "").toLowerCase().trim();
-  if (!uid) return res.json({ ok: false });
-  const item = {
-    id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    user: uid,
-    name: String(name || uid).trim(),
-    dp: dp || "",
-    type: type || "text",
-    text: text || "",
-    bg: bg || "#008069",
-    media: media || "",
-    caption: caption || "",
-    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    ts: Date.now(),
-    views: []
-  };
-  global.liveStatuses.unshift(item);
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  global.liveStatuses = global.liveStatuses.filter((s) => s.ts > cutoff);
-  res.json({ ok: true, status: item });
-});
-
-app.get("/api/all_statuses", (req, res) => {
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  global.liveStatuses = (global.liveStatuses || []).filter((s) => s.ts > cutoff);
-  res.json({ ok: true, statuses: global.liveStatuses });
-});
-
-app.post("/api/view_status", (req, res) => {
-  const { id, viewer, viewerName } = req.body || {};
-  const st = (global.liveStatuses || []).find((s) => s.id === id);
-  const vId = String(viewer || "").toLowerCase().trim();
-  if (st && vId && st.user !== vId) {
-    if (!st.views.some((v) => v.user === vId)) {
-      st.views.push({
-        user: vId,
-        name: viewerName || vId,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-    }
-  }
-  res.json({ ok: true, views: st ? st.views : [] });
-});
-
-app.post("/api/delete_status", (req, res) => {
-  const { id } = req.body || {};
-  if (id) global.liveStatuses = (global.liveStatuses || []).filter((s) => s.id !== id);
-  res.json({ ok: true });
-});
-// === LIVE PRESENCE (ONLINE / LAST SEEN) ===
-app.post("/api/heartbeat", (req, res) => {
-  const { user, online } = req.body || {};
-  const uRaw = String(user || "").toLowerCase().replace(/^@/, "").trim();
-  if (!uRaw) return res.json({ ok: false });
-  const aliases = resolveUserAliases(uRaw);
-  const now = Date.now();
-  let found = false;
-
-  global.liveUsers = global.liveUsers || {};
-  Object.values(global.liveUsers).forEach((u) => {
-    const keys = [u.username, u.user, u.phone].map((v) => String(v || "").toLowerCase().trim()).filter(Boolean);
-    if (keys.some((k) => aliases.includes(k))) {
-      u.online = online !== false;
-      u.lastSeen = now;
-      found = true;
+  socket.on("join", (room) => { if (room) socket.join(String(room)); });
+  socket.on("send_msg", (msg) => storeAndBroadcastMsg(msg));
+  socket.on("send_message", (msg) => storeAndBroadcastMsg(msg));
+  socket.on("chat_message", (msg) => storeAndBroadcastMsg(msg));
+  socket.on("message", (msg) => storeAndBroadcastMsg(msg));
+  socket.on("delete_msg", (data) => {
+    const id = String((data && (data.id || data.msgId)) || "");
+    if (id) {
+      global.liveMessages = (global.liveMessages || []).filter(m => String(m.id) !== id);
+      writeJson(MSGS_FILE, global.liveMessages);
+      io.emit("del_msg", { id });
     }
   });
-
-  if (!found) {
-    global.liveUsers[uRaw] = { username: uRaw, user: uRaw, online: online !== false, lastSeen: now };
-  }
-  res.json({ ok: true });
+  socket.on("typing", (data) => socket.broadcast.emit("typing", data));
+  socket.on("seen", (data) => socket.broadcast.emit("seen", data));
 });
-
-app.get("/api/user_status", (req, res) => {
-  const aliases = resolveUserAliases(req.query.user);
-  let matched = null;
-  Object.values(global.liveUsers || {}).forEach((u) => {
-    const keys = [u.username, u.user, u.phone, u.name].map((v) => String(v || "").toLowerCase().trim()).filter(Boolean);
-    if (keys.some((k) => aliases.includes(k))) matched = u;
-  });
-  if (!matched) return res.json({ ok: true, online: false, lastSeen: 0 });
-  const isOnline = Boolean(matched.online) && (Date.now() - Number(matched.lastSeen || 0) < 12000);
-  res.json({ ok: true, online: isOnline, lastSeen: Number(matched.lastSeen || 0) });
-});
-// === PRIVATE CHATBOX CODE LOOKUP (100% PRIVACY) ===
-function ensurePrivateCode(u) {
-  if (!u) return "";
-  if (!u.privateCode) {
-    u.privateCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
-  }
-  return u.privateCode;
-}
-
-app.post("/api/find_by_code", (req, res) => {
-  const code = String((req.body && req.body.code) || "").toUpperCase().replace(/\s+/g, "").trim();
-  if (!code) return res.json({ ok: false });
-  const normalizedCode = code.startsWith("CB-") ? code : "CB-" + code.replace(/^CB/, "");
-  const all = Object.values(global.liveUsers || {});
-  const found = all.find((u) => ensurePrivateCode(u) === normalizedCode);
-  if (!found) return res.json({ ok: false });
-  res.json({
-    ok: true,
-    user: {
-      username: found.username || found.user,
-      user: found.user || found.username,
-      name: found.name || found.username,
-      dp: found.dp || "",
-      privateCode: found.privateCode
-    }
-  });
-});
-
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("ChatBox Live Server running on port", PORT));
+server.listen(PORT, () => {
+  console.log("ChatBox Server running on port", PORT);
+});
+                                                                     
