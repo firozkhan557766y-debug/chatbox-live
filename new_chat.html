@@ -105,7 +105,8 @@
   <!-- Bottom Bar -->
   
   <script>
-    const uObj = JSON.parse(localStorage.getItem("cb_user") || "{}");
+        let uObj = {}; try { const rawU = localStorage.getItem("cb_user"); if (rawU && rawU.startsWith("{")) uObj = JSON.parse(rawU); } catch (e) {}
+    
     const myId = String(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || "").toLowerCase().trim();
     let myCode = uObj.privateCode || localStorage.getItem("cb_private_code") || "";
     if (!myCode) {
