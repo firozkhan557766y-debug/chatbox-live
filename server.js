@@ -243,15 +243,50 @@ app.get("/api/get_msgs", (req, res) => {
   res.json({ ok: true, messages: global.liveMessages || [] });
 });
 
-app.post("/api/delete_msg", (req, res) => {
-  const id = String((req.body && req.body.id) || "");
-  if (id) {
-    global.liveMessages = (global.liveMessages || []).filter(m => String(m.id) !== id);
+app.post("/api/react_msg", (req, res) => {
+  const { id, msgId, user, emoji } = req.body || {};
+  const targetId = String(id || msgId || "");
+  const actor = String(user || "").trim();
+  if (!targetId || !actor) return res.json({ ok: false });
+
+  const msg = (global.liveMessages || []).find(m => String(m.id) === targetId);
+  if (msg) {
+    if (!msg.reactions || typeof msg.reactions !== "object") msg.reactions = {};
+    if (!emoji || msg.reactions[actor] === emoji) {
+      delete msg.reactions[actor];
+    } else {
+      msg.reactions[actor] = String(emoji);
+    }
     writeJson(MSGS_FILE, global.liveMessages);
-    io.emit("del_msg", { id });
+    io.emit("react_msg", { id: targetId, reactions: msg.reactions });
+  }
+  res.json({ ok: true, reactions: msg ? msg.reactions : {} });
+});
+
+app.post("/api/delete_msg", (req, res) => {
+  const { id, msgId, mode, user } = req.body || {};
+  const targetId = String(id || msgId || "");
+  const delMode = String(mode || "everyone");
+  const actor = String(user || "").trim();
+
+  if (targetId) {
+    if (delMode === "me" && actor) {
+      const msg = (global.liveMessages || []).find(m => String(m.id) === targetId);
+      if (msg) {
+        if (!Array.isArray(msg.hiddenFor)) msg.hiddenFor = [];
+        if (!msg.hiddenFor.includes(actor)) msg.hiddenFor.push(actor);
+        writeJson(MSGS_FILE, global.liveMessages);
+      }
+    } else {
+      global.liveMessages = (global.liveMessages || []).filter(m => String(m.id) !== targetId);
+      writeJson(MSGS_FILE, global.liveMessages);
+      io.emit("del_msg", { id: targetId, mode: "everyone" });
+      io.emit("delete_message", { id: targetId, mode: "everyone" });
+    }
   }
   res.json({ ok: true });
 });
+
 
 // === 3. STATUS / UPDATES ===
 app.post("/api/status_sync", (req, res) => {
@@ -379,6 +414,8 @@ io.on("connection", (socket) => {
   socket.on("join", (room) => { if (room) socket.join(String(room)); });
   socket.on("send_msg", (msg) => storeAndBroadcastMsg(msg));
   socket.on("send_message", (msg) => storeAndBroadcastMsg(msg));
+    socket.on("react_msg", (data) => socket.broadcast.emit("react_msg", data));
+  
   socket.on("chat_message", (msg) => storeAndBroadcastMsg(msg));
   socket.on("message", (msg) => storeAndBroadcastMsg(msg));
   socket.on("delete_msg", (data) => {
