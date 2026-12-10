@@ -326,7 +326,20 @@
     let peerDp = localStorage.getItem("activeChatDp") || "";
     const isGroup = peerUser.startsWith("grp_");
 
-    let allMsgs = [];
+        const STORE_KEY = "cb_chat_vault_v1";
+    function readPhoneVault() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function savePhoneVault(list) {
+      try {
+        // फ़ोन स्टोरेज में आख़िरी 400 मैसेज सुरक्षित सेव रखें
+        const trimmed = Array.isArray(list) ? list.slice(-400) : [];
+        localStorage.setItem(STORE_KEY, JSON.stringify(trimmed));
+      } catch (e) {}
+    }
+
+    let allMsgs = readPhoneVault();
+    
     let selectedMsg = null;
     let replyState = null;
     let appliedHeaderDp = "";
@@ -406,6 +419,8 @@
     }
 
     function renderMessages() {
+            savePhoneVault(allMsgs);
+      
       const area = document.getElementById("chatArea");
       const atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 90;
       const list = allMsgs.filter(isForThisChat);
@@ -617,12 +632,16 @@
       }
     }
 
-    async function loadMessages() {
+        async function loadMessages() {
       try {
         const res = await fetch("/api/get_msgs").then(r => r.json());
         if (res && res.ok && Array.isArray(res.messages)) {
-          allMsgs = res.messages;
+          const map = new Map();
+          allMsgs.forEach(m => { if (m && m.id) map.set(String(m.id), m); });
+          res.messages.forEach(m => { if (m && m.id) map.set(String(m.id), m); });
+          allMsgs = Array.from(map.values()).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
           renderMessages();
+
           const hasUnseen = allMsgs.some(m => isForThisChat(m) && String(m.from).toLowerCase() === peerUser && !m.seen);
           if (hasUnseen) {
             fetch("/api/mark_seen", {
@@ -632,7 +651,8 @@
           }
         }
       } catch (e) {}
-    }
+        }
+    
 
     async function syncPeerProfile() {
       if (isGroup || !peerUser) return;
