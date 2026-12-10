@@ -224,6 +224,31 @@ app.post("/api/lookup_code", (req, res) => {
     }
   });
 });
+app.post(["/api/verify_code", "/api/find_by_code", "/api/check_code", "/api/add_contact"], (req, res) => {
+  const code = String((req.body && (req.body.code || req.body.privateCode || req.body.chatCode)) || "").trim().toUpperCase();
+  if (!code) return res.json({ ok: false, msg: "Enter a valid ChatBox Code." });
+
+  const found = Object.values(global.liveUsers || {}).find(u => {
+    const c1 = String(u.privateCode || "").trim().toUpperCase();
+    const c2 = String(u.chatCode || "").trim().toUpperCase();
+    return c1 === code || c2 === code;
+  });
+
+  if (!found) return res.json({ ok: false, msg: "Invalid ChatBox Code! User not found." });
+  res.json({
+    ok: true,
+    user: {
+      username: found.username || found.user,
+      user: found.user || found.username,
+      name: found.name,
+      phone: found.phone,
+      dp: found.dp || "",
+      about: found.about || "",
+      privateCode: found.privateCode || found.chatCode,
+      chatCode: found.chatCode || found.privateCode
+    }
+  });
+});
 
 // === 2. REAL-TIME MESSAGES & GROUPS ===
 app.post("/api/send_msg", (req, res) => {
