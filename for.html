@@ -16,7 +16,11 @@
         linear-gradient(160deg, #9cb7cf 0%, #86a4c0 50%, #9ab6ce 100%);
       color: #0f172a;
     }
-    #chatShell { display: flex; flex-direction: column; height: 100%; height: 100dvh; max-width: 560px; margin: 0 auto; position: relative; }
+        #chatShell {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; flex-direction: column;
+      height: 100%; max-width: 560px; margin: 0 auto; overflow: hidden;
+    }
 
     /* 1. Horizon Frosted Header */
     .hor-hdr {
@@ -566,15 +570,16 @@
       });
     }
 
-    function sendTextMsg() {
+        function sendTextMsg() {
       const inp = document.getElementById("waInput");
-          const text = inp.value.trim();
+      const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
+      inp.focus();
       onTypingInput();
       dispatchMessage({ type: "text", text });
-    }
-
+        }
+    
     function handleMediaPick(inp) {
       const file = inp.files && inp.files[0];
       if (!file) return;
@@ -697,6 +702,19 @@
     syncPeerProfile();
     loadMessages();
     setInterval(loadMessages, 3000);
+        if (window.visualViewport) {
+      const syncViewport = () => {
+        const shell = document.getElementById("chatShell");
+        if (shell) {
+          shell.style.height = window.visualViewport.height + "px";
+          shell.style.top = window.visualViewport.offsetTop + "px";
+        }
+        window.scrollTo(0, 0);
+      };
+      window.visualViewport.addEventListener("resize", syncViewport);
+      window.visualViewport.addEventListener("scroll", syncViewport);
+        }
+    
   </script>
 </body>
 </html>
