@@ -245,9 +245,23 @@ app.post("/api/update_profile", (req, res) => {
     }
   });
 
-  if (updated) writeJson(USERS_FILE, global.liveUsers);
+  if (!updated && (qUser || qDigits.length === 10)) {
+    const newKey = qUser || qDigits;
+    global.liveUsers[newKey] = {
+      username: qUser || newKey,
+      user: qUser || newKey,
+      phone: phone || "",
+      name: name || qUser || "User",
+      dp: dp || "",
+      about: about || "Hey there! I am using ChatBox.",
+      online: true
+    };
+  }
+
+  writeJson(USERS_FILE, global.liveUsers);
   res.json({ ok: true });
 });
+
 
 
 app.get("/api/all_users", (req, res) => {
