@@ -456,7 +456,12 @@
         if (m.text) bodyHtml += `<div>${escapeHtml(m.text)}</div>`;
 
         const reacts = m.reactions ? Object.values(m.reactions) : [];
-        const reactHtml = reacts.length ? `<span class="react-pill">${reacts.join(" ")}</span>` : "";
+                const reacts = m.reactions ? Object.values(m.reactions) : [];
+        const hasMyReact = m.reactions && m.reactions[myUser];
+        const reactHtml = reacts.length
+          ? `<span class="react-pill" onclick="event.stopPropagation();removeMyReaction('${m.id}')" style="cursor:pointer;" title="${hasMyReact ? 'Tap to remove reaction' : ''}">${reacts.join(" ")}</span>`
+          : "";
+        
         const isLastSeenMine = isVeryLast && lastMine && m.seen;
         const seenHtml = (isVeryLast && lastMine) ? formatSeenBadge(m) : "";
         const metaRow = (reactHtml || seenHtml) ? `<div class="foot-meta">${reactHtml}${seenHtml}</div>` : "";
@@ -532,17 +537,46 @@
       if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
     }
 
-    async function sendReaction(emoji) {
+        async function sendReaction(emoji) {
       if (!selectedMsg) return;
-      const targetId = selectedMsg.id;
+      const targetId = String(selectedMsg.id);
+      const targetObj = allMsgs.find(x => String(x.id) === targetId);
+      if (targetObj) {
+        if (!targetObj.reactions || typeof targetObj.reactions !== "object") targetObj.reactions = {};
+        if (targetObj.reactions[myUser] === emoji) {
+          delete targetObj.reactions[myUser];
+        } else {
+          targetObj.reactions[myUser] = emoji;
+        }
+      }
       closeAllPopups();
-      await fetch("/api/react_msg", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: targetId, user: myUser, emoji })
-      });
-      loadMessages();
-    }
+      renderMessages();
 
+      try {
+        await fetch("/api/react_msg", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: targetId, user: myUser, emoji })
+        });
+      } catch (e) {}
+        }
+    
+    async function removeMyReaction(targetId) {
+      const targetObj = allMsgs.find(x => String(x.id) === String(targetId));
+      if (!targetObj || !targetObj.reactions || !targetObj.reactions[myUser]) return;
+      const myEmoji = targetObj.reactions[myUser];
+      delete targetObj.reactions[myUser];
+      renderMessages();
+
+      try {
+        await fetch("/api/react_msg", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: targetId, user: myUser, emoji: myEmoji })
+        });
+      } catch (e) {}
+        }
+    
     function triggerSingularityDelete(targetId, mode) {
       const idStr = String(targetId);
       implodingIds.add(idStr);
@@ -674,7 +708,13 @@
         if (res && res.ok && Array.isArray(res.messages)) {
           const map = new Map();
           allMsgs.forEach(m => { if (m && m.id) map.set(String(m.id), m); });
-          res.messages.forEach(m => { if (m && m.id) map.set(String(m.id), m); });
+                    res.messages.forEach(m => {
+            if (m && m.id) {
+              const old = map.get(String(m.id));
+              map.set(String(m.id), old ? Object.assign({}, old, m) : m);
+            }
+          });
+          
           allMsgs = Array.from(map.values()).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
           renderMessages();
 
