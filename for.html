@@ -41,12 +41,33 @@
     .peer-sub.live { color: #0284c7; font-weight: 700; }
 
     /* Long-Press Top Action Header */
-    .act-hdr {
-      display: none; background: #0f172a; color: #ffffff;
-      margin: 10px 12px 4px; padding: 8px 12px;
-      border-radius: 26px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
-      align-items: center; justify-content: space-between; gap: 6px; z-index: 60; min-height: 58px;
+        /* Frosted Ice-Aqua Floating Popup Menu (iOS Glass Style) */
+    .glass-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      z-index: 95;
     }
+    .ios-glass-menu {
+      display: none; position: fixed; left: 50%; transform: translateX(-50%);
+      width: 245px;
+      background: linear-gradient(155deg, rgba(225, 245, 252, 0.94) 0%, rgba(214, 241, 250, 0.92) 100%);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-radius: 26px;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 42px rgba(3, 105, 161, 0.18), inset 0 1px 0 #ffffff;
+      padding: 6px 0; z-index: 105;
+      animation: popIn 0.16s ease;
+    }
+    .menu-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 13px 20px; font-size: 16px; font-weight: 600;
+      color: #0f172a; cursor: pointer; transition: background 0.12s;
+    }
+    .menu-row:active { background: rgba(255, 255, 255, 0.55); }
+    .menu-row.danger { color: #ef4444; }
+    .menu-sep { height: 1px; background: rgba(255, 255, 255, 0.75); margin: 2px 14px; }
+    
     .act-btn {
       border: none; border-radius: 16px; padding: 7px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
@@ -165,14 +186,29 @@
     </div>
 
     <!-- Long-Press Action Header -->
-    <div id="actionHdr" class="act-hdr">
-      <span style="font-size:13px;font-weight:800;padding-left:6px;">1 Selected</span>
-      <div style="display:flex;gap:6px;">
-        <button id="btnDelEvery" class="act-btn act-every" onclick="deleteSelected('everyone')">Delete for everyone</button>
-        <button class="act-btn act-me" onclick="deleteSelected('me')">Delete for me</button>
-        <button class="act-btn act-cancel" onclick="clearSelection()">Cancel</button>
+        <!-- Backdrop & Floating Ice-Aqua Glass Menu -->
+    <div id="glassBackdrop" class="glass-backdrop" onclick="clearSelection()"></div>
+    <div id="iosGlassMenu" class="ios-glass-menu">
+      <div class="menu-row" onclick="replyFromMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+        <span>Reply</span>
+      </div>
+      <div class="menu-sep"></div>
+      <div class="menu-row" onclick="copyFromMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Copy</span>
+      </div>
+      <div class="menu-sep"></div>
+      <div class="menu-row danger" onclick="deleteSelected('me')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        <span>Delete for me</span>
+      </div>
+      <div id="btnDelEvery" class="menu-row danger" onclick="deleteSelected('everyone')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="9" y1="3" x2="15" y2="3"/></svg>
+        <span>Delete for everyone</span>
       </div>
     </div>
+    
 
     <!-- Floating Emoji Reaction Bar -->
     <div id="reactPop" class="react-pop">
@@ -338,29 +374,50 @@
       });
     }
 
-    function openLongPressMenu(msgObj, rowEl) {
+        function openLongPressMenu(msgObj, rowEl) {
       selectedMsg = msgObj;
       if (navigator.vibrate) navigator.vibrate(35);
-      document.getElementById("normalHdr").style.display = "none";
-      document.getElementById("actionHdr").style.display = "flex";
 
       const mine = String(msgObj.from || "").toLowerCase().replace(/^@+/, "") === myUser;
-      document.getElementById("btnDelEvery").style.display = mine ? "inline-block" : "none";
+      document.getElementById("btnDelEvery").style.display = mine ? "flex" : "none";
 
       const rect = rowEl.getBoundingClientRect();
       const pop = document.getElementById("reactPop");
+      const menu = document.getElementById("iosGlassMenu");
+      document.getElementById("glassBackdrop").style.display = "block";
+
+      const popTop = Math.max(68, rect.top - 54);
       pop.style.display = "flex";
-      pop.style.top = Math.max(75, rect.top - 52) + "px";
+      pop.style.top = popTop + "px";
+
+      menu.style.display = "block";
+      const menuTop = Math.min(window.innerHeight - 230, popTop + 56);
+      menu.style.top = menuTop + "px";
       renderMessages();
     }
 
     function clearSelection() {
       selectedMsg = null;
-      document.getElementById("actionHdr").style.display = "none";
-      document.getElementById("normalHdr").style.display = "flex";
+      document.getElementById("glassBackdrop").style.display = "none";
+      document.getElementById("iosGlassMenu").style.display = "none";
       document.getElementById("reactPop").style.display = "none";
       renderMessages();
     }
+
+    function replyFromMenu() {
+      if (!selectedMsg) return;
+      const m = selectedMsg;
+      clearSelection();
+      startReply(m);
+    }
+
+    function copyFromMenu() {
+      if (!selectedMsg) return;
+      const t = selectedMsg.text || "";
+      clearSelection();
+      if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+    }
+    
 
     async function sendReaction(emoji) {
       if (!selectedMsg) return;
