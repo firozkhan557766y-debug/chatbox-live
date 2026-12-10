@@ -3,246 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Profile</title>
+  <title>Profile — ChatBox</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #ffffff; color: #111b21; min-height: 100vh; }
+    .top-bar {
+      display: flex; align-items: center; gap: 16px; padding: 14px 16px;
+      background: #ffffff; border-bottom: 1px solid #f1f5f9; position: sticky; top: 0; z-index: 10;
+    }
+    .back-btn { background: none; border: none; color: #111b21; cursor: pointer; display: flex; }
+    .top-bar h1 { font-size: 19px; font-weight: 700; color: #111b21; }
 
-    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
-    .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .hdr-title { font-size: 18px; font-weight: 700; }
+    .dp-sec { padding: 26px 0 22px; display: flex; justify-content: center; }
+    .dp-wrap { position: relative; width: 132px; height: 132px; }
+    .dp-circle {
+      width: 132px; height: 132px; border-radius: 50%; background: #cbd5e1;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      border: 2px solid #e2e8f0;
+    }
+    .dp-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-fab {
+      position: absolute; bottom: 2px; right: 2px; width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff;
+      border: 3px solid #ffffff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
 
-    /* DP Section */
-    .dp-wrap { display: flex; justify-content: center; padding: 26px 0 20px; }
-    .dp-box { position: relative; width: 148px; height: 148px; }
-    .dp-img { width: 148px; height: 148px; border-radius: 50%; object-fit: cover; background: #dfe5e7; border: 2px solid #e9edef; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .cam-fab { position: absolute; right: 2px; bottom: 2px; width: 46px; height: 46px; border-radius: 50%; background: #00a884; color: #fff; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-
-    /* Info Rows */
-    .info-row { display: flex; align-items: flex-start; gap: 18px; padding: 16px 20px; border-bottom: 1px solid #f0f2f5; cursor: pointer; }
-    .info-row:active { background: #f5f6f6; }
-    .row-ic { color: #667781; margin-top: 2px; flex-shrink: 0; }
-    .row-mid { flex: 1; }
-    .row-lbl { font-size: 12.5px; color: #667781; }
-    .row-val { font-size: 16px; color: #111b21; margin-top: 2px; font-weight: 500; }
-    .row-hint { font-size: 12px; color: #8696a0; margin-top: 6px; line-height: 1.35; }
-    .edit-ic { color: #00a884; margin-top: 6px; }
-
-    /* About Presets */
-    .preset-sec { padding: 14px 20px 30px; }
-    .preset-title { font-size: 13px; font-weight: 700; color: #008069; margin-bottom: 10px; }
-    .preset-item { padding: 12px 0; border-bottom: 1px solid #f0f2f5; display: flex; align-items: center; justify-content: space-between; font-size: 15px; cursor: pointer; }
-
-    /* Bottom Sheet Modal */
-    .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: flex-end; z-index: 50; }
-    .sheet { background: #fff; width: 100%; border-radius: 18px 18px 0 0; padding: 20px; }
-    .sheet-inp { width: 100%; border: none; border-bottom: 2px solid #00a884; padding: 10px 4px; font-size: 16px; outline: none; margin: 12px 0 18px; }
-    .sheet-acts { display: flex; justify-content: flex-end; gap: 18px; }
-    .txt-btn { background: none; border: none; color: #008069; font-size: 14.5px; font-weight: 700; cursor: pointer; padding: 6px 10px; }
-    #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #111b21; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; display: none; z-index: 99; }
+    .p-row {
+      display: flex; align-items: flex-start; gap: 18px; padding: 16px 22px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .p-row:active { background: #f8fafc; }
+    .p-ic { color: #64748b; margin-top: 2px; }
+    .p-body { flex: 1; border-bottom: 1px solid #f1f5f9; padding-bottom: 16px; }
+    .p-lbl { font-size: 13px; color: #667781; font-weight: 500; }
+    .p-val { font-size: 16px; color: #111b21; font-weight: 500; margin-top: 3px; }
+    .p-val.link { color: #0284c7; font-weight: 600; }
+    .p-hint { font-size: 12px; color: #94a3b8; margin-top: 5px; line-height: 1.35; }
   </style>
 </head>
 <body>
-  <div class="wa-hdr">
-    <button class="ic-btn" onclick="location.href='third.html'">
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+  <div class="top-bar">
+    <button class="back-btn" onclick="location.href='settings.html'">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     </button>
-    <div class="hdr-title">Profile</div>
+    <h1>Profile</h1>
   </div>
 
-  <div class="dp-wrap">
-    <div class="dp-box">
-      <div id="dpPreview" class="dp-img">
-        <svg width="74" height="74" viewBox="0 0 24 24" fill="#8696a0"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+  <div class="dp-sec">
+    <div class="dp-wrap">
+      <div id="pDpBox" class="dp-circle">
+        <svg width="68" height="68" viewBox="0 0 24 24" fill="#94a3b8"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
       </div>
-      <input type="file" id="dpInput" accept="image/*" style="display:none" onchange="updateDp(this)" />
-      <button class="cam-fab" onclick="document.getElementById('dpInput').click()">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <input type="file" id="dpFileInp" accept="image/*" style="display:none;" onchange="uploadNewDp(this)" />
+      <button class="cam-fab" onclick="document.getElementById('dpFileInp').click()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </button>
     </div>
   </div>
 
-  <div class="info-row" onclick="openEdit('name')">
-    <div class="row-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-    </div>
-    <div class="row-mid">
-      <div class="row-lbl">Name</div>
-      <div id="profName" class="row-val">ChatBox User</div>
-      <div class="row-hint">This is not your username or pin. This name will be visible to your ChatBox contacts.</div>
-    </div>
-    <div class="edit-ic">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+  <div class="p-row" onclick="editField('name')">
+    <div class="p-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+    <div class="p-body">
+      <div class="p-lbl">Name</div>
+      <div id="pName" class="p-val">ChatBox User</div>
+      <div class="p-hint">This name will be visible to your ChatBox contacts on Chats, Status & Calls.</div>
     </div>
   </div>
 
-  <div class="info-row" onclick="openEdit('about')">
-    <div class="row-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-    </div>
-    <div class="row-mid">
-      <div class="row-lbl">About</div>
-      <div id="profAbout" class="row-val">Hey there! I am using ChatBox.</div>
-    </div>
-    <div class="edit-ic">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+  <div class="p-row" onclick="editField('about')">
+    <div class="p-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+    <div class="p-body">
+      <div class="p-lbl">About</div>
+      <div id="pAbout" class="p-val link">Set About</div>
     </div>
   </div>
 
-  <div class="info-row">
-    <div class="row-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-    </div>
-    <div class="row-mid">
-      <div class="row-lbl">Phone</div>
-      <div id="profPhone" class="row-val">+971 50 000 0000</div>
+  <div class="p-row" onclick="editField('username')">
+    <div class="p-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg></div>
+    <div class="p-body">
+      <div class="p-lbl">Username</div>
+      <div id="pUser" class="p-val link">Reserve username</div>
     </div>
   </div>
 
-  <div class="preset-sec">
-    <div class="preset-title">Select About</div>
-    <div id="presetList"></div>
-  </div>
-
-  <!-- Edit Modal -->
-  <div id="editSheet" class="sheet-bg" onclick="if(event.target===this)closeEdit()">
-    <div class="sheet">
-      <div id="sheetTitle" style="font-size:16px;font-weight:700;">Enter your name</div>
-      <input type="text" id="sheetInp" class="sheet-inp" maxlength="60" />
-      <div class="sheet-acts">
-        <button class="txt-btn" onclick="closeEdit()">Cancel</button>
-        <button class="txt-btn" onclick="saveEdit()">Save</button>
-      </div>
+  <div class="p-row" onclick="editField('phone')">
+    <div class="p-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+    <div class="p-body">
+      <div class="p-lbl">Phone</div>
+      <div id="pPhone" class="p-val">+971 50 000 0000</div>
     </div>
   </div>
 
-  <div id="toast"></div>
+  <div class="p-row" onclick="editField('links')">
+    <div class="p-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+    <div class="p-body" style="border:none;">
+      <div class="p-lbl">Links</div>
+      <div id="pLinks" class="p-val link">Add links</div>
+    </div>
+  </div>
 
   <script>
-    const PRESETS = [
-      "Available",
-      "Busy",
-      "At school",
-      "At the movies",
-      "At work",
-      "Battery about to die",
-      "Can't talk, ChatBox only",
-      "In a meeting",
-      "Sleeping"
-    ];
-    let editField = "name";
+    function renderProfile() {
+      const name = localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || "ChatBox User";
+      const about = localStorage.getItem("cb_about") || "";
+      const user = localStorage.getItem("chatbox_user") || localStorage.getItem("cb_user") || "";
+      const phone = localStorage.getItem("chatbox_phone") || localStorage.getItem("cb_phone") || "+971 50 000 0000";
+      const links = localStorage.getItem("cb_links") || "";
+      const dp = localStorage.getItem("cb_my_dp") || "";
 
-    function toast(m) {
-      const t = document.getElementById("toast");
-      t.innerText = m;
-      t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 2000);
+      document.getElementById("pName").innerText = name;
+      const abEl = document.getElementById("pAbout");
+      abEl.innerText = about || "Set About";
+      abEl.className = about ? "p-val" : "p-val link";
+
+      const uEl = document.getElementById("pUser");
+      uEl.innerText = user ? ("@" + user.replace(/^@+/, "")) : "Reserve username";
+      uEl.className = user ? "p-val" : "p-val link";
+
+      document.getElementById("pPhone").innerText = phone;
+
+      const lEl = document.getElementById("pLinks");
+      lEl.innerText = links || "Add links";
+      lEl.className = links ? "p-val" : "p-val link";
+
+      if (dp) document.getElementById("pDpBox").innerHTML = `<img src="${dp}" />`;
     }
 
-    function loadProfile() {
-      const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
-      document.getElementById("profName").innerText = me.name || localStorage.getItem("cb_name") || "ChatBox User";
-      document.getElementById("profAbout").innerText = me.about || localStorage.getItem("cb_about") || "Hey there! I am using ChatBox.";
-      document.getElementById("profPhone").innerText = me.phone || localStorage.getItem("cb_phone") || "+971 50 000 0000";
-      const dp = me.dp || localStorage.getItem("cb_dp");
-      if (dp) {
-        document.getElementById("dpPreview").innerHTML = `<img src="${dp}" style="width:100%;height:100%;object-fit:cover;" />`;
-      }
-      renderPresets();
+    async function syncToServer() {
+      const username = (localStorage.getItem("chatbox_user") || localStorage.getItem("cb_user") || "").replace(/^@+/, "");
+      const name = localStorage.getItem("chatbox_name") || "ChatBox User";
+      const about = localStorage.getItem("cb_about") || "Hey there! I am using ChatBox.";
+      const phone = localStorage.getItem("chatbox_phone") || "";
+      const dp = localStorage.getItem("cb_my_dp") || "";
+      if (!username) return;
+      try {
+        await fetch("/api/update_profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: username, username, name, about, phone, dp })
+        });
+      } catch (e) {}
     }
 
-    function renderPresets() {
-      const cur = document.getElementById("profAbout").innerText;
-      document.getElementById("presetList").innerHTML = PRESETS.map(p => `
-        <div class="preset-item" onclick="setAbout('${p.replace(/'/g, "\\'")}')">
-          <span>${p}</span>
-          ${cur === p ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00a884" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
-        </div>
-      `).join("");
-    }
-        function syncUser(patch) {
-      const me = JSON.parse(localStorage.getItem("cb_user") || "{}");
-      const uid = String(
-        localStorage.getItem("chatbox_user") || me.username || me.user || me.phone ||
-        localStorage.getItem("cb_username") || localStorage.getItem("cb_phone") || ""
-      ).toLowerCase().trim();
-
-      Object.assign(me, patch, { username: uid, user: uid });
-      localStorage.setItem("cb_user", JSON.stringify(me));
-      if (patch.name) { localStorage.setItem("cb_name", patch.name); localStorage.setItem("chatbox_name", patch.name); }
-      if (patch.about) localStorage.setItem("cb_about", patch.about);
-      if (patch.dp) { localStorage.setItem("cb_dp", patch.dp); localStorage.setItem("chatbox_dp", patch.dp); }
-
-      fetch("/api/update_profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user: uid, username: uid, phone: me.phone || uid, ...patch })
-      }).catch(() => {});
-        }
-    
-    
-    
-    function setAbout(val) {
-      document.getElementById("profAbout").innerText = val;
-      syncUser({ about: val });
-      renderPresets();
-      toast("About updated");
-    }
-
-    function updateDp(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
+    function uploadNewDp(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
         const img = new Image();
-        img.onload = () => {
-                  const c = document.createElement("canvas");
-        const maxDim = 1080;
-        let w = img.width, h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
-        }
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        const dataUrl = c.toDataURL("image/jpeg", 0.95);
-          
-          document.getElementById("dpPreview").innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;" />`;
-          syncUser({ dp: dataUrl });
-          toast("Profile photo updated");
+        img.onload = async () => {
+          const c = document.createElement("canvas");
+          const maxD = 420;
+          let w = img.width, h = img.height;
+          if (w > maxD || h > maxD) { if (w > h) { h = Math.round((h * maxD) / w); w = maxD; } else { w = Math.round((w * maxD) / h); h = maxD; } }
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dpUrl = c.toDataURL("image/jpeg", 0.78);
+          localStorage.setItem("cb_my_dp", dpUrl);
+          renderProfile();
+          await syncToServer();
         };
         img.src = e.target.result;
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(f);
     }
 
-    function openEdit(field) {
-      editField = field;
-      document.getElementById("sheetTitle").innerText = field === "name" ? "Enter your name" : "Add About";
-      document.getElementById("sheetInp").value = document.getElementById(field === "name" ? "profName" : "profAbout").innerText;
-      document.getElementById("editSheet").style.display = "flex";
-      setTimeout(() => document.getElementById("sheetInp").focus(), 100);
-    }
-
-    function closeEdit() {
-      document.getElementById("editSheet").style.display = "none";
-    }
-
-    function saveEdit() {
-      const val = document.getElementById("sheetInp").value.trim();
-      if (!val) return;
-      if (editField === "name") {
-        document.getElementById("profName").innerText = val;
-        syncUser({ name: val });
-        toast("Name updated");
-      } else {
-        setAbout(val);
+    async function editField(field) {
+      if (field === "name") {
+        const v = prompt("Enter your Name:", localStorage.getItem("chatbox_name") || "");
+        if (v && v.trim()) {
+          localStorage.setItem("chatbox_name", v.trim());
+          localStorage.setItem("cb_name", v.trim());
+        }
+      } else if (field === "about") {
+        const v = prompt("Enter About:", localStorage.getItem("cb_about") || "Hey there! I am using ChatBox.");
+        if (v !== null) localStorage.setItem("cb_about", v.trim());
+      } else if (field === "username") {
+        const v = prompt("Enter Username (without @):", localStorage.getItem("chatbox_user") || "");
+        if (v && v.trim()) {
+          const clean = v.trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+          if (clean) {
+            localStorage.setItem("chatbox_user", clean);
+            localStorage.setItem("cb_user", clean);
+          }
+        }
+      } else if (field === "phone") {
+        const v = prompt("Enter Mobile Number:", localStorage.getItem("chatbox_phone") || "");
+        if (v && v.trim()) {
+          localStorage.setItem("chatbox_phone", v.trim());
+              localStorage.setItem("cb_phone", v.trim());
+        }
+      } else if (field === "links") {
+        const v = prompt("Add Social / Website Link:", localStorage.getItem("cb_links") || "");
+        if (v !== null) localStorage.setItem("cb_links", v.trim());
       }
-      closeEdit();
+      renderProfile();
+      await syncToServer();
     }
 
-    loadProfile();
+    renderProfile();
   </script>
 </body>
 </html>
-
