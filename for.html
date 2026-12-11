@@ -451,13 +451,17 @@
       const lbl = (m.seenAt && (Date.now() - Number(m.seenAt) < 60000)) ? "Just now" : (m.seenTime || m.time || "");
       return `<span class="prism-lens"><span class="lens-eye"></span> ${lbl}</span>`;
     }
-
-    function renderMessages() {
-            savePhoneVault(allMsgs);
-      
+    let lastRenderSig = "";
+    function renderMessages(forceBottom) {
+      savePhoneVault(allMsgs);
       const area = document.getElementById("chatArea");
-      const atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 90;
+      if (!area) return;
+      const atBottom = forceBottom || (area.scrollHeight - area.scrollTop - area.clientHeight < 90);
       const list = allMsgs.filter(isForThisChat);
+      const sig = JSON.stringify(list.map(m => [m.id, m.seen, m.reactions, m.text])) + "|" + (selectedMsg ? selectedMsg.id : "") + "|" + Array.from(implodingIds).join(",");
+      if (!forceBottom && sig === lastRenderSig) return;
+      lastRenderSig = sig;
+      
       const lastMsg = list.length ? list[list.length - 1] : null;
       const lastMine = lastMsg && String(lastMsg.from || "").toLowerCase().replace(/^@+/, "") === myUser;
 
