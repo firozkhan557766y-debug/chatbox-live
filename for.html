@@ -803,14 +803,7 @@
       refreshBlockStatus();
     }
 
-    socket.on("block_update", d => {
-      if (!d) return;
-      if ((d.blocker === myUser && d.blocked === peerUser) || (d.blocker === peerUser && d.blocked === myUser)) {
-        refreshBlockStatus();
-      }
-    });
-
-    refreshBlockStatus();
+    
     
         async function loadMessages() {
       try {
@@ -857,7 +850,21 @@
 
         const socket = io();
     if (myUser) { socket.emit("join", myUser); socket.emit("register", myUser); }
+    const socket = io();
+    if (myUser) { socket.emit("join", myUser); socket.emit("register", myUser); }
 
+    socket.on("block_update", d => {
+      if (!d) return;
+      if ((d.blocker === myUser && d.blocked === peerUser) || (d.blocker === peerUser && d.blocked === myUser)) {
+        refreshBlockStatus();
+      }
+    });
+
+    renderMessages();
+    refreshBlockStatus();
+
+    socket.on("new_msg", m => {
+    
     socket.on("new_msg", m => {
       if (isForThisChat(m) && !allMsgs.some(x => String(x.id) === String(m.id))) {
         allMsgs.push(m);
@@ -917,6 +924,8 @@
 
     syncPeerProfile();
     loadMessages();
+        renderMessages();
+    
     setInterval(loadMessages, 3000);
         if (window.visualViewport) {
       const syncViewport = () => {
