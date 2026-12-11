@@ -234,3 +234,90 @@ if ("serviceWorker" in navigator) {
     }
   } catch (e) {}
 })();
+// === GLOBAL 100% TRANSPARENT 58PX SQUIRCLE CONIC-LASER LOADER ===
+(function initGlobalSquircleLoader() {
+  if (document.getElementById("cbGlobalLoader")) return;
+
+  const st = document.createElement("style");
+  st.textContent = `
+    #cbGlobalLoader {
+      position: fixed; inset: 0; z-index: 99999;
+      background: transparent;
+      pointer-events: none;
+      display: none; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px;
+    }
+    .cb-sq-box {
+      position: relative; width: 58px; height: 58px; border-radius: 20px;
+      padding: 3px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 14px 32px rgba(3, 105, 161, 0.28);
+    }
+    .cb-sq-box::before {
+      content: ""; position: absolute; width: 150%; height: 150%;
+      background: conic-gradient(transparent 0deg, transparent 220deg, #0284c7 310deg, #38bdf8 360deg);
+      animation: cbBorderSpin 1.05s linear infinite;
+    }
+    .cb-sq-inner {
+      position: relative; width: 100%; height: 100%; border-radius: 17px;
+      background: linear-gradient(145deg, #0f172a 0%, #0369a1 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 2;
+    }
+    @keyframes cbBorderSpin { to { transform: rotate(360deg); } }
+    #cbGlobalLoaderTxt {
+      font-size: 11px; font-weight: 800; color: #0369a1;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2px 10px; border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+  `;
+  document.head.appendChild(st);
+
+  const box = document.createElement("div");
+  box.id = "cbGlobalLoader";
+  box.innerHTML = `
+    <div class="cb-sq-box">
+      <div class="cb-sq-inner">
+        <svg width="24" height="24" viewBox="0 0 512 512">
+          <path fill="#ffffff" fill-rule="evenodd" d="M 430 205 A 180 180 0 1 0 430 307 L 335 307 A 85 85 0 1 1 335 205 Z M 230 338 L 195 390 L 274 360 Z"/>
+        </svg>
+      </div>
+    </div>
+    <div id="cbGlobalLoaderTxt">Connecting...</div>
+  `;
+  document.body.appendChild(box);
+
+  let activeCalls = 0;
+  let showTimer = null;
+
+  window.showCbLoader = function (label) {
+    document.getElementById("cbGlobalLoaderTxt").innerText = label || "Connecting...";
+    box.style.display = "flex";
+  };
+
+  window.hideCbLoader = function () {
+    if (navigator.onLine) box.style.display = "none";
+  };
+
+  window.addEventListener("offline", () => window.showCbLoader("Reconnecting..."));
+  window.addEventListener("online", () => window.hideCbLoader());
+  if (!navigator.onLine) window.showCbLoader("No Network...");
+
+  const origFetch = window.fetch;
+  window.fetch = async function (...args) {
+    const url = String(args[0] || "");
+    const isBgPoll = url.includes("/api/get_msgs") || url.includes("/api/all_users") || url.includes("/api/block_status") || url.includes("/api/mark_seen");
+    if (!isBgPoll) {
+      activeCalls++;
+      clearTimeout(showTimer);
+      showTimer = setTimeout(() => { if (activeCalls > 0) window.showCbLoader("Connecting..."); }, 320);
+    }
+    try {
+      return await origFetch.apply(this, args);
+    } finally {
+      if (!isBgPoll) {
+        activeCalls = Math.max(0, activeCalls - 1);
+        if (activeCalls === 0) { clearTimeout(showTimer); window.hideCbLoader(); }
+      }
+    }
+  };
+})();
