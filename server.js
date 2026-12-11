@@ -515,45 +515,29 @@ global.otpStore = global.otpStore || {};
 
 app.post("/api/send_otp", async (req, res) => {
   const email = String((req.body && req.body.email) || "").trim().toLowerCase();
-  if (!email || !email.includes("@")) {
-    return res.json({ ok: false, error: "Valid Gmail address required" });
-  }
-
-  const gmailUser = String(process.env.CHATBOX_GMAIL || "").trim();
-  const gmailPass = String(process.env.CHATBOX_GMAIL_PASS || "").replace(/\s+/g, "");
-  if (!gmailUser || !gmailPass) {
-    return res.json({ ok: false, error: "Gmail credentials missing on server" });
-  }
+  if (!email || !email.includes("@")) return res.json({ ok: false, error: "Valid Gmail required" });
 
   const code = String(Math.floor(100000 + Math.random() * 900000));
   global.otpStore[email] = { code, exp: Date.now() + 5 * 60 * 1000 };
 
   try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: gmailUser, pass: gmailPass }
+    const scriptUrl = "https://script.google.com/macros/s/AKfycbwlO1AjWRNmlZ0_DejOFlAvt0j7Kmi7dPxivq5zEsxCwbp1qBP_c9mpDLmhyVOXm1G0/exec";
+    const resp = await fetch(scriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, code })
     });
-
-    await transporter.sendMail({
-      from: `"ChatBox Security" <${gmailUser}>`,
-      to: email,
-      subject: `${code} is your ChatBox Verification Code`,
-      html: `
-        <div style="font-family:sans-serif;max-width:420px;margin:auto;padding:24px;border-radius:20px;background:#f0f9ff;border:1px solid #bae6fd;">
-          <h2 style="color:#0369a1;margin:0 0 8px;">ChatBox Verification</h2>
-          <p style="color:#334155;font-size:14px;">Your 6-digit verification code is:</p>
-          <div style="font-size:32px;font-weight:900;letter-spacing:6px;color:#0f172a;background:#ffffff;padding:14px;border-radius:14px;text-align:center;margin:16px 0;border:1px solid #e0f2fe;">
-            ${code}
-          </div>
-          <p style="color:#64748b;font-size:12px;">Valid for 5 minutes.</p>
-        </div>`
-    });
-
-    res.json({ ok: true, message: "OTP sent to " + email });
+    const data = await resp.json();
+    if (data && data.ok) {
+      res.json({ ok: true, message: "OTP sent to " + email });
+    } else {
+      res.json({ ok: false, error: "Script relay error" });
+    }
   } catch (err) {
     res.json({ ok: false, error: err.message });
   }
 });
+
 
 app.post("/api/verify_otp", (req, res) => {
   const email = String((req.body && req.body.email) || "").trim().toLowerCase();
