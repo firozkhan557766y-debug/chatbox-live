@@ -250,14 +250,17 @@
       const raw = String(inp.value || "").trim().toLowerCase().replace(/^@+/, "");
       if (!raw) return;
 
-      msgEl.innerText = "Scanning passcode...";
-      if (!allDirectory.length) await syncDirectory();
+            msgEl.innerText = "Scanning passcode...";
+      await syncDirectory();
 
+      const cleanDigits = raw.replace(/^cb-/, "");
       const found = allDirectory.find(u => {
-        const uCode = String(u.code || u.chatCode || "").trim().toLowerCase();
+        const uCode = String(u.code || u.chatCode || u.id || "").trim().toLowerCase();
+        const uDigits = uCode.replace(/^cb-/, "");
         const uName = String(u.username || u.user || "").trim().toLowerCase().replace(/^@+/, "");
-        return uCode === raw || uName === raw;
+        return uCode === raw || uDigits === cleanDigits || uName === raw;
       });
+      
 
       if (!found) {
         msgEl.innerText = "No account found with this code. Check and try again.";
