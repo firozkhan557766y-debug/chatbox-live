@@ -555,7 +555,8 @@ app.post("/api/send_otp", async (req, res) => {
     if (data && data.ok) {
       res.json({ ok: true, message: "OTP sent to " + email });
     } else {
-      res.json({ ok: false, error: "Set Apps Script access to Anyone & redeploy" });
+            res.json({ ok: false, error: (data && data.error) ? data.error : "Apps Script blocked or needs New Version deploy" });
+      
     }
   } catch (err) {
     res.json({ ok: false, error: err.message });
