@@ -850,9 +850,7 @@
 
         const socket = io();
     if (myUser) { socket.emit("join", myUser); socket.emit("register", myUser); }
-    const socket = io();
-    if (myUser) { socket.emit("join", myUser); socket.emit("register", myUser); }
-
+    
     socket.on("block_update", d => {
       if (!d) return;
       if ((d.blocker === myUser && d.blocked === peerUser) || (d.blocker === peerUser && d.blocked === myUser)) {
@@ -863,7 +861,7 @@
     renderMessages();
     refreshBlockStatus();
 
-    socket.on("new_msg", m => {
+  
     
     socket.on("new_msg", m => {
       if (isForThisChat(m) && !allMsgs.some(x => String(x.id) === String(m.id))) {
