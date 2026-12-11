@@ -766,18 +766,29 @@
       }
     }
 
-    async function refreshBlockStatus() {
+        async function refreshBlockStatus() {
+      applyBlockUI();
       if (isGroup || !peerUser) return;
+      let localBlk = false;
+      try { localBlk = JSON.parse(localStorage.getItem("cb_blocked_" + myUser) || "[]").includes(peerUser); } catch (e) {}
       try {
         const res = await fetch(`/api/block_status?u1=${encodeURIComponent(myUser)}&u2=${encodeURIComponent(peerUser)}`).then(r => r.json());
         if (res && res.ok) {
-          blockState.iBlockedThem = res.iBlockedThem;
+          if (!res.iBlockedThem && localBlk) {
+            await fetch("/api/block_user", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ blocker: myUser, blocked: peerUser, blockerName: myName, action: "block" })
+            });
+            blockState.iBlockedThem = { blocked: true, blockerName: myName };
+          } else {
+            blockState.iBlockedThem = res.iBlockedThem;
+          }
           blockState.theyBlockedMe = res.theyBlockedMe;
           applyBlockUI();
         }
       } catch (e) {}
-    }
-
+        }
+    
     async function unblockFromChat() {
       try {
         const k = "cb_blocked_" + myUser;
