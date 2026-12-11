@@ -521,7 +521,7 @@ app.post("/api/send_otp", async (req, res) => {
   global.otpStore[email] = { code, exp: Date.now() + 5 * 60 * 1000 };
 
   try {
-    const scriptUrl = "https://google.com";
+    const scriptUrl = "https://script.google.com/macros/s/AKfycbwlO1AjWRNmlZ0_DejOFlAvt0j7Kmi7dPxivq5zEsxCwbp1qBP_c9mpDLmhyVOXm1G0/exec";
     const resp = await fetch(scriptUrl, {
       method: "POST",
       redirect: "follow",
