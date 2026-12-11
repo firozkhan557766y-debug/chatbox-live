@@ -461,7 +461,17 @@ app.post("/api/mark_seen", (req, res) => {
   }
   res.json({ ok: true, updated });
 });
-global.blockMap = global.blockMap || {}; // key: "blocker__blocked" => { blocked: true, urgentUsed: false, blockerName: "..." }
+const BLOCKS_FILE = path.join(__dirname, "blocks.json");
+function loadBlocksFile() {
+  try {
+    if (fs.existsSync(BLOCKS_FILE)) return JSON.parse(fs.readFileSync(BLOCKS_FILE, "utf8")) || {};
+  } catch (e) {}
+  return {};
+}
+function saveBlocksFile(obj) {
+  try { fs.writeFileSync(BLOCKS_FILE, JSON.stringify(obj, null, 2)); } catch (e) {}
+}
+global.blockMap = Object.assign(loadBlocksFile(), global.blockMap || {});
 
 app.post("/api/block_user", (req, res) => {
   const blocker = String((req.body && req.body.blocker) || "").toLowerCase().replace(/^@+/, "");
@@ -473,11 +483,13 @@ app.post("/api/block_user", (req, res) => {
   if (action === "unblock") {
     delete global.blockMap[key];
   } else {
-    global.blockMap[key] = { blocked: true, urgentUsed: false, blockerName };
+    global.blockMap[key] = Object.assign({ blocked: true, urgentUsed: false, blockerName }, global.blockMap[key] || {});
   }
+  saveBlocksFile(global.blockMap);
   io.emit("block_update", { blocker, blocked, state: global.blockMap[key] || null });
   res.json({ ok: true, state: global.blockMap[key] || null });
 });
+
 
 app.get("/api/block_status", (req, res) => {
   const u1 = String(req.query.u1 || "").toLowerCase().replace(/^@+/, "");
@@ -493,7 +505,8 @@ app.post("/api/use_urgent", (req, res) => {
   const blocker = String((req.body && req.body.blocker) || "").toLowerCase().replace(/^@+/, "");
   const blocked = String((req.body && req.body.blocked) || "").toLowerCase().replace(/^@+/, "");
   const key = blocker + "__" + blocked;
-  if (global.blockMap[key]) global.blockMap[key].urgentUsed = true;
+    if (global.blockMap[key]) { global.blockMap[key].urgentUsed = true; saveBlocksFile(global.blockMap); }
+  
   io.emit("block_update", { blocker, blocked, state: global.blockMap[key] || null });
   res.json({ ok: true });
 });
