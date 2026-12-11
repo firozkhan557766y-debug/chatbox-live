@@ -107,10 +107,12 @@
     <!-- Laser-Scan Code Strip -->
     <div class="scan-strip">
       <span class="scan-lbl">Enter 6-Digit Passcode to Add Contact</span>
-      <div class="scan-bar">
-        <input id="codeInp" type="tel" maxlength="6" autocomplete="off" placeholder="000000" onkeydown="if(event.key==='Enter')unlockContact()" />
+            <div class="scan-bar" style="padding:6px;">
+        <div style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.45);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:900;letter-spacing:1.5px;color:#ffffff;user-select:none;flex-shrink:0;">CB-</div>
+        <input id="codeInp" type="tel" maxlength="6" autocomplete="off" placeholder="992475" style="padding-left:6px;" onkeydown="if(event.key==='Enter')unlockContact()" />
         <button class="scan-btn" onclick="unlockContact()">Unlock +</button>
-      </div>
+            </div>
+      
       <div id="scanMsg"></div>
     </div>
 
@@ -244,32 +246,38 @@
       } catch (e) {}
     }
 
-    async function unlockContact() {
+        async function unlockContact() {
       const inp = document.getElementById("codeInp");
       const msgEl = document.getElementById("scanMsg");
-      const raw = String(inp.value || "").trim().toLowerCase().replace(/^@+/, "");
+      const raw = String(inp.value || "").trim().toUpperCase().replace(/^CB-/, "").replace(/^@+/, "");
       if (!raw) return;
 
-            msgEl.innerText = "Scanning passcode...";
-      await syncDirectory();
+      const fullCode = "CB-" + raw;
+      msgEl.innerText = "Searching " + fullCode + "...";
 
-      const cleanDigits = raw.replace(/^cb-/, "");
+      try {
+        const res = await fetch("/api/all_users").then(r => r.json());
+        if (res && res.ok && Array.isArray(res.users)) {
+          allDirectory = res.users;
+        }
+      } catch (e) {}
+
       const found = allDirectory.find(u => {
-        const uCode = String(u.code || u.chatCode || u.id || "").trim().toLowerCase();
-        const uDigits = uCode.replace(/^cb-/, "");
-        const uName = String(u.username || u.user || "").trim().toLowerCase().replace(/^@+/, "");
-        return uCode === raw || uDigits === cleanDigits || uName === raw;
+        const c1 = String(u.code || "").trim().toUpperCase();
+        const c2 = String(u.chatCode || "").trim().toUpperCase();
+        const c3 = String(u.userCode || "").trim().toUpperCase();
+        const un = String(u.username || u.user || "").trim().toUpperCase().replace(/^@+/, "");
+        return c1 === fullCode || c2 === fullCode || c3 === fullCode || c1 === raw || un === raw || un === fullCode;
       });
-      
 
       if (!found) {
-        msgEl.innerText = "No account found with this code. Check and try again.";
+        msgEl.innerText = "No account found for " + fullCode;
         return;
       }
 
       const fUser = String(found.username || found.user || "").toLowerCase().replace(/^@+/, "");
       if (fUser === myUser) {
-        msgEl.innerText = "This is your own passcode.";
+        msgEl.innerText = "This is your own code (" + fullCode + ")";
         return;
       }
 
@@ -277,7 +285,7 @@
         username: fUser,
         name: found.name || fUser,
         dp: found.dp || "",
-        code: String(found.code || found.chatCode || raw)
+        code: String(found.code || found.chatCode || fullCode).toUpperCase()
       };
 
       savedContacts = [newEntry, ...savedContacts.filter(c => String(c.username || "").toLowerCase() !== fUser)];
@@ -290,9 +298,10 @@
       } catch (e) {}
 
       inp.value = "";
-      msgEl.innerText = "Unlocked & saved " + newEntry.name + " permanently!";
+      msgEl.innerText = "Saved " + newEntry.name + " (" + newEntry.code + ")!";
       renderWallet();
-    }
+        }
+    
 
     renderWallet();
     syncDirectory();
