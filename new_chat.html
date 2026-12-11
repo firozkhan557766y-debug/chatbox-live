@@ -3,300 +3,296 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Select contact</title>
+  <title>ChatBox — Contact Wallet</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #ffffff; color: #111b21; min-height: 100vh; display: flex; flex-direction: column; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(165deg, #f6fafe 0%, #e7f2f8 48%, #d6f1fa 100%);
+      color: #0f172a; padding: 14px 16px 40px;
+    }
+    .wrap { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-    .wa-hdr { background: #008069; color: #fff; height: 58px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
-    .hdr-l { display: flex; align-items: center; gap: 12px; }
-    .ic-btn { background: none; border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .hdr-title { font-size: 18px; font-weight: 700; }
-    .hdr-sub { font-size: 12px; opacity: 0.85; }
+    /* 1. Top Header */
+    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .h-left { display: flex; align-items: center; gap: 10px; }
+    .back-sq {
+      width: 40px; height: 40px; border-radius: 14px; border: 1.5px solid #ffffff;
+      background: rgba(255,255,255,0.92); color: #0369a1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .hdr-title { font-size: 20px; font-weight: 900; color: #0f172a; letter-spacing: -0.5px; }
+    .my-id-tag {
+      background: rgba(255,255,255,0.92); border: 1.5px solid #ffffff;
+      padding: 7px 13px; border-radius: 16px; font-size: 11.5px; font-weight: 900; color: #0369a1;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(3, 105, 161, 0.08);
+    }
 
-    .my-code-card { margin: 12px 14px 6px; padding: 12px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; }
-    .copy-pill { background: #008069; color: #fff; border: none; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    /* 2. Laser-Scan Code Strip */
+    .scan-strip {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 65%, #0ea5e9 100%);
+      border: 2px solid #ffffff; border-radius: 26px; padding: 16px;
+      color: #ffffff; box-shadow: 0 14px 32px rgba(3, 105, 161, 0.22);
+    }
+    .scan-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px; opacity: 0.85; text-transform: uppercase; margin-bottom: 10px; display: block; }
+    .scan-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 16px; padding: 6px 6px 6px 14px;
+    }
+    .scan-bar input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 18px; font-weight: 900; letter-spacing: 4px; color: #ffffff;
+    }
+    .scan-bar input::placeholder { color: rgba(255,255,255,0.55); }
+    .scan-btn {
+      padding: 9px 15px; border-radius: 12px; border: none;
+      background: #ffffff; color: #0369a1; font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+    #scanMsg { font-size: 11.5px; font-weight: 700; margin-top: 8px; min-height: 15px; color: #bae6fd; }
 
-    .act-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
-    .act-row:active { background: #f5f6f6; }
-    .act-ic { width: 46px; height: 46px; border-radius: 50%; background: #00a884; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .sec-lbl { padding: 12px 16px 6px; font-size: 13px; font-weight: 700; color: #667781; }
+    /* 3. Stacked Glass Contact Wallet */
+    .w-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+    .w-title { font-size: 12px; font-weight: 900; color: #0369a1; text-transform: uppercase; letter-spacing: 0.6px; }
+    .w-sub { font-size: 11px; font-weight: 700; color: #64748b; }
 
-    .u-row { display: flex; align-items: center; gap: 14px; padding: 11px 16px; cursor: pointer; }
-    .u-row:active { background: #f5f6f6; }
-    .av { width: 46px; height: 46px; border-radius: 50%; background: #dfe5e7; color: #54656f; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-    .u-name { font-size: 16px; font-weight: 600; color: #111b21; }
-    .u-about { font-size: 13px; color: #667781; margin-top: 2px; }
+    .wallet-stack { display: flex; flex-direction: column; padding-top: 6px; }
+    .w-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,0.97) 0%, rgba(225,245,252,0.92) 100%);
+      border: 2px solid #ffffff; border-radius: 26px; padding: 15px 16px;
+      box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.06), 0 10px 24px rgba(3, 105, 161, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: -10px; transition: transform 0.18s ease;
+    }
+    .w-card:first-child { margin-top: 0; }
+    .w-card:active { transform: translateY(-3px); }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { background: #fff; width: 100%; max-width: 390px; border-radius: 20px; padding: 22px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
-    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .m-title { font-size: 18px; font-weight: 700; color: #111b21; }
-    .m-inp { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 12px; font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; outline: none; margin-top: 8px; }
-    .m-inp:focus { border-color: #00a884; }
-    .chk-btn { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 12px; background: #0f172a; color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
-    .res-box { margin-top: 14px; min-height: 24px; }
-    .err-txt { color: #dc2626; font-size: 14px; font-weight: 700; text-align: center; padding: 10px; background: #fef2f2; border-radius: 10px; }
-    .found-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .start-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: #00a884; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
-        
+    .wc-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .wc-av {
+      width: 46px; height: 46px; border-radius: 16px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff;
+      font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .wc-av img { width: 100%; height: 100%; object-fit: cover; }
+    .wc-nm { font-size: 15.5px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wc-sub {
+      display: inline-block; margin-top: 2px; padding: 2px 8px; border-radius: 9px;
+      font-size: 10.5px; font-weight: 800; background: #ffffff; color: #0284c7;
+    }
+    .wc-chat {
+      padding: 9px 15px; border-radius: 15px; border: none;
+      background: #0f172a; color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
 
-    
+    .empty-wallet {
+      text-align: center; padding: 32px 18px; background: rgba(255,255,255,0.85);
+      border-radius: 24px; border: 1.5px solid #ffffff; color: #64748b; font-size: 13px;
+    }
   </style>
 </head>
 <body>
-  <div class="wa-hdr">
-    <div class="hdr-l">
-      <button class="ic-btn" onclick="location.href='third.html'">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      </button>
-      <div>
-        <div class="hdr-title">Private Contacts</div>
-        <div class="hdr-sub">Code-protected &bull; 100% Hidden</div>
+  <div class="wrap">
+    <div class="hdr">
+      <div class="h-left">
+        <button class="back-sq" onclick="location.href='third.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="hdr-title">Contact Wallet</div>
       </div>
+      <div id="myIdTag" class="my-id-tag" onclick="copyMyCode()">My ID: ...</div>
     </div>
-  </div>
 
-  <!-- User's Own Private Code Card -->
-  <div class="my-code-card">
-    <div>
-      <div style="font-size:11px;font-weight:700;color:#008069;letter-spacing:0.4px;">YOUR PRIVATE CHATBOX CODE</div>
-      <div id="myCodeTxt" style="font-size:17px;font-weight:800;color:#0f172a;margin-top:2px;">CB-000000</div>
-    </div>
-    <button class="copy-pill" id="copyCodeBtn" onclick="copyMyCode()">Copy Code</button>
-  </div>
-
-  <!-- NEW CONTACT BY CODE -->
-  <div class="act-row" onclick="openCodeModal()">
-    <div class="act-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-    </div>
-    <div>
-      <div style="font-size:16px;font-weight:700;">New contact</div>
-      <div style="font-size:12.5px;color:#667781;">Enter friend's Private ChatBox Code</div>
-    </div>
-  </div>
-
-  <div class="act-row" onclick="location.href='groups.html'">
-    <div class="act-ic">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    </div>
-    <div style="font-size:16px;font-weight:700;">New group</div>
-  </div>
-
-  <div class="sec-lbl">Added Private Contacts</div>
-  <div id="savedList"></div>
-
-  <!-- CODE CHECKER MODAL -->
-  <div id="codeModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
-    <div class="modal-card">
-      <div class="m-head">
-        <span class="m-title">Add via Private Code</span>
-        <button onclick="document.getElementById('codeModal').style.display='none'" style="background:none;border:none;font-size:24px;color:#667781;cursor:pointer;">&times;</button>
+    <!-- Laser-Scan Code Strip -->
+    <div class="scan-strip">
+      <span class="scan-lbl">Enter 6-Digit Passcode to Add Contact</span>
+      <div class="scan-bar">
+        <input id="codeInp" type="tel" maxlength="6" autocomplete="off" placeholder="000000" onkeydown="if(event.key==='Enter')unlockContact()" />
+        <button class="scan-btn" onclick="unlockContact()">Unlock +</button>
       </div>
-      <label style="font-size:12px;font-weight:700;color:#667781;">ENTER CHATBOX CODE (e.g. CB-482910)</label>
-      <input type="text" id="codeInp" class="m-inp" placeholder="CB-XXXXXX" />
-      <button type="button" class="chk-btn" onclick="verifyFriendCode()">Verify Code</button>
-      <div id="codeRes" class="res-box"></div>
+      <div id="scanMsg"></div>
     </div>
+
+    <div class="w-head">
+      <span id="wCount" class="w-title">Saved Contact Passes</span>
+      <span class="w-sub">Permanently stored on phone</span>
+    </div>
+
+    <!-- Stacked Glass Contact Wallet -->
+    <div id="walletStack" class="wallet-stack"></div>
   </div>
-  <!-- Bottom Bar -->
-  
-  <!-- Bottom Bar -->
-  
+
   <script>
-        let uObj = {}; try { const rawU = localStorage.getItem("cb_user"); if (rawU && rawU.startsWith("{")) uObj = JSON.parse(rawU); } catch (e) {}
-    
-    const myId = String(localStorage.getItem("chatbox_user") || uObj.username || uObj.user || uObj.phone || "").toLowerCase().trim();
-    let myCode = uObj.privateCode || localStorage.getItem("cb_private_code") || "";
-    if (!myCode) {
-      myCode = "CB-" + Math.floor(100000 + Math.random() * 900000);
-      localStorage.setItem("cb_private_code", myCode);
-      uObj.privateCode = myCode;
-      localStorage.setItem("cb_user", JSON.stringify(uObj));
-    }
-    document.getElementById("myCodeTxt").innerText = myCode;
+    const myUser = String(localStorage.getItem("chatbox_user") || localStorage.getItem("cb_user") || "").trim().toLowerCase().replace(/^@+/, "");
+    if (!myUser) { location.href = "index.html"; }
 
-    // Sync own code with server silently
-    if (myId) {
-      fetch("/api/quick_register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: myId, username: myId, name: uObj.name || myId, dp: uObj.dp || "", privateCode: myCode })
-      }).catch(() => {});
+    const USER_CONTACTS_KEY = "cb_contacts_" + myUser;
+    let myPasscode = localStorage.getItem("chatbox_code") || localStorage.getItem("cb_code") || myUser;
+    let allDirectory = [];
+
+    function readPermanentContacts() {
+      try {
+        const listA = JSON.parse(localStorage.getItem(USER_CONTACTS_KEY) || "[]");
+        const listB = JSON.parse(localStorage.getItem("cb_contacts") || "[]");
+        const map = new Map();
+        [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])].forEach(c => {
+          const u = String((c && (c.username || c.user)) || "").toLowerCase().replace(/^@+/, "");
+          if (u && u !== myUser) map.set(u, Object.assign({ username: u, name: c.name || u, dp: c.dp || "", code: c.code || "" }, c));
+        });
+        return Array.from(map.values());
+      } catch (e) { return []; }
     }
+
+    function savePermanentContacts(list) {
+      try {
+        localStorage.setItem(USER_CONTACTS_KEY, JSON.stringify(list));
+        localStorage.setItem("cb_contacts", JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let savedContacts = readPermanentContacts();
+
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function updateMyIdBadge() {
+      document.getElementById("myIdTag").innerText = "My ID: " + myPasscode;
+    }
+    updateMyIdBadge();
 
     function copyMyCode() {
-      if (navigator.clipboard) navigator.clipboard.writeText(myCode).catch(() => {});
-      const btn = document.getElementById("copyCodeBtn");
-      btn.innerText = "Copied!";
-      setTimeout(() => (btn.innerText = "Copy Code"), 1500);
+      if (navigator.clipboard) navigator.clipboard.writeText(String(myPasscode)).catch(() => {});
+      const tag = document.getElementById("myIdTag");
+      tag.innerText = "Copied: " + myPasscode;
+      setTimeout(updateMyIdBadge, 1800);
     }
 
-    function openCodeModal() {
-      document.getElementById("codeInp").value = "";
-      document.getElementById("codeRes").innerHTML = "";
-      document.getElementById("codeModal").style.display = "flex";
-      setTimeout(() => document.getElementById("codeInp").focus(), 100);
+    function openChat(user, name, dp) {
+      localStorage.setItem("activeChatUser", user);
+      localStorage.setItem("activeChatName", name);
+      localStorage.setItem("activeChatDp", dp || "");
+      location.href = "for.html?user=" + encodeURIComponent(user) + "&name=" + encodeURIComponent(name);
     }
 
-    async function verifyFriendCode() {
-      const code = document.getElementById("codeInp").value.trim().toUpperCase();
-      const box = document.getElementById("codeRes");
-      if (!code) return;
-      if (code === myCode) {
-        box.innerHTML = `<div class="err-txt">This is your own Private Code</div>`;
+    function renderWallet() {
+      const stack = document.getElementById("walletStack");
+      document.getElementById("wCount").innerText = `Saved Contact Passes (${savedContacts.length})`;
+
+      if (!savedContacts.length) {
+        stack.innerHTML = `<div class="empty-wallet">No saved contacts yet.<br/>Enter a friend's 6-digit passcode above to unlock and save them permanently.</div>`;
         return;
       }
-      box.innerHTML = `<div style="text-align:center;font-size:13px;color:#667781;">Checking code...</div>`;
-      try {
-        const res = await fetch("/api/find_by_code", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code })
-        }).then(r => r.json());
 
-        if (!res || !res.ok || !res.user) {
-          box.innerHTML = `<div class="err-txt">No account found on this ChatBox Code</div>`;
-          return;
-        }
-        const f = res.user;
-        const name = f.name || f.username || "User";
-        const av = f.dp ? `<img src="${f.dp}" style="width:100%;height:100%;object-fit:cover;">` : name[0].toUpperCase();
-        box.innerHTML = `
-          <div class="found-card">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div class="av">${av}</div>
-              <div>
-                <div class="u-name">${name}</div>
-                <div class="u-about">Verified Private Contact &bull; ${f.privateCode}</div>
+      const gradients = [
+        "linear-gradient(135deg,#0284c7,#38bdf8)",
+        "linear-gradient(135deg,#0369a1,#0ea5e9)",
+        "linear-gradient(135deg,#1e293b,#0284c7)"
+      ];
+
+      stack.innerHTML = savedContacts.map((c, idx) => {
+        const u = String(c.username || c.user || "").toLowerCase().replace(/^@+/, "");
+        const nm = c.name || u;
+        const dp = c.dp || "";
+        const avHtml = dp ? `<img src="${dp}" />` : escapeHtml((nm[0] || "U").toUpperCase());
+        const bg = gradients[idx % gradients.length];
+        const subText = c.code ? `Code: ${escapeHtml(c.code)} • Verified` : `Private Contact • Saved`;
+
+        return `
+          <div class="w-card">
+            <div class="wc-left">
+              <div class="wc-av" style="background:${bg};">${avHtml}</div>
+              <div style="min-width:0;">
+                <div class="wc-nm">${escapeHtml(nm)}</div>
+                <span class="wc-sub">${subText}</span>
               </div>
             </div>
-            <button class="start-btn" onclick='saveAndStartChat(${JSON.stringify(f).replace(/'/g, "&#39;")})'>Start Chat &rarr;</button>
-          </div>
-        `;
-      } catch (e) {
-        box.innerHTML = `<div class="err-txt">Network error. Try again.</div>`;
-      }
-    }
-
-    function saveAndStartChat(f) {
-      const id = String(f.username || f.user || "").trim();
-      const name = String(f.name || id).trim();
-            const saved = JSON.parse(localStorage.getItem("cb_saved_friends") || "[]");
-      if (!saved.some(x => (x.username || x.user) === id)) {
-        saved.unshift(f);
-        localStorage.setItem("cb_saved_friends", JSON.stringify(saved));
-      }
-      localStorage.setItem("activeChatUser", id);
-      localStorage.setItem("activeChatName", name);
-      if (f.dp) localStorage.setItem("activeChatDp", f.dp);
-      location.href = "for.html?user=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(name);
-    }
-
-        function openGroupModal() {
-      const saved = JSON.parse(localStorage.getItem("cb_saved_friends") || "[]");
-      if (!saved.length) {
-        alert("First add at least 1 friend using their ChatBox Code!");
-        return;
-      }
-      const listEl = document.getElementById("grpMemberList");
-      listEl.innerHTML = saved.map(f => {
-        const uid = String(f.username || f.user || f.id || "").toLowerCase();
-        const uname = f.name || uid;
-        return `<label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border-bottom:1px solid #f1f5f9;cursor:pointer;">
-          <span style="font-weight:700;color:#0f172a;font-size:14px;">${uname} <small style="color:#64748b;">(@${uid})</small></span>
-          <input type="checkbox" class="grp-chk" value="${uid}" style="width:18px;height:18px;accent-color:#00a884;" />
-        </label>`;
+            <button class="wc-chat" onclick="openChat('${escapeHtml(u)}','${escapeHtml(nm)}','${escapeHtml(dp)}')">Chat ➔</button>
+          </div>`;
       }).join("");
-      document.getElementById("grpNameInp").value = "";
-      document.getElementById("groupModal").style.display = "flex";
     }
 
-    async function createRealGroup() {
-      const gName = document.getElementById("grpNameInp").value.trim();
-      if (!gName) return alert("Enter a group name!");
-      const checked = Array.from(document.querySelectorAll(".grp-chk:checked")).map(c => c.value);
-      if (!checked.length) return alert("Select at least 1 contact!");
-
-      const btn = document.getElementById("createGrpBtn");
-      btn.innerText = "Creating...";
-      btn.disabled = true;
-
+    async function syncDirectory() {
       try {
-        const res = await fetch("/api/create_group", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: gName, creator: myId, members: checked })
-        }).then(r => r.json());
-
-        if (res && res.ok && res.group) {
-          document.getElementById("groupModal").style.display = "none";
-          localStorage.setItem("activeChatUser", res.group.id);
-          localStorage.setItem("activeChatName", res.group.name);
-          location.href = "for.html?user=" + encodeURIComponent(res.group.id) + "&name=" + encodeURIComponent(res.group.name);
-        } else {
-          alert("Could not create group. Try again.");
+        const res = await fetch("/api/all_users").then(r => r.json());
+        if (res && res.ok && Array.isArray(res.users)) {
+          allDirectory = res.users;
+              const me = allDirectory.find(u => String(u.username || u.user || "").toLowerCase() === myUser);
+          if (me && (me.code || me.chatCode)) {
+            myPasscode = String(me.code || me.chatCode);
+            localStorage.setItem("chatbox_code", myPasscode);
+            updateMyIdBadge();
+          }
+          let changed = false;
+          savedContacts = savedContacts.map(sc => {
+            const u = String(sc.username || "").toLowerCase();
+            const live = allDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
+            if (live) {
+              changed = true;
+              return Object.assign({}, sc, {
+                name: live.name || sc.name,
+                dp: live.dp || sc.dp,
+                code: live.code || live.chatCode || sc.code || ""
+              });
+            }
+            return sc;
+          });
+          if (changed) {
+            savePermanentContacts(savedContacts);
+            renderWallet();
+          }
         }
-      } catch (e) {
-        alert("Network error creating group.");
-      }
-      btn.innerText = "Create Group";
-      btn.disabled = false;
+      } catch (e) {}
     }
 
-    function renderSaved() {
-      const saved = JSON.parse(localStorage.getItem("cb_saved_friends") || "[]");
-      const el = document.getElementById("savedList");
-      const secTitles = document.querySelectorAll(".sec-title, h3, div");
-      secTitles.forEach(node => {
-        if (node.children.length === 0 && node.textContent.trim().startsWith("Your Contacts")) {
-          node.textContent = `Your Contacts (${saved.length})`;
-        }
+    async function unlockContact() {
+      const inp = document.getElementById("codeInp");
+      const msgEl = document.getElementById("scanMsg");
+      const raw = String(inp.value || "").trim().toLowerCase().replace(/^@+/, "");
+      if (!raw) return;
+
+      msgEl.innerText = "Scanning passcode...";
+      if (!allDirectory.length) await syncDirectory();
+
+      const found = allDirectory.find(u => {
+        const uCode = String(u.code || u.chatCode || "").trim().toLowerCase();
+        const uName = String(u.username || u.user || "").trim().toLowerCase().replace(/^@+/, "");
+        return uCode === raw || uName === raw;
       });
 
-      const grpBtnHtml = `<div onclick="openGroupModal()" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;margin-bottom:12px;cursor:pointer;">
-        <div style="width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;">+</div>
-        <div>
-          <div style="font-weight:800;color:#065f46;font-size:14.5px;">Create New Group</div>
-          <div style="font-size:12px;color:#047857;">Add from your ${saved.length} verified contacts</div>
-        </div>
-      </div>`;
-
-      if (!saved.length) {
-        el.innerHTML = grpBtnHtml + `<div style="text-align:center;color:#94a3b8;font-size:13px;padding:24px 10px;">No contacts yet. Enter a friend's <b>ChatBox Code</b> above to add them!</div>`;
+      if (!found) {
+        msgEl.innerText = "No account found with this code. Check and try again.";
         return;
       }
 
-      el.innerHTML = grpBtnHtml + saved.map(f => {
-        const name = f.name || f.username || "User";
-        const av = f.dp ? `<img src="${f.dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : name.charAt(0).toUpperCase();
-        return `<div class="u-row" onclick='saveAndStartChat(${JSON.stringify(f).replace(/'/g, "&#39;")})'>
-          <div class="av">${av}</div>
-          <div>
-            <div class="u-name">${name}</div>
-            <div class="u-about">Verified ChatBox Contact</div>
-          </div>
-        </div>`;
-      }).join("");
-    }
-    renderSaved();
-  </script>
+      const fUser = String(found.username || found.user || "").toLowerCase().replace(/^@+/, "");
+      if (fUser === myUser) {
+        msgEl.innerText = "This is your own passcode.";
+        return;
+      }
 
-  <!-- Create Group Modal -->
-  <div id="groupModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:2000;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:#fff;width:100%;max-width:380px;border-radius:18px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,0.2);">
-      <div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:10px;">New ChatBox Group</div>
-      <input id="grpNameInp" type="text" placeholder="Enter Group Name..." style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;margin-bottom:12px;outline:none;" />
-      <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:6px;">Select Contacts:</div>
-      <div id="grpMemberList" style="max-height:210px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:14px;"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button onclick="document.getElementById('groupModal').style.display='none'" style="padding:9px 14px;border:none;border-radius:10px;background:#f1f5f9;color:#475569;font-weight:700;">Cancel</button>
-        <button id="createGrpBtn" onclick="createRealGroup()" style="padding:9px 16px;border:none;border-radius:10px;background:#00a884;color:#fff;font-weight:800;">Create Group</button>
-      </div>
-    </div>
-  </div>
-  <script src="bottom_bar.js"></script>
-  
+      const newEntry = {
+        username: fUser,
+        name: found.name || fUser,
+        dp: found.dp || "",
+        code: String(found.code || found.chatCode || raw)
+      };
+
+      savedContacts = [newEntry, ...savedContacts.filter(c => String(c.username || "").toLowerCase() !== fUser)];
+      savePermanentContacts(savedContacts);
+
+      try {
+        const delKey = "cb_deleted_chats_" + myUser;
+        const delArr = JSON.parse(localStorage.getItem(delKey) || "[]").filter(x => x !== fUser);
+        localStorage.setItem(delKey, JSON.stringify(delArr));
+      } catch (e) {}
+
+      inp.value = "";
+      msgEl.innerText = "Unlocked & saved " + newEntry.name + " permanently!";
+      renderWallet();
+    }
+
+    renderWallet();
+    syncDirectory();
+  </script>
 </body>
 </html>
