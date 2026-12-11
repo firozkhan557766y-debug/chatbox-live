@@ -13,7 +13,6 @@
     }
     .wrap { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-    /* 1. Top Header */
     .hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .h-left { display: flex; align-items: center; gap: 10px; }
     .back-sq {
@@ -25,10 +24,9 @@
     .my-id-tag {
       background: rgba(255,255,255,0.92); border: 1.5px solid #ffffff;
       padding: 7px 13px; border-radius: 16px; font-size: 11.5px; font-weight: 900; color: #0369a1;
-      cursor: pointer; box-shadow: 0 4px 12px rgba(3, 105, 161, 0.08);
+      cursor: pointer; box-shadow: 0 4px 12px rgba(3, 105, 161, 0.08); white-space: nowrap;
     }
 
-    /* 2. Laser-Scan Code Strip */
     .scan-strip {
       background: linear-gradient(135deg, #0f172a 0%, #0369a1 65%, #0ea5e9 100%);
       border: 2px solid #ffffff; border-radius: 26px; padding: 16px;
@@ -38,20 +36,25 @@
     .scan-bar {
       display: flex; align-items: center; gap: 8px;
       background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.4); border-radius: 16px; padding: 6px 6px 6px 14px;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 16px; padding: 6px;
+    }
+    .cb-prefix {
+      background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 12px; padding: 8px 11px; font-size: 15px; font-weight: 900;
+      letter-spacing: 1.2px; color: #ffffff; user-select: none; flex-shrink: 0;
     }
     .scan-bar input {
-      flex: 1; border: none; outline: none; background: transparent;
-      font-size: 18px; font-weight: 900; letter-spacing: 4px; color: #ffffff;
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      font-size: 18px; font-weight: 900; letter-spacing: 3px; color: #ffffff; padding-left: 4px;
     }
-    .scan-bar input::placeholder { color: rgba(255,255,255,0.55); }
+    .scan-bar input::placeholder { color: rgba(255,255,255,0.5); }
     .scan-btn {
-      padding: 9px 15px; border-radius: 12px; border: none;
-      background: #ffffff; color: #0369a1; font-size: 12.5px; font-weight: 900; cursor: pointer;
+      padding: 10px 14px; border-radius: 12px; border: none;
+      background: #ffffff; color: #0369a1; font-size: 12.5px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     #scanMsg { font-size: 11.5px; font-weight: 700; margin-top: 8px; min-height: 15px; color: #bae6fd; }
 
-    /* 3. Stacked Glass Contact Wallet */
     .w-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
     .w-title { font-size: 12px; font-weight: 900; color: #0369a1; text-transform: uppercase; letter-spacing: 0.6px; }
     .w-sub { font-size: 11px; font-weight: 700; color: #64748b; }
@@ -63,10 +66,9 @@
       border: 2px solid #ffffff; border-radius: 26px; padding: 15px 16px;
       box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.06), 0 10px 24px rgba(3, 105, 161, 0.1);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-top: -10px; transition: transform 0.18s ease;
+      margin-top: -10px;
     }
     .w-card:first-child { margin-top: 0; }
-    .w-card:active { transform: translateY(-3px); }
 
     .wc-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
     .wc-av {
@@ -83,7 +85,8 @@
     }
     .wc-chat {
       padding: 9px 15px; border-radius: 15px; border: none;
-      background: #0f172a; color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      background: #0f172a; color: #ffffff; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; flex-shrink: 0; white-space: nowrap;
     }
 
     .empty-wallet {
@@ -104,15 +107,13 @@
       <div id="myIdTag" class="my-id-tag" onclick="copyMyCode()">My ID: ...</div>
     </div>
 
-    <!-- Laser-Scan Code Strip -->
     <div class="scan-strip">
       <span class="scan-lbl">Enter 6-Digit Passcode to Add Contact</span>
-            <div class="scan-bar" style="padding:6px;">
-        <div style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.45);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:900;letter-spacing:1.5px;color:#ffffff;user-select:none;flex-shrink:0;">CB-</div>
-        <input id="codeInp" type="tel" maxlength="6" autocomplete="off" placeholder="992475" style="padding-left:6px;" onkeydown="if(event.key==='Enter')unlockContact()" />
+      <div class="scan-bar">
+        <div class="cb-prefix">CB-</div>
+        <input id="codeInp" type="tel" maxlength="6" autocomplete="off" placeholder="992475" onkeydown="if(event.key==='Enter')unlockContact()" />
         <button class="scan-btn" onclick="unlockContact()">Unlock +</button>
-            </div>
-      
+      </div>
       <div id="scanMsg"></div>
     </div>
 
@@ -121,16 +122,18 @@
       <span class="w-sub">Permanently stored on phone</span>
     </div>
 
-    <!-- Stacked Glass Contact Wallet -->
     <div id="walletStack" class="wallet-stack"></div>
   </div>
 
   <script>
     const myUser = String(localStorage.getItem("chatbox_user") || localStorage.getItem("cb_user") || "").trim().toLowerCase().replace(/^@+/, "");
+    const myName = localStorage.getItem("chatbox_name") || localStorage.getItem("cb_name") || myUser;
+    const myDp = localStorage.getItem("chatbox_dp") || localStorage.getItem("cb_dp") || "";
     if (!myUser) { location.href = "index.html"; }
 
     const USER_CONTACTS_KEY = "cb_contacts_" + myUser;
-    let myPasscode = localStorage.getItem("chatbox_code") || localStorage.getItem("cb_code") || myUser;
+    let myPasscode = String(localStorage.getItem("chatbox_code") || localStorage.getItem("cb_code") || myUser).toUpperCase();
+    if (/^\d{6}$/.test(myPasscode)) myPasscode = "CB-" + myPasscode;
     let allDirectory = [];
 
     function readPermanentContacts() {
@@ -205,7 +208,7 @@
               <div class="wc-av" style="background:${bg};">${avHtml}</div>
               <div style="min-width:0;">
                 <div class="wc-nm">${escapeHtml(nm)}</div>
-                <span class="wc-sub">${subText}</span>
+                    <span class="wc-sub">${subText}</span>
               </div>
             </div>
             <button class="wc-chat" onclick="openChat('${escapeHtml(u)}','${escapeHtml(nm)}','${escapeHtml(dp)}')">Chat ➔</button>
@@ -213,17 +216,40 @@
       }).join("");
     }
 
+    async function ensureMyProfileOnServer() {
+      try {
+        await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: myUser,
+            name: myName,
+            code: myPasscode,
+            chatCode: myPasscode,
+            dp: myDp,
+            syncOnly: true
+          })
+        });
+      } catch (e) {}
+    }
+
     async function syncDirectory() {
       try {
         const res = await fetch("/api/all_users").then(r => r.json());
         if (res && res.ok && Array.isArray(res.users)) {
           allDirectory = res.users;
-              const me = allDirectory.find(u => String(u.username || u.user || "").toLowerCase() === myUser);
-          if (me && (me.code || me.chatCode)) {
-            myPasscode = String(me.code || me.chatCode);
-            localStorage.setItem("chatbox_code", myPasscode);
-            updateMyIdBadge();
+          const me = allDirectory.find(u => String(u.username || u.user || "").toLowerCase() === myUser);
+          if (me) {
+            const srvCode = String(me.code || me.chatCode || me.userCode || "").toUpperCase();
+            if (srvCode) {
+              myPasscode = srvCode.startsWith("CB-") ? srvCode : "CB-" + srvCode;
+              localStorage.setItem("chatbox_code", myPasscode);
+              updateMyIdBadge();
+            }
+          } else {
+            await ensureMyProfileOnServer();
           }
+
           let changed = false;
           savedContacts = savedContacts.map(sc => {
             const u = String(sc.username || "").toLowerCase();
@@ -246,7 +272,7 @@
       } catch (e) {}
     }
 
-        async function unlockContact() {
+    async function unlockContact() {
       const inp = document.getElementById("codeInp");
       const msgEl = document.getElementById("scanMsg");
       const raw = String(inp.value || "").trim().toUpperCase().replace(/^CB-/, "").replace(/^@+/, "");
@@ -254,24 +280,15 @@
 
       const fullCode = "CB-" + raw;
       msgEl.innerText = "Searching " + fullCode + "...";
-
-      try {
-        const res = await fetch("/api/all_users").then(r => r.json());
-        if (res && res.ok && Array.isArray(res.users)) {
-          allDirectory = res.users;
-        }
-      } catch (e) {}
+      await syncDirectory();
 
       const found = allDirectory.find(u => {
-        const c1 = String(u.code || "").trim().toUpperCase();
-        const c2 = String(u.chatCode || "").trim().toUpperCase();
-        const c3 = String(u.userCode || "").trim().toUpperCase();
-        const un = String(u.username || u.user || "").trim().toUpperCase().replace(/^@+/, "");
-        return c1 === fullCode || c2 === fullCode || c3 === fullCode || c1 === raw || un === raw || un === fullCode;
+        const allVals = Object.values(u || {}).map(v => String(v || "").trim().toUpperCase());
+        return allVals.includes(fullCode) || allVals.includes(raw);
       });
 
       if (!found) {
-        msgEl.innerText = "No account found for " + fullCode;
+        msgEl.innerText = "No account found for " + fullCode + " (Open Contact Wallet once on friend's phone)";
         return;
       }
 
@@ -285,7 +302,7 @@
         username: fUser,
         name: found.name || fUser,
         dp: found.dp || "",
-        code: String(found.code || found.chatCode || fullCode).toUpperCase()
+        code: fullCode
       };
 
       savedContacts = [newEntry, ...savedContacts.filter(c => String(c.username || "").toLowerCase() !== fUser)];
@@ -298,17 +315,12 @@
       } catch (e) {}
 
       inp.value = "";
-      msgEl.innerText = "Saved " + newEntry.name + " (" + newEntry.code + ")!";
+      msgEl.innerText = "Saved " + newEntry.name + " (" + fullCode + ")!";
       renderWallet();
-        }
-    
+    }
 
     renderWallet();
     syncDirectory();
   </script>
-  <script>
-(function(){if(document.getElementById("cbGlobalLoader"))return;const s=document.createElement("style");s.textContent="#cbGlobalLoader{position:fixed;inset:0;z-index:99999;background:transparent;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px}.cb-sq-box{position:relative;width:58px;height:58px;border-radius:20px;padding:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 32px rgba(3,105,161,.28)}.cb-sq-box::before{content:'';position:absolute;width:150%;height:150%;background:conic-gradient(transparent 0deg,transparent 220deg,#0284c7 310deg,#38bdf8 360deg);animation:cbSpin 1.05s linear infinite}.cb-sq-inner{position:relative;width:100%;height:100%;border-radius:17px;background:linear-gradient(145deg,#0f172a,#0369a1);display:flex;align-items:center;justify-content:center;z-index:2}@keyframes cbSpin{to{transform:rotate(360deg)}}#cbGlobalLoaderTxt{font-size:11px;font-weight:800;color:#0369a1;background:rgba(255,255,255,.9);padding:2px 10px;border-radius:10px}";document.head.appendChild(s);const b=document.createElement("div");b.id="cbGlobalLoader";b.innerHTML='<div class="cb-sq-box"><div class="cb-sq-inner"><svg width="24" height="24" viewBox="0 0 512 512"><path fill="#fff" fill-rule="evenodd" d="M 430 205 A 180 180 0 1 0 430 307 L 335 307 A 85 85 0 1 1 335 205 Z M 230 338 L 195 390 L 274 360 Z"/></svg></div></div><div id="cbGlobalLoaderTxt">Connecting...</div>';document.body.appendChild(b);window.addEventListener("offline",()=>{b.style.display="flex"});window.addEventListener("online",()=>{b.style.display="none"});if(!navigator.onLine)b.style.display="flex";let c=0,t=null;const f=window.fetch;window.fetch=async function(...a){const u=String(a[0]||"");const bg=u.includes("/api/get_msgs")||u.includes("/api/all_users")||u.includes("/api/block_status")||u.includes("/api/mark_seen");if(!bg){c++;clearTimeout(t);t=setTimeout(()=>{if(c>0)b.style.display="flex"},320)}try{return await f.apply(this,a)}finally{if(!bg){c=Math.max(0,c-1);if(c===0){clearTimeout(t);if(navigator.onLine)b.style.display="none"}}}}})();
-  </script>
-  
 </body>
 </html>
