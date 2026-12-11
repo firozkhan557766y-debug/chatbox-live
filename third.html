@@ -115,8 +115,13 @@
       background: linear-gradient(90deg, #e2e8f0 25%, #ffffff 50%, #e2e8f0 75%);
       background-size: 200% 100%; animation: shimmerRun 1.2s infinite;
     }
+        body.kb-open nav, body.kb-open .bottom-bar, body.kb-open #bottomBar, body.kb-open [class*="bottom"], body.kb-open [class*="nav"] {
+      display: none !important;
+        }
+    
     .skel-line.w1 { width: 55%; height: 14px; }
     .skel-line.w2 { width: 82%; }
+    
     @keyframes shimmerRun { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     
   </style>
@@ -506,6 +511,17 @@
     renderChatList();
     syncLiveHome();
     setInterval(syncLiveHome, 4000);
+        // Lock Bottom Bar when Keyboard Opens on Search
+    const srchInp = document.getElementById("chatSearch");
+    if (srchInp) {
+      srchInp.addEventListener("focus", () => {
+        document.body.classList.add("kb-open");
+      });
+      srchInp.addEventListener("blur", () => {
+        setTimeout(() => document.body.classList.remove("kb-open"), 120);
+      });
+    }
+
   </script>
 </body>
 </html>
