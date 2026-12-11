@@ -144,7 +144,22 @@
           <input id="rPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit number" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
         </div>
       </div>
+      <div class="field">
+        <label>GMAIL ADDRESS (FOR 6-DIGIT OTP)</label>
+        <div class="inp-box">
+          <input id="rEmail" type="email" placeholder="yourname@gmail.com" oninput="resetGmailVerify()" />
+          <button id="btnSendOtp" type="button" onclick="sendGmailOtp()" style="border:none;background:#0284c7;color:#fff;font-size:11px;font-weight:800;padding:6px 12px;border-radius:12px;cursor:pointer;white-space:nowrap;">Verify</button>
+        </div>
+      </div>
 
+      <div id="otpBoxWrap" class="field" style="display:none;">
+        <label>ENTER 6-DIGIT GMAIL OTP</label>
+        <div class="inp-box">
+          <input id="rOtp" type="tel" maxlength="6" placeholder="000000" />
+          <button id="btnCheckOtp" type="button" onclick="confirmGmailOtp()" style="border:none;background:#0f172a;color:#fff;font-size:11px;font-weight:800;padding:6px 12px;border-radius:12px;cursor:pointer;white-space:nowrap;">Confirm OTP</button>
+        </div>
+      </div>
+      
       <div class="field">
         <label>CREATE PASSWORD</label>
         <div class="inp-box">
@@ -221,7 +236,88 @@
       }
       location.href = "third.html";
     }
+    let gmailVerified = false;
+    let verifiedEmailAddr = "";
 
+    function resetGmailVerify() {
+      const cur = (document.getElementById("rEmail").value || "").trim().toLowerCase();
+      if (cur !== verifiedEmailAddr) {
+        gmailVerified = false;
+        const btn = document.getElementById("btnSendOtp");
+        btn.innerText = "Verify";
+        btn.style.background = "#0284c7";
+      }
+    }
+
+    async function sendGmailOtp() {
+      const email = (document.getElementById("rEmail").value || "").trim().toLowerCase();
+      const msgEl = document.getElementById("rStatus");
+      const btn = document.getElementById("btnSendOtp");
+      if (!email || !email.includes("@")) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Enter a valid Gmail address first";
+        return;
+      }
+      btn.innerText = "Sending...";
+      msgEl.className = "status";
+      msgEl.innerText = "Sending 6-digit OTP to " + email + "...";
+      try {
+        const res = await fetch("/api/send_otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        }).then(r => r.json());
+        if (res && res.ok) {
+          btn.innerText = "Resend";
+          document.getElementById("otpBoxWrap").style.display = "block";
+          msgEl.className = "status";
+          msgEl.innerText = "OTP sent! Check your Gmail inbox.";
+        } else {
+          btn.innerText = "Verify";
+          msgEl.className = "status err";
+          msgEl.innerText = (res && res.error) ? res.error : "Could not send OTP";
+        }
+      } catch (e) {
+        btn.innerText = "Verify";
+        msgEl.className = "status err";
+        msgEl.innerText = "Server error sending OTP";
+      }
+    }
+
+    async function confirmGmailOtp() {
+      const email = (document.getElementById("rEmail").value || "").trim().toLowerCase();
+      const code = (document.getElementById("rOtp").value || "").trim();
+      const msgEl = document.getElementById("rStatus");
+      if (code.length !== 6) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Enter 6-digit OTP from Gmail";
+        return;
+      }
+      try {
+        const res = await fetch("/api/verify_otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code })
+        }).then(r => r.json());
+        if (res && res.ok && res.verified) {
+          gmailVerified = true;
+          verifiedEmailAddr = email;
+          document.getElementById("otpBoxWrap").style.display = "none";
+          const btn = document.getElementById("btnSendOtp");
+          btn.innerText = "✓ Verified";
+          btn.style.background = "#16a34a";
+          msgEl.className = "status";
+          msgEl.innerText = "Gmail Verified! Now create your account.";
+        } else {
+          msgEl.className = "status err";
+          msgEl.innerText = (res && res.error) ? res.error : "Wrong OTP";
+        }
+      } catch (e) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Verification failed";
+      }
+                           }
+    
     async function doRegister() {
       const name = document.getElementById("rName").value.trim();
       let username = document.getElementById("rUser").value.trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
@@ -237,7 +333,13 @@
       }
       if (rawPhone.length !== 10) { msgEl.className = "status err"; msgEl.innerText = "Mobile number must be exactly 10 digits."; return; }
             if (password.length < 4) { msgEl.className = "status err"; msgEl.innerText = "Create a password (at least 4 characters)."; return; }
-
+      const email = (document.getElementById("rEmail").value || "").trim().toLowerCase();
+      if (!gmailVerified || email !== verifiedEmailAddr) {
+        msgEl.className = "status err";
+        msgEl.innerText = "Please verify your Gmail with 6-digit OTP first";
+        return;
+    }
+    
       const phone = code + rawPhone;
       const freshChatCode = makeFreshCode();
       msgEl.className = "status";
@@ -247,7 +349,7 @@
         const res = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, username, user: username, phone, password, privateCode: freshChatCode, chatCode: freshChatCode })
+          body: JSON.stringify({ name, username, user: username,email, phone, password, privateCode: freshChatCode, chatCode: freshChatCode })
         }).then(r => r.json());
 
         if (res && res.ok && res.user) {
