@@ -1,4 +1,5 @@
 const express = require("express");
+const nodemailer = require("nodemailer");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
@@ -510,7 +511,66 @@ app.post("/api/use_urgent", (req, res) => {
   io.emit("block_update", { blocker, blocked, state: global.blockMap[key] || null });
   res.json({ ok: true });
 });
+global.otpStore = global.otpStore || {};
 
+app.post("/api/send_otp", async (req, res) => {
+  const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    return res.json({ ok: false, error: "Valid Gmail address required" });
+  }
+
+  const gmailUser = String(process.env.CHATBOX_GMAIL || "").trim();
+  const gmailPass = String(process.env.CHATBOX_GMAIL_PASS || "").replace(/\s+/g, "");
+  if (!gmailUser || !gmailPass) {
+    return res.json({ ok: false, error: "Gmail credentials missing on server" });
+  }
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  global.otpStore[email] = { code, exp: Date.now() + 5 * 60 * 1000 };
+
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: gmailUser, pass: gmailPass }
+    });
+
+    await transporter.sendMail({
+      from: `"ChatBox Security" <${gmailUser}>`,
+      to: email,
+      subject: `${code} is your ChatBox Verification Code`,
+      html: `
+        <div style="font-family:sans-serif;max-width:420px;margin:auto;padding:24px;border-radius:20px;background:#f0f9ff;border:1px solid #bae6fd;">
+          <h2 style="color:#0369a1;margin:0 0 8px;">ChatBox Verification</h2>
+          <p style="color:#334155;font-size:14px;">Your 6-digit verification code is:</p>
+          <div style="font-size:32px;font-weight:900;letter-spacing:6px;color:#0f172a;background:#ffffff;padding:14px;border-radius:14px;text-align:center;margin:16px 0;border:1px solid #e0f2fe;">
+            ${code}
+          </div>
+          <p style="color:#64748b;font-size:12px;">Valid for 5 minutes.</p>
+        </div>`
+    });
+
+    res.json({ ok: true, message: "OTP sent to " + email });
+  } catch (err) {
+    res.json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/verify_otp", (req, res) => {
+  const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+  const code = String((req.body && req.body.code) || "").trim();
+  const rec = global.otpStore[email];
+
+  if (!rec) return res.json({ ok: false, error: "Please request OTP first" });
+  if (Date.now() > rec.exp) {
+    delete global.otpStore[email];
+    return res.json({ ok: false, error: "OTP expired, resend again" });
+  }
+  if (rec.code !== code) return res.json({ ok: false, error: "Wrong 6-digit OTP" });
+
+  delete global.otpStore[email];
+  res.json({ ok: true, verified: true });
+});
+  
 // === 6. SOCKET.IO LIVE RELAY ===
 io.on("connection", (socket) => {
   socket.on("join", (room) => { if (room) socket.join(String(room)); });
