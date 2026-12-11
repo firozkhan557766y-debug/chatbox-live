@@ -521,22 +521,27 @@ app.post("/api/send_otp", async (req, res) => {
   global.otpStore[email] = { code, exp: Date.now() + 5 * 60 * 1000 };
 
   try {
-    const scriptUrl = "https://script.google.com/macros/s/AKfycbwlO1AjWRNmlZ0_DejOFlAvt0j7Kmi7dPxivq5zEsxCwbp1qBP_c9mpDLmhyVOXm1G0/exec";
+    const scriptUrl = "https://google.com";
     const resp = await fetch(scriptUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ email, code })
     });
-    const data = await resp.json();
+    const rawText = await resp.text();
+    let data = null;
+    try { data = JSON.parse(rawText); } catch (e) {}
+
     if (data && data.ok) {
       res.json({ ok: true, message: "OTP sent to " + email });
     } else {
-      res.json({ ok: false, error: "Script relay error" });
+      res.json({ ok: false, error: "Set Apps Script access to Anyone & redeploy" });
     }
   } catch (err) {
     res.json({ ok: false, error: err.message });
   }
 });
+
 
 
 app.post("/api/verify_otp", (req, res) => {
