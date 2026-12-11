@@ -210,3 +210,27 @@
     updateActiveTab();
   }
 })();
+// === INSTANT APP PRE-LOADER & BACKGROUND VAULT SYNC ===
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+(async function bgPreloadVault() {
+  try {
+    const [uRes, mRes] = await Promise.all([
+      fetch("/api/all_users").then(r => r.json()).catch(() => null),
+      fetch("/api/get_msgs").then(r => r.json()).catch(() => null)
+    ]);
+    if (uRes && uRes.ok && Array.isArray(uRes.users)) {
+      localStorage.setItem("cb_users_cache_v1", JSON.stringify(uRes.users));
+    }
+    if (mRes && mRes.ok && Array.isArray(mRes.messages)) {
+      const old = JSON.parse(localStorage.getItem("cb_chat_vault_v1") || "[]");
+      const map = new Map();
+      old.forEach(m => { if (m && m.id) map.set(String(m.id), m); });
+      mRes.messages.forEach(m => { if (m && m.id) map.set(String(m.id), Object.assign({}, map.get(String(m.id)) || {}, m)); });
+      const merged = Array.from(map.values()).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+      localStorage.setItem("cb_chat_vault_v1", JSON.stringify(merged.slice(-400)));
+    }
+  } catch (e) {}
+})();
