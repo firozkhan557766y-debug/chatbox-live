@@ -201,6 +201,26 @@ app.get("/api/all_users", (req, res) => {
   }));
   res.json({ ok: true, users: list });
 });
+app.post("/api/sync_profile", (req, res) => {
+  const u = String((req.body && req.body.username) || "").trim().toLowerCase().replace(/^@+/, "");
+  const name = String((req.body && req.body.name) || u).trim();
+  const code = String((req.body && req.body.code) || "").trim().toUpperCase();
+  const dp = String((req.body && req.body.dp) || "");
+  if (!u) return res.json({ ok: false });
+
+  global.liveUsers = global.liveUsers || {};
+  if (!global.liveUsers[u]) {
+    global.liveUsers[u] = { username: u, name, privateCode: code, chatCode: code, dp };
+  } else {
+    if (name) global.liveUsers[u].name = name;
+    if (code) { global.liveUsers[u].privateCode = code; global.liveUsers[u].chatCode = code; }
+    if (dp) global.liveUsers[u].dp = dp;
+  }
+  if (typeof writeJson === "function" && typeof USERS_FILE !== "undefined") {
+    writeJson(USERS_FILE, global.liveUsers);
+  }
+  res.json({ ok: true });
+});
 
 app.post("/api/lookup_code", (req, res) => {
   const code = String((req.body && req.body.code) || "").trim().toUpperCase();
