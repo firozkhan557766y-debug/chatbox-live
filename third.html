@@ -120,9 +120,7 @@
       background: linear-gradient(90deg, #e2e8f0 25%, #ffffff 50%, #e2e8f0 75%);
       background-size: 200% 100%; animation: shimmerRun 1.2s infinite;
     }
-        body.kb-open nav, body.kb-open .bottom-bar, body.kb-open #bottomBar, body.kb-open [class*="bottom"], body.kb-open [class*="nav"] {
-      display: none !important;
-        }
+        
     
     .skel-line.w1 { width: 55%; height: 14px; }
     .skel-line.w2 { width: 82%; }
@@ -517,7 +515,20 @@
     syncLiveHome();
     setInterval(syncLiveHome, 4000);
         // Lock Bottom Bar when Keyboard Opens on Search
-    const srchInp = document.getElementById("chatSearch");
+        // Auto-hide Bottom Bar ONLY while keyboard is physically open (Works with Back button too!)
+    if (window.visualViewport) {
+      const fullH = window.innerHeight;
+      window.visualViewport.addEventListener("resize", () => {
+        const kbActive = window.visualViewport.height < fullH * 0.78;
+        document.querySelectorAll("body > div:last-of-type, nav, [id*='bottom'], [class*='bottom']").forEach(el => {
+          if (el.id !== "glassMask" && !el.classList.contains("app-wrap")) {
+            el.style.visibility = kbActive ? "hidden" : "visible";
+            el.style.opacity = kbActive ? "0" : "1";
+          }
+        });
+      });
+    }
+    
     if (srchInp) {
       srchInp.addEventListener("focus", () => {
         document.body.classList.add("kb-open");
