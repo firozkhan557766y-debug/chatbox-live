@@ -322,7 +322,16 @@
       </div>
       <button onclick="cancelReply()" style="border:none;background:none;font-size:17px;color:#64748b;padding:0 6px;cursor:pointer;">✕</button>
     </div>
-
+    <div id="blockBar" style="display:none;margin:0 14px 14px;padding:12px 15px;background:rgba(255,255,255,0.95);backdrop-filter:blur(18px);border:1.5px solid #ffffff;border-radius:22px;box-shadow:0 10px 26px rgba(15,23,42,0.12);text-align:center;">
+      <div id="blockNoticeTxt" style="font-size:13.5px;font-weight:900;color:#ef4444;">You blocked this account</div>
+      <div id="urgentSubTxt" style="font-size:11.5px;font-weight:700;color:#0369a1;margin-top:2px;display:none;">One urgent msg</div>
+      <button id="unblockActionBtn" onclick="unblockFromChat()" style="display:none;margin-top:8px;padding:7px 18px;border-radius:14px;border:none;background:#e1f5fc;color:#0369a1;font-size:12.5px;font-weight:800;cursor:pointer;">Unblock</button>
+      <div id="urgentInputWrap" style="display:none;margin-top:8px;gap:8px;align-items:center;background:#f1f5f9;border-radius:18px;padding:5px 6px 5px 12px;">
+        <input id="urgentInp" type="search" autocomplete="off" placeholder="Write your one urgent msg..." style="flex:1;border:none;outline:none;background:transparent;font-size:13.5px;color:#0f172a;" />
+        <button onclick="sendOneUrgentMsg()" style="padding:7px 14px;border-radius:14px;border:none;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;">Send Urgent</button>
+      </div>
+    </div>
+    
     <div class="foot">
       <div class="cap-bar">
         <input type="file" id="mediaInp" accept="image/*,video/*" style="display:none;" onchange="handleMediaPick(this)" />
@@ -719,7 +728,90 @@
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
       }
     }
+    let blockState = { iBlockedThem: null, theyBlockedMe: null };
 
+    function applyBlockUI() {
+      const foot = document.querySelector(".foot");
+      const bar = document.getElementById("blockBar");
+      const notice = document.getElementById("blockNoticeTxt");
+      const subTxt = document.getElementById("urgentSubTxt");
+      const unbBtn = document.getElementById("unblockActionBtn");
+      const urgWrap = document.getElementById("urgentInputWrap");
+
+      if (blockState.iBlockedThem && blockState.iBlockedThem.blocked) {
+        if (foot) foot.style.display = "none";
+        bar.style.display = "block";
+        notice.innerText = "You blocked this account";
+        subTxt.style.display = "none";
+        urgWrap.style.display = "none";
+        unbBtn.style.display = "inline-block";
+      } else if (blockState.theyBlockedMe && blockState.theyBlockedMe.blocked) {
+        if (foot) foot.style.display = "none";
+        bar.style.display = "block";
+        const bName = blockState.theyBlockedMe.blockerName || peerName;
+        notice.innerText = bName + " blocked you";
+        unbBtn.style.display = "none";
+        subTxt.style.display = "block";
+        if (blockState.theyBlockedMe.urgentUsed) {
+          subTxt.innerText = "One urgent msg already sent";
+          urgWrap.style.display = "none";
+        } else {
+          subTxt.innerText = "One urgent msg";
+          urgWrap.style.display = "flex";
+        }
+      } else {
+        if (foot) foot.style.display = "block";
+        bar.style.display = "none";
+      }
+    }
+
+    async function refreshBlockStatus() {
+      if (isGroup || !peerUser) return;
+      try {
+        const res = await fetch(`/api/block_status?u1=${encodeURIComponent(myUser)}&u2=${encodeURIComponent(peerUser)}`).then(r => r.json());
+        if (res && res.ok) {
+          blockState.iBlockedThem = res.iBlockedThem;
+          blockState.theyBlockedMe = res.theyBlockedMe;
+          applyBlockUI();
+        }
+      } catch (e) {}
+    }
+
+    async function unblockFromChat() {
+      try {
+        const k = "cb_blocked_" + myUser;
+        const arr = JSON.parse(localStorage.getItem(k) || "[]").filter(x => x !== peerUser);
+        localStorage.setItem(k, JSON.stringify(arr));
+        await fetch("/api/block_user", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ blocker: myUser, blocked: peerUser, action: "unblock" })
+        });
+        refreshBlockStatus();
+      } catch (e) {}
+    }
+
+    async function sendOneUrgentMsg() {
+      const inp = document.getElementById("urgentInp");
+      const txt = (inp.value || "").trim();
+      if (!txt) return;
+      inp.value = "";
+      await dispatchMessage({ type: "text", text: "🚨 [Urgent Msg] " + txt });
+      await fetch("/api/use_urgent", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blocker: peerUser, blocked: myUser })
+      });
+      refreshBlockStatus();
+    }
+
+    socket.on("block_update", d => {
+      if (!d) return;
+      if ((d.blocker === myUser && d.blocked === peerUser) || (d.blocker === peerUser && d.blocked === myUser)) {
+        refreshBlockStatus();
+      }
+    });
+
+    refreshBlockStatus();
+    
         async function loadMessages() {
       try {
         const res = await fetch("/api/get_msgs").then(r => r.json());
