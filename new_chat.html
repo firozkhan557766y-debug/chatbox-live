@@ -218,7 +218,7 @@
 
     async function ensureMyProfileOnServer() {
       try {
-        await fetch("/api/register", {
+        await fetch("/api/sync_profile", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
