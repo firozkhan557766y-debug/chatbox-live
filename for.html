@@ -509,11 +509,12 @@
           ? `<span class="react-pill" onclick="event.stopPropagation();removeMyReaction('${m.id}')" style="cursor:pointer;" title="${hasMyReact ? 'Tap to remove reaction' : ''}">${reacts.join(" ")}</span>`
           : "";
         
-                const seenHtml = (isVeryLast && lastMine)
+                        const isLastMsg = (typeof i !== "undefined" && typeof list !== "undefined" && i === list.length - 1) || (typeof idx !== "undefined" && typeof arr !== "undefined" && idx === arr.length - 1);
+        const seenHtml = (mine && isLastMsg)
           ? `<span style="font-size:10.5px;font-weight:700;color:${m.seen ? '#0284c7' : '#64748b'};">${m.seen ? 'Read' : 'Unread'}</span>`
           : "";
         const metaRow = (reactHtml || seenHtml) ? `<div style="display:flex;align-items:center;gap:6px;margin-top:3px;padding:0 4px;">${reactHtml}${seenHtml}</div>` : "";
-
+        
         return `<div class="entry ${mine ? 'out' : 'in'}" data-id="${escapeHtml(m.id)}">
           <div class="who-bar"><span class="who-name">${escapeHtml(who)}</span> • <span>${escapeHtml(timeStr)}</span></div>
           <div class="note-card">${bodyHtml}</div>
