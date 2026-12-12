@@ -516,11 +516,13 @@
           ? `<div style="display:flex;align-items:center;gap:6px;margin-top:3px;padding:0 4px;">${reactHtml}${seenHtml}</div>`
           : "";
 
+                const msgTime = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
         return `<div class="entry ${mine ? 'out' : 'in'} ${sel ? 'selected' : ''} ${isImpl ? 'imploding' : ''}" data-id="${escapeHtml(m.id)}">
-          <div class="who-bar"><span class="who-name">${escapeHtml(senderLabel)}</span> • <span>${escapeHtml(timeStr)}</span></div>
+          <div class="who-bar"><span class="who-name">${escapeHtml(senderLabel)}</span> • <span>${escapeHtml(msgTime)}</span></div>
           <div class="note-card">${bodyHtml}</div>
           ${metaRow}
         </div>`;
+        
         
         
       }).join("");
