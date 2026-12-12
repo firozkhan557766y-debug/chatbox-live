@@ -963,19 +963,56 @@
       window.visualViewport.addEventListener("resize", syncViewport);
       window.visualViewport.addEventListener("scroll", syncViewport);
         }
-        (function loadChatTheme() {
+            (function loadChatTheme() {
       try {
-        const t = JSON.parse(localStorage.getItem("cb_chat_theme_v1") || "null");
-        if (!t) {
+        const raw = localStorage.getItem("cb_chat_theme_v1") || localStorage.getItem("cb_chat_theme_perm_backup");
+        if (!raw) {
           document.body.style.background = "#ffffff";
           return;
         }
-        document.body.style.background = t.isImg ? `${t.bg} center/cover no-repeat fixed` : t.bg;
+        // Double-vault permanent sync so theme never resets on reload or commit
+        localStorage.setItem("cb_chat_theme_v1", raw);
+        localStorage.setItem("cb_chat_theme_perm_backup", raw);
+
+        const t = JSON.parse(raw);
+        document.body.style.background = t.isImg ? `${t.bg} center/cover no-repeat fixed` : (t.bg || "#ffffff");
         document.documentElement.style.setProperty("--in-bubble", t.inBg || "#ffffff");
         document.documentElement.style.setProperty("--in-col", t.inCol || "#0f172a");
         document.documentElement.style.setProperty("--out-bubble", t.outBg || "linear-gradient(135deg,#db2777,#f472b6)");
+
+        let layoutCss = "";
+        if (t.layout === "left-line") {
+          layoutCss = ".entry, .entry.in, .entry.out { align-self: flex-start !important; max-width: 85% !important; align-items: flex-start !important; }";
+        } else if (t.layout === "thread-left") {
+          layoutCss = ".entry, .entry.in, .entry.out { align-self: flex-start !important; max-width: 85% !important; align-items: flex-start !important; padding-left: 8px; } .entry.in { border-left: 3px solid #0284c7; } .entry.out { border-left: 3px solid #db2777; }";
+        } else if (t.layout === "right-line") {
+          layoutCss = ".entry, .entry.in, .entry.out { align-self: flex-end !important; max-width: 85% !important; align-items: flex-end !important; }";
+        } else if (t.layout === "full-card" || t.layout === "ticket-card") {
+          layoutCss = ".entry, .entry.in, .entry.out { align-self: stretch !important; max-width: 100% !important; align-items: flex-start !important; }";
+        } else if (t.layout === "center-pill") {
+          layoutCss = ".entry, .entry.in, .entry.out { align-self: center !important; max-width: 88% !important; align-items: center !important; }";
+        } else {
+          layoutCss = ".entry.in { align-self: flex-start !important; max-width: 80% !important; align-items: flex-start !important; } .entry.out { align-self: flex-end !important; max-width: 80% !important; align-items: flex-end !important; }";
+        }
+
+        const st = document.createElement("style");
+        st.textContent = `
+          ${layoutCss}
+          .entry.in .note-card {
+            background: ${t.inBg || "#ffffff"} !important;
+            color: ${t.inCol || "#0f172a"} !important;
+            border-radius: ${t.inRad || "22px 22px 22px 6px"} !important;
+          }
+          .entry.out .note-card {
+            background: ${t.outBg || "linear-gradient(135deg,#db2777,#f472b6)"} !important;
+            color: #ffffff !important;
+            border-radius: ${t.outRad || "22px 22px 6px 22px"} !important;
+          }
+        `;
+        document.head.appendChild(st);
       } catch (e) {}
     })();
+    
     
   </script>
 </body>
