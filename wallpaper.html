@@ -1,214 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Custom Wallpaper</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChatBox — 100 Wallpapers & Bubbles</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f8fafc; color: #0f172a; padding-bottom: 40px; }
-    .top-bar { background: #075E54; color: #fff; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-    .title { font-size: 18px; font-weight: 600; }
-    
-    /* WhatsApp जैसा Live Preview + Brightness Card */
-    .preview-wrap { padding: 18px 16px 8px 16px; }
-    .preview-box { position: relative; height: 210px; border-radius: 22px; overflow: hidden; background: #efeae2; box-shadow: 0 8px 24px rgba(0,0,0,0.12); border: 2px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
-    .preview-bg { position: absolute; inset: 0; background-size: cover; background-position: center; z-index: 1; transition: filter 0.1s; }
-    .demo-bubble { position: relative; z-index: 2; padding: 8px 12px; border-radius: 14px; font-size: 12.5px; max-width: 72%; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-    .b-left { background: #ffffff; color: #0f172a; align-self: flex-start; }
-    .b-right { background: #d9fdd3; color: #0f172a; align-self: flex-end; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; height: 100dvh; overflow: hidden; background: #f8fafc; color: #0f172a; }
+    .studio { display: flex; flex-direction: column; height: 100%; max-width: 520px; margin: 0 auto; }
 
-    /* Brightness Slider Box */
-    .bright-card { background: #ffffff; margin: 12px 16px; padding: 14px 16px; border-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-    .bright-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 10px; }
-    input[type="range"] { width: 100%; accent-color: #008069; height: 6px; cursor: pointer; }
-    .apply-btn { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 12px; background: #008069; color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .live-stage {
+      height: 54%; display: flex; flex-direction: column; justify-content: space-between;
+      background-color: #ffffff; background-size: cover; background-position: center;
+      transition: all 0.3s ease; border-bottom: 2px solid #e2e8f0;
+    }
+    .top {
+      height: 56px; padding: 0 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .back-ic {
+      width: 34px; height: 34px; border-radius: 50%; background: #e1f5fc; color: #0369a1;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; cursor: pointer;
+    }
+    .peer-nm { font-size: 15px; font-weight: 900; color: #0f172a; }
 
-    .section { padding: 14px 16px 6px 16px; }
-    .sec-title { font-size: 12.5px; font-weight: 700; color: #008069; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
-    .my-photo-card { background: #ffffff; border: 2px dashed #008069; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .wall-card { height: 115px; border-radius: 14px; cursor: pointer; position: relative; overflow: hidden; border: 2px solid transparent; display: flex; align-items: flex-end; padding: 8px; }
-    .wall-label { font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
-    .reset-btn { width: calc(100% - 32px); margin: 18px 16px 0 16px; padding: 13px; border: none; border-radius: 14px; background: #fee2e2; color: #dc2626; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .chat-area {
+      flex: 1; padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+    }
+    .entry { display: flex; flex-direction: column; max-width: 80%; }
+    .entry.in { align-self: flex-start; }
+    .entry.out { align-self: flex-end; align-items: flex-end; }
+    .who-bar {
+      font-size: 10px; font-weight: 800; color: #334155; margin-bottom: 4px;
+      background: rgba(255,255,255,0.78); padding: 1px 8px; border-radius: 8px;
+    }
+    .note-card {
+      padding: 10px 16px; font-size: 14px; line-height: 1.35; font-weight: 700; transition: all 0.25s ease;
+    }
+    .entry.in .note-card {
+      background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0;
+      border-radius: 22px 22px 22px 6px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .entry.out .note-card {
+      background: linear-gradient(135deg,#db2777,#f472b6); color: #ffffff;
+      border-radius: 22px 22px 6px 22px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+
+    .foot {
+      margin: 0 12px 10px; padding: 6px 8px 6px 14px;
+      background: rgba(255, 255, 255, 0.94); border: 1px solid #e2e8f0; border-radius: 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .foot-ph { flex: 1; font-size: 12px; color: #334155; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .apply-btn {
+      background: #0f172a; color: #ffffff; border: none; border-radius: 18px;
+      padding: 8px 16px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+
+    .picker-area { flex: 1; display: flex; flex-direction: column; background: #f8fcff; padding: 10px 12px 12px; overflow: hidden; }
+    .cat-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; flex-shrink: 0; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .c-tab {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 14px; border: 1px solid #bae6fd;
+      background: #ffffff; color: #0369a1; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .c-tab.on { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+
+    .wp-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .wp-tile {
+      height: 84px; border-radius: 18px; border: 1.5px solid #cbd5e1; padding: 7px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background-size: cover; background-position: center; cursor: pointer; overflow: hidden;
+    }
+    .wp-tile.active { border: 2.5px solid #0284c7; transform: scale(0.97); }
+    .mini-in { width: 62%; height: 10px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.08); }
+    .mini-out { width: 62%; height: 10px; border-radius: 5px; align-self: flex-end; }
+    .wp-num {
+      font-size: 9px; font-weight: 900; background: rgba(255,255,255,0.92);
+      color: #0f172a; padding: 1px 6px; border-radius: 7px; align-self: flex-start;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div onclick="window.location.href='for.html'" style="cursor:pointer;display:flex;align-items:center;">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-    </div>
-    <div class="title">Custom Wallpaper</div>
-  </div>
+  <div class="studio">
+    <div id="liveStage" class="live-stage">
+      <div class="top">
+        <div class="top-left">
+          <div class="back-ic" onclick="goBack()">‹</div>
+          <div class="peer-nm">Chat Wallpaper & Bubbles</div>
+        </div>
+      </div>
 
-  <!-- Live Preview Screen -->
-  <div class="preview-wrap">
-    <div class="preview-box">
-      <div class="preview-bg" id="prevBg"></div>
-      <div class="demo-bubble b-left">Hey! How does this wallpaper look?</div>
-      <div class="demo-bubble b-right">Looks super clean and bright! ✨</div>
-    </div>
-  </div>
+      <div class="chat-area">
+        <div class="entry in">
+          <div class="who-bar">Imran • 08:56 PM</div>
+          <div id="bIn" class="note-card">Kaii krr</div>
+        </div>
+        <div class="entry out">
+          <div class="who-bar">You • 08:56 PM</div>
+          <div id="bOut" class="note-card">Hii — naya wallpaper & bubble color!</div>
+        </div>
+      </div>
 
-  <!-- Wallpaper Brightness Control -->
-  <div class="bright-card">
-    <div class="bright-head">
-      <span>☀️ Wallpaper Brightness</span>
-      <span id="brightVal" style="color:#008069;">100%</span>
-    </div>
-    <input type="range" id="brightSlider" min="20" max="100" value="100">
-    <button class="apply-btn" onclick="saveAndApplyWallpaper()">Set Wallpaper</button>
-      <!-- WhatsApp जैसा "Set Wallpaper For" विकल्प डायलॉग -->
-  <div id="wpScopeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);justify-content:center;align-items:center;padding:24px;z-index:999;">
-    <div style="background:#ffffff;width:100%;max-width:315px;border-radius:22px;padding:22px 20px 16px 20px;box-shadow:0 14px 40px rgba(0,0,0,0.28);">
-      <div style="font-size:17px;color:#0f172a;font-weight:700;margin-bottom:14px;">Set Wallpaper</div>
-      <label style="display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14.5px;color:#1e293b;cursor:pointer;">
-        <input type="radio" name="wpScope" value="this" checked style="width:18px;height:18px;accent-color:#008069;">
-        <span id="thisChatLabel">For this chat</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14.5px;color:#1e293b;cursor:pointer;">
-        <input type="radio" name="wpScope" value="all" style="width:18px;height:18px;accent-color:#008069;">
-        <span>For all chats</span>
-      </label>
-      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:18px;">
-        <button onclick="document.getElementById('wpScopeModal').style.display='none'" style="background:none;border:none;color:#008069;font-weight:700;font-size:14px;padding:8px 12px;cursor:pointer;">Cancel</button>
-        <button onclick="confirmWallpaperScope()" style="background:none;border:none;color:#008069;font-weight:700;font-size:14px;padding:8px 12px;cursor:pointer;">OK</button>
+      <div class="foot">
+        <span class="foot-ph" id="themeLabel">#1 Pure White • Rose Pink</span>
+        <button class="apply-btn" onclick="saveAndApply()">Apply to Chat</button>
       </div>
     </div>
-  </div>
 
-  </div>
-
-  <input type="file" id="galWallInp" accept="image/*" style="display:none;">
-
-  <div class="section">
-    <div class="sec-title">Gallery</div>
-    <div class="my-photo-card" onclick="document.getElementById('galWallInp').click()">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#008069" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      <div>
-        <div style="font-size:15px;font-weight:700;color:#0f172a;">My Photos</div>
-        <div style="font-size:12px;color:#64748b;">Pick any photo from phone gallery</div>
+    <div class="picker-area">
+      <div class="cat-bar">
+        <button class="c-tab on" onclick="setFilter('All', this)">All 100</button>
+        <button class="c-tab" onclick="setFilter('WhiteBubbles', this)">1–10 White + Bubbles</button>
+        <button class="c-tab" onclick="setFilter('Places', this)">11–30 World Places</button>
+        <button class="c-tab" onclick="setFilter('Designer', this)">31–100 Designer</button>
       </div>
+      <div id="wpGrid" class="wp-grid"></div>
     </div>
   </div>
 
-  <div class="section">
-    <div class="sec-title">Themes & Colors</div>
-    <div class="grid" id="artGrid"></div>
-  </div>
-
-  <button class="reset-btn" onclick="resetChatWall()">Remove Custom Wallpaper</button>
   <script>
-    const partner = localStorage.getItem("active_chat_user") || "@friend";
-    const wallKey = "cb_wallpaper_" + partner;
-    const brightKey = "cb_wall_bright_" + partner;
-
-    let selectedBg = localStorage.getItem(wallKey) || "#efeae2";
-    let selectedBright = localStorage.getItem(brightKey) || "100";
-
-    const prevBg = document.getElementById("prevBg");
-    const slider = document.getElementById("brightSlider");
-    const bVal = document.getElementById("brightVal");
-
-    function updatePreview() {
-      if (selectedBg.startsWith("data:image")) {
-        prevBg.style.background = "none";
-        prevBg.style.backgroundImage = `url("${selectedBg}")`;
-        prevBg.style.backgroundSize = "cover";
-        prevBg.style.backgroundPosition = "center";
-      } else {
-        prevBg.style.backgroundImage = "none";
-        prevBg.style.background = selectedBg;
-      }
-      prevBg.style.filter = `brightness(${selectedBright}%)`;
-      slider.value = selectedBright;
-      bVal.innerText = selectedBright + "%";
-    }
-    updatePreview();
-
-    slider.oninput = () => {
-      selectedBright = slider.value;
-      updatePreview();
-    };
-
-    const presets = [
-      { name: "WhatsApp Dark", css: "#0b141a" },
-      { name: "Midnight Aurora", css: "linear-gradient(160deg, #0f172a, #1e1b4b, #312e81)" },
-      { name: "Ocean Breeze", css: "linear-gradient(160deg, #0284c7, #0369a1, #0f172a)" },
-      { name: "Emerald Forest", css: "linear-gradient(160deg, #064e3b, #065f46, #047857)" },
-      { name: "Sunset Glow", css: "linear-gradient(160deg, #f97316, #db2777, #4c1d95)" },
-      { name: "Classic Beige", css: "#efeae2" }
+    const THEMES = [];
+    const WHITE_BUBBLES = [
+      { label: "Rose Pink", out: "linear-gradient(135deg,#db2777,#f472b6)" },
+      { label: "Ocean Blue", out: "linear-gradient(135deg,#0284c7,#38bdf8)" },
+      { label: "Emerald Green", out: "linear-gradient(135deg,#059669,#34d399)" },
+      { label: "Royal Purple", out: "linear-gradient(135deg,#7c3aed,#a78bfa)" },
+      { label: "Crimson Ruby", out: "linear-gradient(135deg,#e11d48,#fb7185)" },
+      { label: "Sunset Orange", out: "linear-gradient(135deg,#ea580c,#fb923c)" },
+      { label: "Golden Amber", out: "linear-gradient(135deg,#d97706,#fbbf24)" },
+      { label: "Deep Teal", out: "linear-gradient(135deg,#0d9488,#2dd4bf)" },
+      { label: "Electric Indigo", out: "linear-gradient(135deg,#4f46e5,#818cf8)" },
+      { label: "Obsidian Black", out: "linear-gradient(135deg,#0f172a,#334155)" }
     ];
-
-    const artBox = document.getElementById("artGrid");
-    presets.forEach(w => {
-      const div = document.createElement("div");
-      div.className = "wall-card";
-      div.style.background = w.css;
-      div.innerHTML = `<span class="wall-label">${w.name}</span>`;
-      div.onclick = () => { selectedBg = w.css; updatePreview(); };
-      artBox.appendChild(div);
+    WHITE_BUBBLES.forEach((b, idx) => {
+      THEMES.push({ id: idx + 1, cat: "WhiteBubbles", title: `White • ${b.label}`, bg: "#ffffff", isImg: false, inBg: "#ffffff", inCol: "#0f172a", outBg: b.out });
     });
 
-    // असली गैलरी फोटो चुनना
-        // असली गैलरी फोटो चुनना और बिना मेमोरी लिमिट के तुरंत सेव करना
-    document.getElementById("galWallInp").onchange = e => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    const PLACES = [
+      { name: "Burj Khalifa", url: "https://unsplash.com", out: "linear-gradient(135deg,#0284c7,#38bdf8)" },
+      { name: "Makkah Kaaba", url: "https://unsplash.com", out: "linear-gradient(135deg,#b45309,#f59e0b)" },
+      { name: "Taj Mahal", url: "https://unsplash.com", out: "linear-gradient(135deg,#0369a1,#38bdf8)" },
+      { name: "Eiffel Tower", url: "https://unsplash.com", out: "linear-gradient(135deg,#4338ca,#818cf8)" },
+      { name: "Burj Al Arab", url: "https://unsplash.com", out: "linear-gradient(135deg,#0284c7,#06b6d4)" },
+      { name: "Santorini", url: "https://unsplash.com", out: "linear-gradient(135deg,#1d4ed8,#60a5fa)" },
+      { name: "Maldives", url: "https://unsplash.com", out: "linear-gradient(135deg,#0d9488,#2dd4bf)" },
+      { name: "Mount Fuji", url: "https://unsplash.com", out: "linear-gradient(135deg,#be185d,#f472b6)" },
+      { name: "Swiss Alps", url: "https://unsplash.com", out: "linear-gradient(135deg,#0369a1,#38bdf8)" },
+      { name: "London Big Ben", url: "https://unsplash.com", out: "linear-gradient(135deg,#1e293b,#475569)" },
+      { name: "Giza Pyramids", url: "https://unsplash.com", out: "linear-gradient(135deg,#c2410c,#fb923c)" },
+      { name: "Cappadocia", url: "https://unsplash.com", out: "linear-gradient(135deg,#d97706,#fbbf24)" },
+      { name: "Istanbul Mosque", url: "https://unsplash.com", out: "linear-gradient(135deg,#0f766e,#2dd4bf)" },
+      { name: "Venice Italy", url: "https://unsplash.com", out: "linear-gradient(135deg,#0369a1,#38bdf8)" },
+      { name: "New York", url: "https://unsplash.com", out: "linear-gradient(135deg,#1e293b,#0284c7)" },
+      { name: "Northern Lights", url: "https://unsplash.com", out: "linear-gradient(135deg,#059669,#10b981)" },
+      { name: "Bali Waterfall", url: "https://unsplash.com", out: "linear-gradient(135deg,#15803d,#4ade80)" },
+      { name: "Colosseum Rome", url: "https://unsplash.com", out: "linear-gradient(135deg,#b45309,#f59e0b)" },
+          { name: "Sydney Opera", url: "https://unsplash.com", out: "linear-gradient(135deg,#0284c7,#38bdf8)" },
+      { name: "Desert Dunes", url: "https://unsplash.com", out: "linear-gradient(135deg,#c2410c,#f97316)" }
+    ];
+    PLACES.forEach((p, idx) => {
+      THEMES.push({ id: 11 + idx, cat: "Places", title: p.name, bg: `url('${p.url}')`, isImg: true, inBg: "rgba(255,255,255,0.94)", inCol: "#0f172a", outBg: p.out });
+    });
 
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxW = 1080;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          selectedBg = canvas.toDataURL("image/jpeg", 0.82);
-          updatePreview();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    const partnerName = localStorage.getItem("active_chat_name") || "this chat";
-    document.getElementById("thisChatLabel").innerText = "For this chat (" + partnerName + ")";
-
-    function saveAndApplyWallpaper() {
-      document.getElementById("wpScopeModal").style.display = "flex";
+    for (let i = 31; i <= 100; i++) {
+      const h1 = (i * 31) % 360, h2 = (h1 + 40) % 360;
+      const isDark = i > 55 && i <= 78;
+      const bg = isDark ? `linear-gradient(145deg, hsl(${h1},36%,12%), hsl(${h2},46%,22%))` : `linear-gradient(155deg, hsl(${h1},84%,93%), hsl(${h2},78%,82%))`;
+      THEMES.push({
+        id: i, cat: "Designer", title: isDark ? `Velvet Dark #${i}` : `Aurora Silk #${i}`,
+        bg, isImg: false, inBg: isDark ? "rgba(30,41,59,0.94)" : "rgba(255,255,255,0.95)", inCol: isDark ? "#f8fafc" : "#0f172a",
+        outBg: `linear-gradient(135deg, hsl(${h1},84%,44%), hsl(${h2},86%,54%))`
+      });
     }
 
-    function confirmWallpaperScope() {
-      const scope = document.querySelector('input[name="wpScope"]:checked').value;
-      if (scope === "all") {
-        localStorage.setItem("cb_wallpaper_global", selectedBg);
-        localStorage.setItem("cb_wall_bright_global", selectedBright);
-        localStorage.removeItem(wallKey);
-        localStorage.removeItem(brightKey);
-      } else {
-        localStorage.setItem(wallKey, selectedBg);
-        localStorage.setItem(brightKey, selectedBright);
-      }
-      window.location.href = "for.html";
+    let curCat = "All", activeId = 1;
+    try { const saved = JSON.parse(localStorage.getItem("cb_chat_theme_v1") || "null"); if (saved && saved.id) activeId = saved.id; } catch (e) {}
+
+    function setFilter(cat, el) {
+      curCat = cat;
+      document.querySelectorAll(".c-tab").forEach(b => b.classList.remove("on"));
+      el.classList.add("on");
+      renderGrid();
     }
 
-    function resetChatWall() {
-      localStorage.removeItem(wallKey);
-      localStorage.removeItem(brightKey);
-      localStorage.removeItem("cb_wallpaper_global");
-      localStorage.removeItem("cb_wall_bright_global");
-      window.location.href = "for.html";
+    function applyPreview(id) {
+      const t = THEMES.find(x => x.id === id);
+      if (!t) return;
+      activeId = id;
+      const st = document.getElementById("liveStage");
+      st.style.background = t.isImg ? `${t.bg} center/cover no-repeat` : t.bg;
+      document.getElementById("bIn").style.background = t.inBg;
+      document.getElementById("bIn").style.color = t.inCol;
+      document.getElementById("bOut").style.background = t.outBg;
+      document.getElementById("themeLabel").innerText = `#${t.id} ${t.title}`;
+      renderGrid();
     }
 
-    
+    function saveAndApply() {
+      const t = THEMES.find(x => x.id === activeId) || THEMES[0];
+      localStorage.setItem("cb_chat_theme_v1", JSON.stringify(t));
+      goBack();
+    }
+
+    function goBack() {
+      const u = localStorage.getItem("activeChatUser") || "";
+      const n = localStorage.getItem("activeChatName") || "";
+      location.href = u ? `for.html?user=${encodeURIComponent(u)}&name=${encodeURIComponent(n)}` : "third.html";
+    }
+
+    function renderGrid() {
+      const list = THEMES.filter(t => curCat === "All" || t.cat === curCat);
+      document.getElementById("wpGrid").innerHTML = list.map(t => {
+        const bgStyle = t.isImg ? `background-image:${t.bg};` : `background:${t.bg};`;
+        return `<div class="wp-tile ${t.id === activeId ? 'active' : ''}" style="${bgStyle}" onclick="applyPreview(${t.id})"><span class="wp-num">#${t.id} ${t.cat === 'Places' ? t.title : ''}</span><div class="mini-in" style="background:${t.inBg};"></div><div class="mini-out" style="background:${t.outBg};"></div></div>`;
+      }).join("");
+    }
+    applyPreview(activeId);
   </script>
-    <script src="theme.js"></script>
-     <script src="no_tap.js"></script>
-     <script src="app_global.js"></script>
-
 </body>
 </html>
