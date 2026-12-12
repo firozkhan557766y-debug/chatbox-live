@@ -1,246 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>M for MAY Khory | mpro5 Saturn Dispatch Portal</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChatBox — Chats</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background-color: #f0f2f5; color: #2c3e50; display: flex; flex-direction: column; min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+    html { background: #ffffff; }
+    html, body {
+      height: 100%; height: 100dvh;
+      background: #f3f7fb;
+      color: #0f172a;
+    }
+    .app-wrap {
+      max-width: 520px; margin: 0 auto; height: 100%;
+      display: flex; flex-direction: column; position: relative;
+    }
 
-    /* mpro5 Authentic Navy Top Header */
-    .top-navbar { background-color: #0f2537; color: white; padding: 0 20px; height: 56px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
-    .logo-area { display: flex; align-items: center; gap: 10px; }
-    .logo-badge { background: #00a8e8; color: white; font-weight: 800; padding: 4px 8px; border-radius: 4px; font-size: 13px; letter-spacing: 0.5px; }
-    .company-name { font-size: 16px; font-weight: 600; color: #ffffff; }
-    .portal-tag { font-size: 11px; color: #8ecae6; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 12px; }
+    /* 1. Android Material You Top App Bar */
+    .hdr {
+      padding: 16px 18px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f3f7fb; flex-shrink: 0;
+    }
+    .brand { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; }
+    .hdr-acts { display: flex; align-items: center; gap: 8px; }
+    .sys-ic {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: #e2eef8; color: #0369a1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .sys-ic:active { transform: scale(0.93); }
 
-    /* Sub-Navigation Bar (mpro5 Modules) */
-    .sub-nav { background-color: #1b3b5a; color: #d9e2ec; display: flex; overflow-x: auto; padding: 0 15px; border-bottom: 2px solid #00a8e8; }
-    .tab-btn { padding: 12px 16px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; transition: 0.2s; }
-    .tab-btn:hover { color: white; background: rgba(255,255,255,0.05); }
-    .tab-btn.active { color: #ffffff; border-bottom: 3px solid #00a8e8; background: rgba(0, 168, 232, 0.15); }
+    /* 2. Android Material Search Pill */
+    .srch-wrap { padding: 4px 16px 10px; flex-shrink: 0; }
+    .srch-pill {
+      height: 48px; border-radius: 24px; background: #e6f0f8;
+      padding: 0 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .srch-pill input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 14.5px; color: #0f172a;
+    }
 
-    /* Action Toolbar */
-    .toolbar { background: white; padding: 12px 20px; border-bottom: 1px solid #d9e2ec; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .toolbar-title { font-size: 15px; font-weight: 700; color: #102a43; display: flex; align-items: center; gap: 8px; }
-    .btn-primary { background-color: #0077b6; color: white; border: none; padding: 8px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-primary:hover { background-color: #023e8a; }
+    /* 3. Android Filter Chips */
+    .chips { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; flex-shrink: 0; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 14px; border-radius: 16px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .chip.on { background: #c2e7ff; border-color: #c2e7ff; color: #001d35; font-weight: 700; }
 
-    /* Main Workspace */
-    .workspace { padding: 18px; max-width: 1200px; width: 100%; margin: 0 auto; flex: 1; }
+    /* 4. Android White Chat Sheet Surface */
+    .chat-surface {
+      flex: 1; background: #ffffff;
+      border-radius: 28px 28px 0 0;
+      padding: 10px 10px 110px; overflow-y: auto;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.03);
+    }
+    .ribbon {
+      display: flex; align-items: center; gap: 13px;
+      padding: 12px; border-radius: 20px; cursor: pointer;
+      transition: background 0.15s; user-select: none;
+    }
+    .ribbon:active { background: #f1f5f9; }
+    .ribbon.pinned { background: #f4f9fd; margin-bottom: 4px; }
 
-    /* KPI Strip (mpro5 Style) */
-    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi-box { background: white; border: 1px solid #d9e2ec; border-radius: 4px; padding: 12px 15px; border-top: 3px solid #0077b6; }
-    .kpi-box.amber { border-top-color: #f59e0b; }
-    .kpi-box.green { border-top-color: #10b981; }
-    .kpi-label { font-size: 11px; color: #627d98; font-weight: 700; text-transform: uppercase; }
-    .kpi-val { font-size: 22px; font-weight: 700; color: #102a43; margin-top: 4px; }
+    .av {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: #d3e3fd; color: #041e49;
+      font-size: 18px; font-weight: 700; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ribbon.pinned .av { border-radius: 16px; background: #0284c7; color: #ffffff; }
+    .av img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Split Panel */
-    .grid-layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
-    @media (max-width: 820px) { .grid-layout { grid-template-columns: 1fr; } }
+    .mid { flex: 1; min-width: 0; }
+    .tag-pin { font-size: 10px; font-weight: 700; color: #0284c7; letter-spacing: 0.4px; margin-bottom: 2px; }
+    .nm-row { display: flex; align-items: center; gap: 5px; }
+    .nm { font-size: 16px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg { font-size: 13.5px; color: #475569; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg.unread { color: #0f172a; font-weight: 700; }
 
-    /* Panel Cards */
-    .panel-card { background: white; border: 1px solid #d9e2ec; border-radius: 4px; overflow: hidden; }
-    .panel-header { background: #f8fafc; padding: 10px 15px; border-bottom: 1px solid #d9e2ec; font-size: 13px; font-weight: 700; color: #102a43; display: flex; justify-content: space-between; align-items: center; }
-    .panel-body { padding: 15px; }
+    .end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .tm { font-size: 11.5px; color: #64748b; font-weight: 500; }
+    .tm.unread { color: #0284c7; font-weight: 700; }
+    .badge {
+      min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
+      background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
 
-    /* Form Controls */
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: #334e68; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid #bcccdc; border-radius: 4px; font-size: 13px; background: #fff; }
-    .field input:focus, .field select:focus { outline: none; border-color: #0077b6; }
+    .empty-box { text-align: center; padding: 44px 20px; color: #64748b; font-size: 14px; }
 
-    /* mpro5 Data Grid Table */
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    th { background: #f0f4f8; color: #334e68; font-size: 11px; text-transform: uppercase; padding: 10px 12px; text-align: left; border-bottom: 2px solid #d9e2ec; }
-    td { padding: 10px 12px; border-bottom: 1px solid #e6ecf2; font-size: 13px; vertical-align: middle; }
-    tr:hover { background-color: #f8fafc; }
+    /* 5. Android Floating Action Button (FAB) */
+    .fab {
+      position: fixed; right: 20px; bottom: 84px; z-index: 90;
+      width: 56px; height: 56px; border-radius: 18px; border: none;
+      background: #c2e7ff; color: #001d35;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .fab:active { transform: scale(0.94); }
 
-    /* Status Tags */
-    .tag { padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-    .tag-scheduled { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-    .tag-completed { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .btn-sm { padding: 4px 8px; font-size: 11px; background: #f0f4f8; border: 1px solid #bcccdc; border-radius: 3px; cursor: pointer; font-weight: 600; }
-    .btn-sm:hover { background: #d9e2ec; }
+    /* Long-Press Glass Action Sheet */
+    .mask {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(15, 23, 42, 0.28); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .sheet {
+      width: 100%; max-width: 310px; background: #ffffff;
+      border-radius: 26px; padding: 14px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sh-hdr { font-size: 13px; font-weight: 800; color: #0369a1; text-align: center; padding: 4px 0 8px; border-bottom: 1px solid #e2e8f0; }
+    .sh-btn {
+      width: 100%; padding: 12px 14px; border-radius: 16px; border: none;
+      background: #f8fafc; color: #0f172a; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .sh-btn.danger { color: #ef4444; background: #fef2f2; }
   </style>
 </head>
 <body>
-
-  <!-- Top Header -->
-  <div class="top-navbar">
-    <div class="logo-area">
-      <span class="logo-badge">mpro5</span>
-      <span class="company-name">M for MAY Khory</span>
-    </div>
-    <span class="portal-tag">Saturn Web Portal • DXB</span>
-  </div>
-
-  <!-- Module Tabs -->
-  <div class="sub-nav">
-    <div class="tab-btn active">📅 Scheduling & Dispatch</div>
-    <div class="tab-btn">🚛 Mobile Users (Drivers)</div>
-    <div class="tab-btn">📍 Sites & Skips</div>
-    <div class="tab-btn">📋 Completed Flows</div>
-  </div>
-
-  <!-- Action Toolbar -->
-  <div class="toolbar">
-    <div class="toolbar-title">
-      <span>Daily Waste Collection Schedule</span>
-      <span style="font-size:12px; font-weight:normal; color:#627d98;" id="liveDate"></span>
-    </div>
-    <button class="btn-primary" onclick="location.reload()">🔄 Sync Server</button>
-  </div>
-
-  <!-- Workspace -->
-  <div class="workspace">
-    
-    <!-- KPI Counters -->
-    <div class="kpi-row">
-      <div class="kpi-box">
-        <div class="kpi-label">Total Scheduled</div>
-        <div class="kpi-val" id="kpiTotal">0</div>
-      </div>
-      <div class="kpi-box amber">
-        <div class="kpi-label">In Progress / Open</div>
-        <div class="kpi-val" id="kpiOpen">0</div>
-      </div>
-      <div class="kpi-box green">
-        <div class="kpi-label">Verified Lifts</div>
-        <div class="kpi-val" id="kpiDone">0</div>
+  <div class="app-wrap">
+    <!-- Top App Bar -->
+    <div class="hdr">
+      <div class="brand">ChatBox</div>
+      <div class="hdr-acts">
+        <button class="sys-ic" onclick="location.href='starred.html'" title="Starred">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button class="sys-ic" onclick="location.href='settings.html'" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
     </div>
 
-    <div class="grid-layout">
-      <!-- Left: Create Job Flow -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <span>➕ Create & Dispatch Job</span>
-          <span style="font-size:11px; color:#0077b6;">Flow: Bin Lift</span>
-        </div>
-        <div class="panel-body">
-          <form id="mproForm">
-            <div class="field">
-              <label>Client / Site Name</label>
-              <input type="text" id="siteName" placeholder="e.g. Warsan 2 Logistics Center" required>
-            </div>
-            <div class="field">
-              <label>Dubai Zone / Sector</label>
-              <select id="zoneName">
-                <option value="Warsan 2 / International City">Warsan 2 / International City</option>
-                <option value="Ras Al Khor Industrial">Ras Al Khor Industrial</option>
-                <option value="Al Quoz Industrial Area">Al Quoz Industrial Area</option>
-                <option value="Jebel Ali (JAFZA)">Jebel Ali (JAFZA)</option>
-                <option value="Dubai Investment Park (DIP)">Dubai Investment Park (DIP)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Asset / Skip Barcode ID</label>
-              <input type="text" id="assetId" placeholder="e.g. MAY-SKIP-402 (8 Yd)" required>
-            </div>
-            <div class="field">
-              <label>Assign Mobile User (Driver)</label>
-              <select id="mobileUser">
-                <option value="Tariq Mahmood [TRK-4589]">Tariq Mahmood [TRK-4589]</option>
-                <option value="Ramesh Kumar [TRK-1920]">Ramesh Kumar [TRK-1920]</option>
-                <option value="Imran Khan [TRK-8831]">Imran Khan [TRK-8831]</option>
-              </select>
-            </div>
-            <button type="submit" class="btn-primary" style="width:100%; padding:10px;">Save & Push to Device</button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Right: Live Schedule Grid -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <span>Live Dispatch Grid</span>
-          <span style="font-size:11px; color:#15803d;">● Cloud Sync Active</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Job Ref</th>
-                <th>Site & Zone</th>
-                <th>Asset Barcode</th>
-                <th>Mobile User</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="gridBody"></tbody>
-          </table>
-        </div>
+    <!-- Material Search Pill -->
+    <div class="srch-wrap">
+      <div class="srch-pill">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="chatSearch" placeholder="Search private chats..." oninput="renderList()" />
       </div>
     </div>
 
+    <!-- Filter Chips -->
+    <div class="chips">
+      <button class="chip on" onclick="setChip('all', this)">All</button>
+      <button class="chip" onclick="setChip('unread', this)">Unread</button>
+      <button class="chip" onclick="setChip('pinned', this)">Pinned</button>
+      <button class="chip" onclick="setChip('circle', this)">Private Circle</button>
+    </div>
+
+    <!-- White Chat Surface -->
+    <div id="chatSurface" class="chat-surface"></div>
+
+    <!-- Android FAB -->
+    <button class="fab" onclick="location.href='new_chat.html'" title="New Chat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
   </div>
 
+  <!-- Long-Press Action Modal -->
+  <div id="glassMask" class="mask" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <div id="mTitle" class="sh-hdr">Chat Options</div>
+      <button id="mPin" class="sh-btn" onclick="togglePin()">Pin Chat</button>
+      <button id="mMute" class="sh-btn" onclick="toggleMute()">Mute Alerts</button>
+      <button class="sh-btn danger" onclick="deleteChat()">Delete Chat</button>
+    </div>
+  </div>
+
+  <script src="bottom_bar.js"></script>
   <script>
-    document.getElementById('liveDate').innerText = "(" + new Date().toLocaleDateString('en-GB') + ")";
+    const myUser = String(localStorage.getItem("chatbox_user") || localStorage.getItem("cb_user") || "").trim().toLowerCase().replace(/^@+/, "");
+    if (!myUser) { location.href = "index.html"; }
 
-    let jobs = JSON.parse(localStorage.getItem('mayKhoryJobs')) || [
-      { id: 'JOB-101', customer: 'Warsan Cold Storage', area: 'Warsan 2 / International City', bin: 'MAY-SKIP-104 (12 Yd)', driver: 'Tariq Mahmood [TRK-4589]', status: 'Completed' },
-      { id: 'JOB-102', customer: 'Al Futtaim Motors', area: 'Ras Al Khor Industrial', bin: 'MAY-BIN-088 (2.5 CBM)', driver: 'Ramesh Kumar [TRK-1920]', status: 'Pending' }
-    ];
+    const PIN_KEY = "cb_pinned_" + myUser;
+    const MUTE_KEY = "cb_muted_" + myUser;
+    const DEL_KEY = "cb_deleted_chats_" + myUser;
+    const CONTACTS_KEY = "cb_contacts_" + myUser;
 
-    function renderGrid() {
-      const tbody = document.getElementById('gridBody');
-      tbody.innerHTML = '';
-      let openCount = 0, doneCount = 0;
+    let pinnedSet = new Set(JSON.parse(localStorage.getItem(PIN_KEY) || "[]"));
+    let mutedSet = new Set(JSON.parse(localStorage.getItem(MUTE_KEY) || "[]"));
+    let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || "[]"));
+    let activeFilter = "all";
+    let selPeer = null;
+    let liveDirectory = [];
 
-      jobs.forEach((j, i) => {
-        if (j.status === 'Completed') doneCount++; else openCount++;
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${j.id}</strong></td>
-            <td><strong>${j.customer}</strong><br><span style="font-size:11px; color:#627d98;">${j.area}</span></td>
-      
-            <td><code style="background:#f0f4f8; padding:2px 5px; border-radius:3px;">${j.bin}</code></td>
-            <td>${j.driver}</td>
-            <td>
-              <span class="tag ${j.status === 'Completed' ? 'tag-completed' : 'tag-scheduled'}">
-                ${j.status === 'Completed' ? 'Completed' : 'Scheduled'}
-              </span>
-            </td>
-            <td>
-              ${j.status !== 'Completed' ? `<button class="btn-sm" onclick="completeJob(${i})">Verify</button>` : '✅'}
-            </td>
-          </tr>
-        `;
-      });
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-      document.getElementById('kpiTotal').innerText = jobs.length;
-      document.getElementById('kpiOpen').innerText = openCount;
-      document.getElementById('kpiDone').innerText = doneCount;
-      localStorage.setItem('mayKhoryJobs', JSON.stringify(jobs));
+    function setChip(mode, el) {
+      activeFilter = mode;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+      el.classList.add("on");
+      renderList();
     }
 
-    document.getElementById('mproForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      jobs.unshift({
-        id: 'JOB-' + (101 + jobs.length),
-        customer: document.getElementById('siteName').value,
-        area: document.getElementById('zoneName').value,
-        bin: document.getElementById('assetId').value,
-        driver: document.getElementById('mobileUser').value,
-        status: 'Pending'
-      });
-      renderGrid();
-      this.reset();
-    });
-
-    function completeJob(index) {
-      jobs[index].status = 'Completed';
-      renderGrid();
+    function getSavedContacts() {
+      try {
+        const a = JSON.parse(localStorage.getItem(CONTACTS_KEY) || "[]");
+        const b = JSON.parse(localStorage.getItem("cb_contacts") || "[]");
+        const map = new Map();
+            [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(c => {
+          const u = String((c && (c.username || c.user)) || "").toLowerCase().replace(/^@+/, "");
+          if (u && u !== myUser) map.set(u, c);
+        });
+        return Array.from(map.values());
+      } catch (e) { return []; }
     }
 
-    renderGrid();
+    function openChat(u, nm, dp) {
+      localStorage.setItem("activeChatUser", u);
+      localStorage.setItem("activeChatName", nm);
+      localStorage.setItem("activeChatDp", dp || "");
+      location.href = "for.html?user=" + encodeURIComponent(u) + "&name=" + encodeURIComponent(nm);
+    }
+
+    function openModal(u, nm) {
+      selPeer = { u, nm };
+      document.getElementById("mTitle").innerText = nm;
+      document.getElementById("mPin").innerText = pinnedSet.has(u) ? "Unpin Chat" : "Pin Chat";
+      document.getElementById("mMute").innerText = mutedSet.has(u) ? "Unmute Alerts" : "Mute Alerts";
+      document.getElementById("glassMask").style.display = "flex";
+    }
+    function closeModal() { document.getElementById("glassMask").style.display = "none"; }
+
+    function togglePin() {
+      if (!selPeer) return;
+      if (pinnedSet.has(selPeer.u)) pinnedSet.delete(selPeer.u); else pinnedSet.add(selPeer.u);
+      localStorage.setItem(PIN_KEY, JSON.stringify(Array.from(pinnedSet)));
+      closeModal(); renderList();
+    }
+    function toggleMute() {
+      if (!selPeer) return;
+      if (mutedSet.has(selPeer.u)) mutedSet.delete(selPeer.u); else mutedSet.add(selPeer.u);
+      localStorage.setItem(MUTE_KEY, JSON.stringify(Array.from(mutedSet)));
+      closeModal(); renderList();
+    }
+    function deleteChat() {
+      if (!selPeer) return;
+      deletedSet.add(selPeer.u);
+      localStorage.setItem(DEL_KEY, JSON.stringify(Array.from(deletedSet)));
+      try { localStorage.removeItem("cb_msgs_" + myUser + "_" + selPeer.u); } catch (e) {}
+      closeModal(); renderList();
+    }
+
+    function buildThreads() {
+      const saved = getSavedContacts();
+      const map = new Map();
+
+      saved.forEach(c => {
+        const u = String(c.username || c.user || "").toLowerCase().replace(/^@+/, "");
+        if (u && !deletedSet.has(u)) {
+          map.set(u, { u, name: c.name || u, dp: c.dp || "", lastText: "Private Contact", timeStr: "", ts: 0, unread: 0, inCircle: true });
+        }
+      });
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        const prefix = "cb_msgs_" + myUser + "_";
+        if (k.startsWith(prefix)) {
+          const u = k.slice(prefix.length).toLowerCase();
+          if (!u || deletedSet.has(u)) continue;
+          try {
+            const arr = JSON.parse(localStorage.getItem(k) || "[]");
+            if (Array.isArray(arr) && arr.length) {
+              const last = arr[arr.length - 1];
+              const isOut = String(last.from || "").toLowerCase() === myUser;
+              const txt = last.type === "image" ? "Photo" : (last.type === "video" ? "Video" : (last.type === "audio" ? "Voice note" : (last.text || "")));
+              const prev = map.get(u) || { u, name: u, dp: "", inCircle: false };
+              const live = liveDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
+              if (live) { prev.name = live.name || prev.name; prev.dp = live.dp || prev.dp; }
+              prev.lastText = (isOut ? "Sent • " : "") + txt;
+              prev.ts = Number(last.ts || 0);
+              prev.timeStr = prev.ts ? new Date(prev.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+              prev.unread = arr.filter(m => String(m.from || "").toLowerCase() === u && !m.seen).length;
+              map.set(u, prev);
+            }
+          } catch (e) {}
+        }
+      }
+
+      return Array.from(map.values()).sort((a, b) => {
+        const pa = pinnedSet.has(a.u) ? 1 : 0;
+        const pb = pinnedSet.has(b.u) ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return (b.ts || 0) - (a.ts || 0);
+      });
+    }
+
+    function renderList() {
+      const q = (document.getElementById("chatSearch").value || "").trim().toLowerCase();
+      let list = buildThreads().filter(t => {
+        if (q && !t.name.toLowerCase().includes(q) && !t.u.includes(q) && !t.lastText.toLowerCase().includes(q)) return false;
+        if (activeFilter === "unread") return t.unread > 0;
+        if (activeFilter === "pinned") return pinnedSet.has(t.u);
+        if (activeFilter === "circle") return t.inCircle;
+        return true;
+      });
+
+      const box = document.getElementById("chatSurface");
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-box">No chats found.<br/>Tap the <b>+</b> button below to connect via 6-digit code.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(t => {
+        const isPin = pinnedSet.has(t.u);
+        const isMute = mutedSet.has(t.u);
+        const avHtml = t.dp ? `<img src="${t.dp}" />` : escapeHtml((t.name[0] || "U").toUpperCase());
+        const pinTag = (isPin || isMute)
+          ? `<div class="tag-pin">${[isPin ? "PINNED" : "", isMute ? "MUTED" : ""].filter(Boolean).join(" • ")}</div>`
+          : "";
+        return `
+          <div class="ribbon ${isPin ? 'pinned' : ''}" onclick="openChat('${escapeHtml(t.u)}','${escapeHtml(t.name)}','${escapeHtml(t.dp)}')" oncontextmenu="event.preventDefault();openModal('${escapeHtml(t.u)}','${escapeHtml(t.name)}')">
+            <div class="av">${avHtml}</div>
+            <div class="mid">
+              ${pinTag}
+              <div class="nm-row"><div class="nm">${escapeHtml(t.name)}</div></div>
+              <div class="msg ${t.unread ? 'unread' : ''}">${escapeHtml(t.lastText)}</div>
+            </div>
+            <div class="end">
+              <span class="tm ${t.unread ? 'unread' : ''}">${escapeHtml(t.timeStr)}</span>
+              ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    if (window.visualViewport) {
+      const fullH = window.innerHeight;
+      window.visualViewport.addEventListener("resize", () => {
+        const kbOpen = window.visualViewport.height < fullH * 0.78;
+        document.querySelectorAll("nav, [id*='bottom'], [class*='bottom']").forEach(el => {
+          el.style.visibility = kbOpen ? "hidden" : "visible";
+        });
+      });
+    }
+
+    async function syncUsers() {
+      try {
+        const res = await fetch("/api/all_users").then(r => r.json());
+        if (res && res.ok && Array.isArray(res.users)) {
+          liveDirectory = res.users;
+          renderList();
+        }
+      } catch (e) {}
+    }
+
+    renderList();
+    syncUsers();
+    setInterval(renderList, 2500);
   </script>
 </body>
 </html>
