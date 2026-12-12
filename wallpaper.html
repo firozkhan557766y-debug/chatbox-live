@@ -36,10 +36,11 @@
     .entry.out { align-self: flex-end; align-items: flex-end; }
     .who-bar {
       font-size: 10px; font-weight: 800; color: #334155; margin-bottom: 3px;
-      background: rgba(255,255,255,0.82); padding: 1px 7px; border-radius: 7px;
+      background: rgba(255,255,255,0.85); padding: 1px 7px; border-radius: 7px;
     }
     .note-card {
       padding: 9px 15px; font-size: 13.5px; line-height: 1.35; font-weight: 700; transition: all 0.2s;
+      border: 1px solid rgba(15, 23, 42, 0.06);
     }
 
     .foot {
@@ -85,7 +86,6 @@
       color: #0f172a; padding: 1px 6px; border-radius: 6px; align-self: flex-start;
       max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .st-desc { font-size: 10.5px; font-weight: 800; color: #0f172a; line-height: 1.2; }
   </style>
 </head>
 <body>
@@ -116,7 +116,6 @@
     </div>
 
     <div class="picker-area">
-      <!-- Dual Switcher -->
       <div class="main-switch">
         <button id="tabWp" class="ms-btn on" onclick="switchMode('wp')">Wallpapers (100)</button>
         <button id="tabSt" class="ms-btn" onclick="switchMode('st')">Chat Styles (100)</button>
@@ -163,43 +162,51 @@
       WALLPAPERS.push({ id: i, cat: "Designer", title: isDark ? `Dark #${i}` : `Aurora #${i}`, bg, isImg: false });
     }
 
-    // 2. 100 CHAT STYLES (Alignment + Bubble Shapes + Colors)
+    // 2. 100 REAL CHAT LAYOUTS & BUBBLE DESIGNS
     const STYLES = [];
-    const OUT_COLORS = [
-      ["Rose Pink", "linear-gradient(135deg,#db2777,#f472b6)"],
-      ["Ocean Blue", "linear-gradient(135deg,#0284c7,#38bdf8)"],
-      ["Emerald", "linear-gradient(135deg,#059669,#34d399)"],
-      ["Royal Purple", "linear-gradient(135deg,#7c3aed,#a78bfa)"],
-      ["Crimson", "linear-gradient(135deg,#e11d48,#fb7185)"],
-      ["Sunset", "linear-gradient(135deg,#ea580c,#fb923c)"],
-      ["Gold", "linear-gradient(135deg,#d97706,#fbbf24)"],
-      ["Teal", "linear-gradient(135deg,#0d9488,#2dd4bf)"],
-      ["Indigo", "linear-gradient(135deg,#4f46e5,#818cf8)"],
-      ["Obsidian", "linear-gradient(135deg,#0f172a,#334155)"]
+    const LAYOUTS = [
+      { key: "split", name: "Left vs Right", inRad: "22px 22px 22px 6px", outRad: "22px 22px 6px 22px" },
+      { key: "left-line", name: "1-Line Left", inRad: "20px", outRad: "20px" },
+      { key: "right-line", name: "1-Line Right", inRad: "20px", outRad: "20px" },
+      { key: "full-card", name: "Full Width Bar", inRad: "14px", outRad: "14px" },
+      { key: "center-pill", name: "Center Stage", inRad: "26px", outRad: "26px" },
+      { key: "cyber-split", name: "Cyber Cut Split", inRad: "4px 20px 20px 20px", outRad: "20px 4px 20px 20px" },
+      { key: "thread-left", name: "Thread Line", inRad: "6px 18px 18px 6px", outRad: "6px 18px 18px 6px" },
+      { key: "leaf-split", name: "Leaf Curve", inRad: "4px 24px 4px 24px", outRad: "24px 4px 24px 4px" },
+      { key: "ticket-card", name: "Ticket Strip", inRad: "10px", outRad: "10px" },
+      { key: "cloud-float", name: "Soft Cloud", inRad: "28px 28px 28px 8px", outRad: "28px 28px 8px 28px" }
     ];
 
-    for (let s = 1; s <= 100; s++) {
-      const col = OUT_COLORS[(s - 1) % OUT_COLORS.length];
-      let cat = "Split", layout = "split", inRad = "22px 22px 22px 6px", outRad = "22px 22px 6px 22px", inBg = "#ffffff", inCol = "#0f172a", title = "";
+    const BUBBLE_THEMES = [
+      { label: "Rose Pink", inBg: "#ffffff", inCol: "#0f172a", outBg: "linear-gradient(135deg,#db2777,#f472b6)" },
+          { label: "Ocean Blue", inBg: "#ffffff", inCol: "#0f172a", outBg: "linear-gradient(135deg,#0284c7,#38bdf8)" },
+      { label: "Emerald", inBg: "#ffffff", inCol: "#0f172a", outBg: "linear-gradient(135deg,#059669,#34d399)" },
+      { label: "Dark vs Pink", inBg: "#1e293b", inCol: "#ffffff", outBg: "linear-gradient(135deg,#db2777,#f472b6)" },
+      { label: "Dark vs Green", inBg: "#1e293b", inCol: "#ffffff", outBg: "linear-gradient(135deg,#059669,#10b981)" },
+      { label: "Royal Purple", inBg: "#ffffff", inCol: "#0f172a", outBg: "linear-gradient(135deg,#7c3aed,#a78bfa)" },
+      { label: "Sunset Gold", inBg: "#ffffff", inCol: "#0f172a", outBg: "linear-gradient(135deg,#ea580c,#f59e0b)" },
+      { label: "Obsidian Dark", inBg: "#f1f5f9", inCol: "#0f172a", outBg: "linear-gradient(135deg,#0f172a,#334155)" },
+      { label: "Deep Teal", inBg: "#ffffff", inCol: "#0f172a", outBg: "linear-gradient(135deg,#0d9488,#2dd4bf)" },
+      { label: "Crimson Red", inBg: "#1e293b", inCol: "#ffffff", outBg: "linear-gradient(135deg,#e11d48,#fb7185)" }
+    ];
 
-      if (s <= 25) {
-        cat = "Split"; layout = "split";
-        title = `Left/Right • ${col[0]}`;
-      } else if (s <= 50) {
-        cat = "OneLine"; layout = "oneline";
-                inRad = "18px"; outRad = "18px";
-        title = `1-Line Stack • ${col[0]}`;
-      } else if (s <= 75) {
-        cat = "CyberCut"; layout = "split";
-        inRad = "4px 20px 20px 20px"; outRad = "20px 4px 20px 20px";
-        title = `Sharp Cut • ${col[0]}`;
-      } else {
-        cat = "DarkGlass"; layout = "split";
-        inBg = "rgba(15, 23, 42, 0.9)"; inCol = "#ffffff";
-        title = `Dark Glass • ${col[0]}`;
-      }
-      STYLES.push({ id: s, cat, title, layout, inRad, outRad, inBg, inCol, outBg: col[1] });
-    }
+    let stCounter = 1;
+    LAYOUTS.forEach((lay, li) => {
+      BUBBLE_THEMES.forEach((bt) => {
+        const cat = li === 0 ? "Split" : (li <= 2 ? "OneLine" : (li <= 5 ? "Cards" : "Artistic"));
+        STYLES.push({
+          id: stCounter++,
+          cat,
+          title: `${lay.name} • ${bt.label}`,
+          layout: lay.key,
+          inRad: lay.inRad,
+          outRad: lay.outRad,
+          inBg: bt.inBg,
+          inCol: bt.inCol,
+          outBg: bt.outBg
+        });
+      });
+    });
 
     let mode = "wp", subCat = "All", selWpId = 1, selStId = 1;
     try {
@@ -216,10 +223,35 @@
     }
 
     function renderCatBar() {
-      const cats = mode === "wp" ? ["All", "White", "Places", "Designer"] : ["All", "Split", "OneLine", "CyberCut", "DarkGlass"];
+      const cats = mode === "wp" ? ["All", "White", "Places", "Designer"] : ["All", "Split", "OneLine", "Cards", "Artistic"];
       document.getElementById("catBar").innerHTML = cats.map(c =>
         `<button class="c-tab ${c === subCat ? 'on' : ''}" onclick="subCat='${c}';renderCatBar();renderGrid();">${c}</button>`
       ).join("");
+    }
+
+    function applyLayoutToBox(eIn, eOut, layout) {
+      eIn.style.borderLeft = "none"; eOut.style.borderLeft = "none";
+      eIn.style.paddingLeft = "0"; eOut.style.paddingLeft = "0";
+      if (layout === "left-line" || layout === "thread-left") {
+        eIn.style.alignSelf = "flex-start"; eIn.style.maxWidth = "85%"; eIn.style.alignItems = "flex-start";
+        eOut.style.alignSelf = "flex-start"; eOut.style.maxWidth = "85%"; eOut.style.alignItems = "flex-start";
+        if (layout === "thread-left") {
+          eIn.style.borderLeft = "3px solid #0284c7"; eIn.style.paddingLeft = "8px";
+          eOut.style.borderLeft = "3px solid #db2777"; eOut.style.paddingLeft = "8px";
+        }
+      } else if (layout === "right-line") {
+        eIn.style.alignSelf = "flex-end"; eIn.style.maxWidth = "85%"; eIn.style.alignItems = "flex-end";
+        eOut.style.alignSelf = "flex-end"; eOut.style.maxWidth = "85%"; eOut.style.alignItems = "flex-end";
+      } else if (layout === "full-card" || layout === "ticket-card") {
+        eIn.style.alignSelf = "stretch"; eIn.style.maxWidth = "100%"; eIn.style.alignItems = "flex-start";
+        eOut.style.alignSelf = "stretch"; eOut.style.maxWidth = "100%"; eOut.style.alignItems = "flex-start";
+      } else if (layout === "center-pill") {
+        eIn.style.alignSelf = "center"; eIn.style.maxWidth = "88%"; eIn.style.alignItems = "center";
+        eOut.style.alignSelf = "center"; eOut.style.maxWidth = "88%"; eOut.style.alignItems = "center";
+      } else {
+        eIn.style.alignSelf = "flex-start"; eIn.style.maxWidth = "80%"; eIn.style.alignItems = "flex-start";
+        eOut.style.alignSelf = "flex-end"; eOut.style.maxWidth = "80%"; eOut.style.alignItems = "flex-end";
+      }
     }
 
     function updateStage() {
@@ -231,13 +263,7 @@
 
       const eIn = document.getElementById("entIn");
       const eOut = document.getElementById("entOut");
-      if (st.layout === "oneline") {
-        eIn.style.alignSelf = "stretch"; eIn.style.maxWidth = "100%";
-        eOut.style.alignSelf = "stretch"; eOut.style.maxWidth = "100%"; eOut.style.alignItems = "flex-start";
-      } else {
-        eIn.style.alignSelf = "flex-start"; eIn.style.maxWidth = "80%";
-        eOut.style.alignSelf = "flex-end"; eOut.style.maxWidth = "80%"; eOut.style.alignItems = "flex-end";
-      }
+      applyLayoutToBox(eIn, eOut, st.layout);
 
       const bIn = document.getElementById("bIn");
       bIn.style.background = st.inBg; bIn.style.color = st.inCol; bIn.style.borderRadius = st.inRad;
@@ -245,7 +271,7 @@
       const bOut = document.getElementById("bOut");
       bOut.style.background = st.outBg; bOut.style.borderRadius = st.outRad;
 
-      document.getElementById("themeLabel").innerText = `WP #${wp.id} (${wp.title}) • Style #${st.id}`;
+      document.getElementById("themeLabel").innerText = `WP #${wp.id} • #${st.id} ${st.title}`;
     }
 
     function renderGrid() {
@@ -258,12 +284,15 @@
         }).join("");
       } else {
         const list = STYLES.filter(s => subCat === "All" || s.cat === subCat);
-        grid.innerHTML = list.map(s => `
-          <div class="wp-tile ${s.id === selStId ? 'active' : ''}" style="background:#ffffff;" onclick="selStId=${s.id};updateStage();renderGrid();">
-            <span class="wp-num">#${s.id}</span>
-            <div class="st-desc">${s.title}</div>
-            <div style="height:10px;border-radius:6px;background:${s.outBg};width:${s.layout === 'oneline' ? '100%' : '65%'};align-self:flex-end;"></div>
-          </div>`).join("");
+        grid.innerHTML = list.map(s => {
+          const isLeft = s.layout === "left-line" || s.layout === "thread-left";
+          const isFull = s.layout === "full-card" || s.layout === "ticket-card";
+          const isCenter = s.layout === "center-pill";
+          const inAlign = isCenter ? "center" : "flex-start";
+          const outAlign = isLeft ? "flex-start" : (isCenter ? "center" : "flex-end");
+          const wBar = isFull ? "100%" : "64%";
+          return `<div class="wp-tile ${s.id === selStId ? 'active' : ''}" style="background:#f8fafc;" onclick="selStId=${s.id};updateStage();renderGrid();"><span class="wp-num">#${s.id} ${s.title}</span><div style="height:9px;border-radius:5px;background:${s.inBg};border:1px solid #cbd5e1;width:${wBar};align-self:${inAlign};"></div><div style="height:9px;border-radius:5px;background:${s.outBg};width:${wBar};align-self:${outAlign};"></div></div>`;
+        }).join("");
       }
     }
 
