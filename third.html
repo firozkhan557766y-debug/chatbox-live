@@ -1,362 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ChatBox — Chats</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M for MAY Khory - Dispatch & Admin Panel</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
-    html { background: #ffffff; }
-    html, body {
-      height: 100%; height: 100dvh;
-      background: #f3f7fb;
-      color: #0f172a;
-    }
-    .app-wrap {
-      max-width: 520px; margin: 0 auto; height: 100%;
-      display: flex; flex-direction: column; position: relative;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f4f7f6; color: #333; display: flex; min-height: 100vh; }
 
-    /* 1. Android Material You Top App Bar */
-    .hdr {
-      padding: 16px 18px 10px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: #f3f7fb; flex-shrink: 0;
-    }
-    .brand { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; }
-    .hdr-acts { display: flex; align-items: center; gap: 8px; }
-    .sys-ic {
-      width: 40px; height: 40px; border-radius: 50%; border: none;
-      background: #e2eef8; color: #0369a1;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .sys-ic:active { transform: scale(0.93); }
+    /* Sidebar */
+    .sidebar { width: 250px; background-color: #1b4332; color: white; padding: 20px; display: flex; flex-direction: column; }
+    .brand { font-size: 20px; font-weight: bold; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #2d6a4f; color: #95d5b2; }
+    .brand span { display: block; font-size: 12px; color: #d8f3dc; font-weight: normal; margin-top: 4px; }
+    .nav-item { padding: 12px 15px; margin-bottom: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 15px; }
+    .nav-item:hover, .nav-item.active { background-color: #2d6a4f; font-weight: 600; }
 
-    /* 2. Android Material Search Pill */
-    .srch-wrap { padding: 4px 16px 10px; flex-shrink: 0; }
-    .srch-pill {
-      height: 48px; border-radius: 24px; background: #e6f0f8;
-      padding: 0 16px; display: flex; align-items: center; gap: 10px;
-    }
-    .srch-pill input {
-      flex: 1; border: none; outline: none; background: transparent;
-      font-size: 14.5px; color: #0f172a;
-    }
+    /* Main Content */
+    .main { flex: 1; padding: 25px; overflow-y: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .header h1 { font-size: 24px; color: #1b4332; }
+    .date-badge { background: #d8f3dc; color: #1b4332; padding: 8px 15px; border-radius: 20px; font-weight: 600; font-size: 14px; }
 
-    /* 3. Android Filter Chips */
-    .chips { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; flex-shrink: 0; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 7px 14px; border-radius: 16px; border: 1px solid #cbd5e1;
-      background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .chip.on { background: #c2e7ff; border-color: #c2e7ff; color: #001d35; font-weight: 700; }
+    /* Stats Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; }
+    .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 5px solid #2d6a4f; }
+    .stat-card h3 { font-size: 13px; color: #666; text-transform: uppercase; margin-bottom: 8px; }
+    .stat-card p { font-size: 28px; font-weight: bold; color: #1b4332; }
 
-    /* 4. Android White Chat Sheet Surface */
-    .chat-surface {
-      flex: 1; background: #ffffff;
-      border-radius: 28px 28px 0 0;
-      padding: 10px 10px 110px; overflow-y: auto;
-      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.03);
-    }
-    .ribbon {
-      display: flex; align-items: center; gap: 13px;
-      padding: 12px; border-radius: 20px; cursor: pointer;
-      transition: background 0.15s; user-select: none;
-    }
-    .ribbon:active { background: #f1f5f9; }
-    .ribbon.pinned { background: #f4f9fd; margin-bottom: 4px; }
+    /* Layout Grid */
+    .content-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 25px; }
+    @media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } }
 
-    .av {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: #d3e3fd; color: #041e49;
-      font-size: 18px; font-weight: 700; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .ribbon.pinned .av { border-radius: 16px; background: #0284c7; color: #ffffff; }
-    .av img { width: 100%; height: 100%; object-fit: cover; }
+    /* Form Box */
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card h2 { font-size: 18px; margin-bottom: 18px; color: #1b4332; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    .btn-submit { width: 100%; padding: 12px; background-color: #2d6a4f; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .btn-submit:hover { background-color: #1b4332; }
 
-    .mid { flex: 1; min-width: 0; }
-    .tag-pin { font-size: 10px; font-weight: 700; color: #0284c7; letter-spacing: 0.4px; margin-bottom: 2px; }
-    .nm-row { display: flex; align-items: center; gap: 5px; }
-    .nm { font-size: 16px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .msg { font-size: 13.5px; color: #475569; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .msg.unread { color: #0f172a; font-weight: 700; }
-
-    .end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
-    .tm { font-size: 11.5px; color: #64748b; font-weight: 500; }
-    .tm.unread { color: #0284c7; font-weight: 700; }
-    .badge {
-      min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
-      background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    .empty-box { text-align: center; padding: 44px 20px; color: #64748b; font-size: 14px; }
-
-    /* 5. Android Floating Action Button (FAB) */
-    .fab {
-      position: fixed; right: 20px; bottom: 84px; z-index: 90;
-      width: 56px; height: 56px; border-radius: 18px; border: none;
-      background: #c2e7ff; color: #001d35;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .fab:active { transform: scale(0.94); }
-
-    /* Long-Press Glass Action Sheet */
-    .mask {
-      display: none; position: fixed; inset: 0; z-index: 300;
-      background: rgba(15, 23, 42, 0.28); backdrop-filter: blur(6px);
-      align-items: center; justify-content: center; padding: 20px;
-    }
-    .sheet {
-      width: 100%; max-width: 310px; background: #ffffff;
-      border-radius: 26px; padding: 14px;
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .sh-hdr { font-size: 13px; font-weight: 800; color: #0369a1; text-align: center; padding: 4px 0 8px; border-bottom: 1px solid #e2e8f0; }
-    .sh-btn {
-      width: 100%; padding: 12px 14px; border-radius: 16px; border: none;
-      background: #f8fafc; color: #0f172a; font-size: 14px; font-weight: 700;
-      display: flex; align-items: center; gap: 10px; cursor: pointer;
-    }
-    .sh-btn.danger { color: #ef4444; background: #fef2f2; }
+    /* Jobs Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+    th { background-color: #f8f9fa; color: #555; font-weight: 600; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-pending { background-color: #fff3cd; color: #856404; }
+    .badge-completed { background-color: #d4edda; color: #155724; }
+    .btn-complete { background: #e9ecef; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .btn-complete:hover { background: #ced4da; }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <!-- Top App Bar -->
-    <div class="hdr">
-      <div class="brand">ChatBox</div>
-      <div class="hdr-acts">
-        <button class="sys-ic" onclick="location.href='starred.html'" title="Starred">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </button>
-        <button class="sys-ic" onclick="location.href='settings.html'" title="Settings">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">
+      M for MAY Khory
+      <span>Waste Management Dispatch</span>
+    </div>
+    <div class="nav-item active">📋 Daily Job Dispatch</div>
+    <div class="nav-item">🚛 Fleet & Drivers</div>
+    <div class="nav-item">🗑️ Bins & Skips Inventory</div>
+    <div class="nav-item">📊 Collection Reports</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="header">
+      <h1>Office Dispatch Dashboard</h1>
+      <div class="date-badge" id="currentDate">Dubai Operations</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Assigned Jobs</h3>
+        <p id="totalJobs">0</p>
+      </div>
+      <div class="stat-card" style="border-left-color: #f59e0b;">
+        <h3>Pending Collections</h3>
+        <p id="pendingJobs">0</p>
+      </div>
+      <div class="stat-card" style="border-left-color: #10b981;">
+        <h3>Completed (Lifted)</h3>
+        <p id="completedJobs">0</p>
       </div>
     </div>
 
-    <!-- Material Search Pill -->
-    <div class="srch-wrap">
-      <div class="srch-pill">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="chatSearch" placeholder="Search private chats..." oninput="renderList()" />
+    <!-- Form & Table -->
+    <div class="content-grid">
+      <!-- Add New Job Form -->
+      <div class="card">
+        <h2>➕ Assign New Bin Job</h2>
+        <form id="jobForm">
+          <div class="form-group">
+            <label>Customer / Building Name</label>
+            <input type="text" id="customerName" placeholder="e.g. Al Futtaim Warehouse 4" required>
+          </div>
+          <div class="form-group">
+            <label>Dubai Area / Location</label>
+            <select id="areaLocation" required>
+              <option value="Ras Al Khor Ind. 3">Ras Al Khor Ind. 3</option>
+              <option value="Al Quoz Ind. 2">Al Quoz Ind. 2</option>
+              <option value="Jebel Ali Free Zone">Jebel Ali Free Zone</option>
+              <option value="Dubai Investment Park">Dubai Investment Park</option>
+              <option value="Deira / Port Saeed">Deira / Port Saeed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bin / Skip QR ID & Size</label>
+            <input type="text" id="binId" placeholder="e.g. SKIP-DXB-104 (8 Yard)" required>
+          </div>
+          <div class="form-group">
+            <label>Assign Driver & Truck</label>
+            <select id="driverName" required>
+              <option value="Tariq Mahmood (DXB-45892)">Tariq Mahmood (Truck DXB-45892)</option>
+              <option value="Ramesh Kumar (DXB-19204)">Ramesh Kumar (Truck DXB-19204)</option>
+              <option value="Imran Khan (DXB-88310)">Imran Khan (Truck DXB-88310)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">Push Job to Driver App</button>
+        </form>
+      </div>
+
+      <!-- Live Jobs Table -->
+      <div class="card">
+        <h2>🚛 Today's Live Route & Jobs</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Job ID</th>
+              <th>Customer & Location</th>
+              <th>Bin / Skip ID</th>
+              <th>Driver</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody">
+            <!-- Jobs will load here -->
+          </tbody>
+        </table>
       </div>
     </div>
-
-    <!-- Filter Chips -->
-    <div class="chips">
-      <button class="chip on" onclick="setChip('all', this)">All</button>
-      <button class="chip" onclick="setChip('unread', this)">Unread</button>
-      <button class="chip" onclick="setChip('pinned', this)">Pinned</button>
-      <button class="chip" onclick="setChip('circle', this)">Private Circle</button>
-    </div>
-
-    <!-- White Chat Surface -->
-    <div id="chatSurface" class="chat-surface"></div>
-
-    <!-- Android FAB -->
-    <button class="fab" onclick="location.href='new_chat.html'" title="New Chat">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </button>
   </div>
 
-  <!-- Long-Press Action Modal -->
-  <div id="glassMask" class="mask" onclick="if(event.target===this)closeModal()">
-    <div class="sheet">
-      <div id="mTitle" class="sh-hdr">Chat Options</div>
-      <button id="mPin" class="sh-btn" onclick="togglePin()">Pin Chat</button>
-      <button id="mMute" class="sh-btn" onclick="toggleMute()">Mute Alerts</button>
-      <button class="sh-btn danger" onclick="deleteChat()">Delete Chat</button>
-    </div>
-  </div>
-
-  <script src="bottom_bar.js"></script>
   <script>
-    const myUser = String(localStorage.getItem("chatbox_user") || localStorage.getItem("cb_user") || "").trim().toLowerCase().replace(/^@+/, "");
-    if (!myUser) { location.href = "index.html"; }
+    // Set Today's Date
+    document.getElementById('currentDate').innerText = new Date().toDateString() + " | Dubai";
 
-    const PIN_KEY = "cb_pinned_" + myUser;
-    const MUTE_KEY = "cb_muted_" + myUser;
-    const DEL_KEY = "cb_deleted_chats_" + myUser;
-    const CONTACTS_KEY = "cb_contacts_" + myUser;
+    // Sample Initial Jobs (Saved in LocalStorage so data stays on refresh)
+    let jobs = JSON.parse(localStorage.getItem('mayKhoryJobs')) || [
+      { id: 'JOB-101', customer: 'Emirates Logistics Hub', area: 'Ras Al Khor Ind. 3', bin: 'SKIP-DXB-201 (12 Yard)', driver: 'Tariq Mahmood (DXB-45892)', status: 'Completed' },
+      { id: 'JOB-102', customer: 'City Center Plaza', area: 'Deira / Port Saeed', bin: 'BIN-DXB-089 (2.5 CBM)', driver: 'Ramesh Kumar (DXB-19204)', status: 'Pending' }
+    ];
 
-    let pinnedSet = new Set(JSON.parse(localStorage.getItem(PIN_KEY) || "[]"));
-    let mutedSet = new Set(JSON.parse(localStorage.getItem(MUTE_KEY) || "[]"));
-    let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || "[]"));
-    let activeFilter = "all";
-    let selPeer = null;
-    let liveDirectory = [];
+    function renderJobs() {
+      const tbody = document.getElementById('jobsTableBody');
+      tbody.innerHTML = '';
 
-    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      let pending = 0;
+      let completed = 0;
 
-    function setChip(mode, el) {
-      activeFilter = mode;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
-      el.classList.add("on");
-      renderList();
-    }
+      jobs.forEach((job, index) => {
+        if (job.status === 'Pending') pending++;
+        else completed++;
 
-    function getSavedContacts() {
-      try {
-        const a = JSON.parse(localStorage.getItem(CONTACTS_KEY) || "[]");
-        const b = JSON.parse(localStorage.getItem("cb_contacts") || "[]");
-        const map = new Map();
-                [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(c => {
-          const u = String((c && (c.username || c.user)) || "").toLowerCase().replace(/^@+/, "");
-          if (u && u !== myUser) map.set(u, c);
-        });
-        return Array.from(map.values());
-      } catch (e) { return []; }
-    }
-
-    function openChat(u, nm, dp) {
-      localStorage.setItem("activeChatUser", u);
-      localStorage.setItem("activeChatName", nm);
-      localStorage.setItem("activeChatDp", dp || "");
-      location.href = "for.html?user=" + encodeURIComponent(u) + "&name=" + encodeURIComponent(nm);
-    }
-
-    function openModal(u, nm) {
-      selPeer = { u, nm };
-      document.getElementById("mTitle").innerText = nm;
-      document.getElementById("mPin").innerText = pinnedSet.has(u) ? "Unpin Chat" : "Pin Chat";
-      document.getElementById("mMute").innerText = mutedSet.has(u) ? "Unmute Alerts" : "Mute Alerts";
-      document.getElementById("glassMask").style.display = "flex";
-    }
-    function closeModal() { document.getElementById("glassMask").style.display = "none"; }
-
-    function togglePin() {
-      if (!selPeer) return;
-      if (pinnedSet.has(selPeer.u)) pinnedSet.delete(selPeer.u); else pinnedSet.add(selPeer.u);
-      localStorage.setItem(PIN_KEY, JSON.stringify(Array.from(pinnedSet)));
-      closeModal(); renderList();
-    }
-    function toggleMute() {
-      if (!selPeer) return;
-      if (mutedSet.has(selPeer.u)) mutedSet.delete(selPeer.u); else mutedSet.add(selPeer.u);
-      localStorage.setItem(MUTE_KEY, JSON.stringify(Array.from(mutedSet)));
-      closeModal(); renderList();
-    }
-    function deleteChat() {
-      if (!selPeer) return;
-      deletedSet.add(selPeer.u);
-      localStorage.setItem(DEL_KEY, JSON.stringify(Array.from(deletedSet)));
-      try { localStorage.removeItem("cb_msgs_" + myUser + "_" + selPeer.u); } catch (e) {}
-      closeModal(); renderList();
-    }
-
-    function buildThreads() {
-      const saved = getSavedContacts();
-      const map = new Map();
-
-      saved.forEach(c => {
-        const u = String(c.username || c.user || "").toLowerCase().replace(/^@+/, "");
-        if (u && !deletedSet.has(u)) {
-          map.set(u, { u, name: c.name || u, dp: c.dp || "", lastText: "Private Contact", timeStr: "", ts: 0, unread: 0, inCircle: true });
-        }
+        const row = `
+          <tr>
+            <td><strong>${job.id}</strong></td>
+            <td>${job.customer}<br><small style="color:#666;">📍 ${job.area}</small></td>
+            <td><code>${job.bin}</code></td>
+            <td>${job.driver}</td>
+            <td>
+              <span class="badge ${job.status === 'Completed' ? 'badge-completed' : 'badge-pending'}">
+                ${job.status}
+              </span>
+            </td>
+            <td>
+              ${job.status === 'Pending' 
+                ? `<button class="btn-complete" onclick="markComplete(${index})">Simulate Driver Done</button>` 
+                : '✅ Verified'}
+            </td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
       });
 
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i) || "";
-        const prefix = "cb_msgs_" + myUser + "_";
-        if (k.startsWith(prefix)) {
-          const u = k.slice(prefix.length).toLowerCase();
-          if (!u || deletedSet.has(u)) continue;
-          try {
-            const arr = JSON.parse(localStorage.getItem(k) || "[]");
-            if (Array.isArray(arr) && arr.length) {
-              const last = arr[arr.length - 1];
-              const isOut = String(last.from || "").toLowerCase() === myUser;
-              const txt = last.type === "image" ? "Photo" : (last.type === "video" ? "Video" : (last.type === "audio" ? "Voice note" : (last.text || "")));
-              const prev = map.get(u) || { u, name: u, dp: "", inCircle: false };
-              const live = liveDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
-              if (live) { prev.name = live.name || prev.name; prev.dp = live.dp || prev.dp; }
-              prev.lastText = (isOut ? "Sent • " : "") + txt;
-              prev.ts = Number(last.ts || 0);
-              prev.timeStr = prev.ts ? new Date(prev.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-              prev.unread = arr.filter(m => String(m.from || "").toLowerCase() === u && !m.seen).length;
-              map.set(u, prev);
-            }
-          } catch (e) {}
-        }
-      }
-
-      return Array.from(map.values()).sort((a, b) => {
-        const pa = pinnedSet.has(a.u) ? 1 : 0;
-        const pb = pinnedSet.has(b.u) ? 1 : 0;
-        if (pa !== pb) return pb - pa;
-        return (b.ts || 0) - (a.ts || 0);
-      });
+      document.getElementById('totalJobs').innerText = jobs.length;
+      document.getElementById('pendingJobs').innerText = pending;
+      document.getElementById('completedJobs').innerText = completed;
+      localStorage.setItem('mayKhoryJobs', JSON.stringify(jobs));
     }
 
-    function renderList() {
-      const q = (document.getElementById("chatSearch").value || "").trim().toLowerCase();
-      let list = buildThreads().filter(t => {
-        if (q && !t.name.toLowerCase().includes(q) && !t.u.includes(q) && !t.lastText.toLowerCase().includes(q)) return false;
-        if (activeFilter === "unread") return t.unread > 0;
-        if (activeFilter === "pinned") return pinnedSet.has(t.u);
-        if (activeFilter === "circle") return t.inCircle;
-        return true;
-      });
+    // Add New Job
+    document.getElementById('jobForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newJob = {
+        id: 'JOB-' + (101 + jobs.length),
+        customer: document.getElementById('customerName').value,
+        area: document.getElementById('areaLocation').value,
+        bin: document.getElementById('binId').value,
+        driver: document.getElementById('driverName').value,
+        status: 'Pending'
+      };
+      jobs.unshift(newJob);
+      renderJobs();
+      this.reset();
+    });
 
-      const box = document.getElementById("chatSurface");
-      if (!list.length) {
-        box.innerHTML = `<div class="empty-box">No chats found.<br/>Tap the <b>+</b> button below to connect via 6-digit code.</div>`;
-        return;
-      }
-
-      box.innerHTML = list.map(t => {
-        const isPin = pinnedSet.has(t.u);
-        const isMute = mutedSet.has(t.u);
-        const avHtml = t.dp ? `<img src="${t.dp}" />` : escapeHtml((t.name[0] || "U").toUpperCase());
-        const pinTag = (isPin || isMute)
-          ? `<div class="tag-pin">${[isPin ? "PINNED" : "", isMute ? "MUTED" : ""].filter(Boolean).join(" • ")}</div>`
-          : "";
-        return `
-          <div class="ribbon ${isPin ? 'pinned' : ''}" onclick="openChat('${escapeHtml(t.u)}','${escapeHtml(t.name)}','${escapeHtml(t.dp)}')" oncontextmenu="event.preventDefault();openModal('${escapeHtml(t.u)}','${escapeHtml(t.name)}')">
-            <div class="av">${avHtml}</div>
-            <div class="mid">
-              ${pinTag}
-              <div class="nm-row"><div class="nm">${escapeHtml(t.name)}</div></div>
-              <div class="msg ${t.unread ? 'unread' : ''}">${escapeHtml(t.lastText)}</div>
-            </div>
-            <div class="end">
-              <span class="tm ${t.unread ? 'unread' : ''}">${escapeHtml(t.timeStr)}</span>
-              ${t.unread ? `<span class="badge">${t.unread}</span>` : ""}
-            </div>
-          </div>`;
-      }).join("");
+    // Simulate Driver Completing Job
+    function markComplete(index) {
+      jobs[index].status = 'Completed';
+      renderJobs();
     }
 
-    if (window.visualViewport) {
-      const fullH = window.innerHeight;
-      window.visualViewport.addEventListener("resize", () => {
-        const kbOpen = window.visualViewport.height < fullH * 0.78;
-        document.querySelectorAll("nav, [id*='bottom'], [class*='bottom']").forEach(el => {
-          el.style.visibility = kbOpen ? "hidden" : "visible";
-        });
-      });
-    }
-
-    async function syncUsers() {
-      try {
-        const res = await fetch("/api/all_users").then(r => r.json());
-        if (res && res.ok && Array.isArray(res.users)) {
-          liveDirectory = res.users;
-          renderList();
-        }
-      } catch (e) {}
-    }
-
-    renderList();
-    syncUsers();
-    setInterval(renderList, 2500);
+    renderJobs();
   </script>
 </body>
 </html>
