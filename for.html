@@ -234,6 +234,14 @@
     }
     .go-sq.rec { background: #ef4444; animation: pulse 1s infinite; }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        /* Remove bubble shimmer, bottom blue line & status dots */
+    .entry.out .note-card, .entry.out .note-card::before, .entry.out .note-card::after {
+      animation: none !important;
+      border-bottom: none !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+    }
+    .seen-bar, .seen-line, .status-dot, .status-ring { display: none !important; }
+    
   </style>
 </head>
 <body>
@@ -501,15 +509,17 @@
           ? `<span class="react-pill" onclick="event.stopPropagation();removeMyReaction('${m.id}')" style="cursor:pointer;" title="${hasMyReact ? 'Tap to remove reaction' : ''}">${reacts.join(" ")}</span>`
           : "";
         
-        const isLastSeenMine = isVeryLast && lastMine && m.seen;
-        const seenHtml = (isVeryLast && lastMine) ? formatSeenBadge(m) : "";
-        const metaRow = (reactHtml || seenHtml) ? `<div class="foot-meta">${reactHtml}${seenHtml}</div>` : "";
+                const seenHtml = (isVeryLast && lastMine)
+          ? `<span style="font-size:10.5px;font-weight:700;color:${m.seen ? '#0284c7' : '#64748b'};">${m.seen ? 'Read' : 'Unread'}</span>`
+          : "";
+        const metaRow = (reactHtml || seenHtml) ? `<div style="display:flex;align-items:center;gap:6px;margin-top:3px;padding:0 4px;">${reactHtml}${seenHtml}</div>` : "";
 
-        return `<div class="entry ${mine ? 'out' : 'in'} ${sel ? 'selected' : ''} ${isImpl ? 'imploding' : ''}" data-id="${m.id}">
-          <div class="who-bar"><span class="who-nm">${escapeHtml(senderLabel)}</span><span>• ${m.time || ""}</span></div>
-          <div class="note-card ${isLastSeenMine ? 'seen-prism' : ''}">${bodyHtml}</div>
+        return `<div class="entry ${mine ? 'out' : 'in'}" data-id="${escapeHtml(m.id)}">
+          <div class="who-bar"><span class="who-name">${escapeHtml(who)}</span> • <span>${escapeHtml(timeStr)}</span></div>
+          <div class="note-card">${bodyHtml}</div>
           ${metaRow}
         </div>`;
+        
       }).join("");
 
       attachGestureHandlers();
