@@ -251,6 +251,43 @@
       closeModal(); renderList();
     }
 
+        function getPeerMsgsFromStorage(u) {
+      const candidates = [
+        "cb_msgs_" + myUser + "_" + u,
+        "cb_msgs_" + u + "_" + myUser,
+        "chat_" + myUser + "_" + u,
+        "chat_" + u + "_" + myUser,
+        "msgs_" + myUser + "_" + u,
+        "messages_" + myUser + "_" + u
+      ];
+      for (const k of candidates) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(k) || "[]");
+          if (Array.isArray(arr) && arr.length) return arr;
+        } catch (e) {}
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        const kl = k.toLowerCase();
+        if ((kl.includes("msg") || kl.includes("chat")) && kl.includes(myUser) && kl.includes(u)) {
+          try {
+            const arr = JSON.parse(localStorage.getItem(k) || "[]");
+            if (Array.isArray(arr) && arr.length) return arr;
+          } catch (e) {}
+        }
+      }
+      return [];
+    }
+
+    function formatPreview(last) {
+      if (!last) return "Private Contact";
+      const isOut = String(last.from || last.sender || "").toLowerCase() === myUser;
+      const t = String(last.type || "").toLowerCase();
+      const body = t === "image" ? "Photo" : (t === "video" ? "Video" : (t === "audio" ? "Voice note" : (last.text || last.msg || last.message || "")));
+      if (!body) return "Private Contact";
+      return (isOut ? (last.seen ? "Read • " : "Unread • ") : "") + body;
+    }
+
     function buildThreads() {
       const saved = getSavedContacts();
       const map = new Map();
@@ -262,30 +299,32 @@
         }
       });
 
+      // Scan all saved contacts + any stored threads in localStorage
+      const allPeers = new Set(map.keys());
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i) || "";
         const prefix = "cb_msgs_" + myUser + "_";
         if (k.startsWith(prefix)) {
           const u = k.slice(prefix.length).toLowerCase();
-          if (!u || deletedSet.has(u)) continue;
-          try {
-            const arr = JSON.parse(localStorage.getItem(k) || "[]");
-            if (Array.isArray(arr) && arr.length) {
-              const last = arr[arr.length - 1];
-              const isOut = String(last.from || "").toLowerCase() === myUser;
-              const txt = last.type === "image" ? "Photo" : (last.type === "video" ? "Video" : (last.type === "audio" ? "Voice note" : (last.text || "")));
-              const prev = map.get(u) || { u, name: u, dp: "", inCircle: false };
-              const live = liveDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
-              if (live) { prev.name = live.name || prev.name; prev.dp = live.dp || prev.dp; }
-              prev.lastText = (isOut ? "Sent • " : "") + txt;
-              prev.ts = Number(last.ts || 0);
-              prev.timeStr = prev.ts ? new Date(prev.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-              prev.unread = arr.filter(m => String(m.from || "").toLowerCase() === u && !m.seen).length;
-              map.set(u, prev);
-            }
-          } catch (e) {}
+          if (u && !deletedSet.has(u)) allPeers.add(u);
         }
       }
+
+      allPeers.forEach(u => {
+        const arr = getPeerMsgsFromStorage(u);
+        const prev = map.get(u) || { u, name: u, dp: "", lastText: "Private Contact", timeStr: "", ts: 0, unread: 0, inCircle: false };
+        const live = liveDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
+        if (live) { prev.name = live.name || prev.name; prev.dp = live.dp || prev.dp; }
+
+        if (arr.length) {
+          const last = arr[arr.length - 1];
+          prev.lastText = formatPreview(last);
+          prev.ts = Number(last.ts || last.time || 0);
+          prev.timeStr = prev.ts ? new Date(prev.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+          prev.unread = arr.filter(m => String(m.from || m.sender || "").toLowerCase() === u && !m.seen).length;
+        }
+        map.set(u, prev);
+      });
 
       return Array.from(map.values()).sort((a, b) => {
         const pa = pinnedSet.has(a.u) ? 1 : 0;
@@ -293,7 +332,8 @@
         if (pa !== pb) return pb - pa;
         return (b.ts || 0) - (a.ts || 0);
       });
-    }
+        }
+           
 
     function renderList() {
       const q = (document.getElementById("chatSearch").value || "").trim().toLowerCase();
