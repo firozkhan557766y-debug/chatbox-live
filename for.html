@@ -1128,15 +1128,14 @@
     function closeCallDropdown() {
       document.getElementById("callDropdownMask").style.display = "none";
     }
-    function triggerPeerCall(kind) {
+        function triggerPeerCall(kind) {
       closeCallDropdown();
-      if (typeof startCall === "function") { startCall(kind); return; }
-      if (typeof initiateCall === "function") { initiateCall(kind); return; }
-      if (typeof makeCall === "function") { makeCall(kind); return; }
-      const u = localStorage.getItem("activeChatUser") || "";
-      const n = localStorage.getItem("activeChatName") || u;
-      location.href = `call.html?user=${encodeURIComponent(u)}&name=${encodeURIComponent(n)}&type=${kind}`;
-    }
+      const mode = kind === "video" ? "Video" : "Audio";
+      if (typeof startCall === "function") {
+        startCall(mode);
+      }
+        }
+    
   </script>
   
 </body>
