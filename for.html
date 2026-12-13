@@ -424,11 +424,7 @@
       document.getElementById("fanDeck").style.display = "none";
       document.getElementById("callPopup").style.display = "block";
     }
-    function openChatDotsMenu() {
-      document.getElementById("glassBackdrop").style.display = "flex";
-      document.getElementById("fanDeckmainu").style.display = "none";
-      document.getElementById("mainu-popup").style.display = "block";
-    }
+    
     async function startCall(mode) {
       closeAllPopups();
       document.getElementById("callTypeBadge").innerText = mode.toUpperCase() + " CALL";
