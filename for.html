@@ -262,10 +262,11 @@
           <div id="peerSub" class="st">Online</div>
         </div>
       </div>
-      <button class="call-sq" onclick="openCallMenu()" title="Video or Audio Call">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      </button>
-                     <button onclick="openChatDotsMenu()" style="width:36px;height:36px;border-radius:50%;border:none;background:#e1f5fc;color:#0369a1;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:6px;" title="More Options">
+      <button class="call-sq" onclick="openCallMenu()">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+</button>
+
+                     <button class="call-sq" onclick="openChatDotsMenu()">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                      </button>
       
@@ -1102,6 +1103,41 @@
     }
   </script>
   
+    <!-- Same Compact Top-Right Corner Call Dropdown (Voice Call & Video Call) -->
+  <div id="callDropdownMask" onclick="if(event.target===this)closeCallDropdown()" style="display:none;position:fixed;inset:0;z-index:9600;background:transparent;">
+    <div style="position:fixed;top:62px;right:54px;width:195px;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:6px;box-shadow:0 12px 32px rgba(15,23,42,0.16);display:flex;flex-direction:column;gap:2px;">
+
+      <button onclick="triggerPeerCall('audio')" style="width:100%;padding:11px 13px;border-radius:12px;border:none;background:transparent;color:#0f172a;font-size:14px;font-weight:700;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>Voice Call</span>
+      </button>
+
+      <button onclick="triggerPeerCall('video')" style="width:100%;padding:11px 13px;border-radius:12px;border:none;background:transparent;color:#0f172a;font-size:14px;font-weight:700;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <span>Video Call</span>
+      </button>
+
+    </div>
+  </div>
+
+  <script>
+    function openCallMenu() {
+      if (typeof closeChatDotsMenu === "function") closeChatDotsMenu();
+      document.getElementById("callDropdownMask").style.display = "block";
+    }
+    function closeCallDropdown() {
+      document.getElementById("callDropdownMask").style.display = "none";
+    }
+    function triggerPeerCall(kind) {
+      closeCallDropdown();
+      if (typeof startCall === "function") { startCall(kind); return; }
+      if (typeof initiateCall === "function") { initiateCall(kind); return; }
+      if (typeof makeCall === "function") { makeCall(kind); return; }
+      const u = localStorage.getItem("activeChatUser") || "";
+      const n = localStorage.getItem("activeChatName") || u;
+      location.href = `call.html?user=${encodeURIComponent(u)}&name=${encodeURIComponent(n)}&type=${kind}`;
+    }
+  </script>
   
 </body>
 </html>
