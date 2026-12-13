@@ -1121,20 +1121,42 @@
   </div>
 
   <script>
-    function openCallMenu() {
+        function openCallMenu() {
       if (typeof closeChatDotsMenu === "function") closeChatDotsMenu();
-      document.getElementById("callDropdownMask").style.display = "block";
+      const m = document.getElementById("callDropdownMask");
+      if (m) m.style.display = "block";
     }
     function closeCallDropdown() {
-      document.getElementById("callDropdownMask").style.display = "none";
+      const m = document.getElementById("callDropdownMask");
+      if (m) m.style.display = "none";
     }
-        function triggerPeerCall(kind) {
+    async function triggerPeerCall(kind) {
       closeCallDropdown();
       const mode = kind === "video" ? "Video" : "Audio";
+
+      // 1. Call your existing startCall("Audio" / "Video") function
       if (typeof startCall === "function") {
-        startCall(mode);
-      }
+        try {
+          await startCall(mode);
+          return;
+        } catch (err) {
+          console.warn("startCall fallback:", err);
         }
+      }
+
+      // 2. Direct fallback if callOverlay exists in DOM
+      const ov = document.getElementById("callOverlay");
+      if (ov) {
+        const badge = document.getElementById("callTypeBadge");
+        const title = document.getElementById("callPeerTitle");
+        const st = document.getElementById("callStateTxt");
+        if (badge) badge.innerText = mode + " Call";
+        if (title) title.innerText = localStorage.getItem("activeChatName") || "ChatBox User";
+        if (st) st.innerText = "Calling...";
+        ov.style.display = "flex";
+      }
+    }
+    
     
   </script>
   
