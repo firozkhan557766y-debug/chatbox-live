@@ -192,6 +192,22 @@
     let activeFilter = "all";
     let selPeer = null;
     let liveDirectory = [];
+        let serverMessages = [];
+
+    function getPeerMsgsFromAllSources(u) {
+      // 1. Live server messages (/api/get_msgs)
+      const fromServer = serverMessages.filter(m => {
+        const f = String(m.from || m.sender || "").toLowerCase().replace(/^@+/, "");
+        const t = String(m.to || m.receiver || "").toLowerCase().replace(/^@+/, "");
+        return (f === myUser && t === u) || (f === u && t === myUser);
+      });
+      if (fromServer.length) {
+        return fromServer.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+      }
+      // 2. Fallback to localStorage
+      return getPeerMsgsFromStorage(u);
+    }
+    
 
     function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
@@ -311,7 +327,8 @@
       }
 
       allPeers.forEach(u => {
-        const arr = getPeerMsgsFromStorage(u);
+                const arr = getPeerMsgsFromAllSources(u);
+        
         const prev = map.get(u) || { u, name: u, dp: "", lastText: "Private Contact", timeStr: "", ts: 0, unread: 0, inCircle: false };
         const live = liveDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
         if (live) { prev.name = live.name || prev.name; prev.dp = live.dp || prev.dp; }
@@ -384,15 +401,26 @@
       });
     }
 
-    async function syncUsers() {
+        async function syncUsers() {
       try {
-        const res = await fetch("/api/all_users").then(r => r.json());
-        if (res && res.ok && Array.isArray(res.users)) {
-          liveDirectory = res.users;
-          renderList();
+        const [uRes, mRes] = await Promise.all([
+          fetch("/api/all_users").then(r => r.json()).catch(() => null),
+          fetch("/api/get_msgs").then(r => r.json()).catch(() => null)
+        ]);
+        if (uRes && uRes.ok && Array.isArray(uRes.users)) {
+          liveDirectory = uRes.users;
         }
+        if (mRes && mRes.ok && Array.isArray(mRes.messages)) {
+          serverMessages = mRes.messages;
+        }
+        renderList();
       } catch (e) {}
     }
+
+    renderList();
+    syncUsers();
+    setInterval(syncUsers, 2500);
+    
 
     renderList();
     syncUsers();
