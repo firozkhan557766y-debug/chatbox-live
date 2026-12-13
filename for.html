@@ -1027,12 +1027,14 @@
             border-radius: ${t.outRad || "22px 22px 6px 22px"} !important;
           }
           /* Top Avatar Initials + Bottom Send & Voice Button Sync */
+                    /* Top Avatar Initials + Bottom Send & Voice Button (#mainActionBtn) Sync */
           .av, .av-sq, #peerAv, .top-av,
-          #sendBtn, .send-btn, #micBtn, .mic-btn, .voice-btn {
+          #mainActionBtn, .go-sq {
             background: ${bubbleTheme} !important;
             color: #ffffff !important;
             border-color: transparent !important;
           }
+          
         `;
         document.head.appendChild(st);
       } catch (e) {}
