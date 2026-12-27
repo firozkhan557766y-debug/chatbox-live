@@ -4,174 +4,73 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ChatBox — Chats</title>
+  <link rel="stylesheet" href="cb_theme.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      height: 100%; height: 100dvh;
-      background: #ffffff;
-      color: #0f172a;
-    }
-    .app-wrap {
-      max-width: 480px; margin: 0 auto; height: 100%;
-      display: flex; flex-direction: column; position: relative;
-      background: #ffffff;
-    }
+    html, body { height: 100%; height: 100dvh; background: #ffffff; color: #0f172a; }
+    .app-wrap { max-width: 480px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; position: relative; background: #ffffff; }
 
-    /* Blur Layer when + New Chat Menu Opens */
-    .main-content {
-      flex: 1; display: flex; flex-direction: column; overflow: hidden;
-      transition: filter 0.25s ease, opacity 0.25s ease;
-    }
-    .main-content.blurred {
-      filter: blur(8px);
-      opacity: 0.55;
-      pointer-events: none;
-    }
+    /* Blur Layer when + New Chat Opens */
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; transition: filter 0.25s ease, opacity 0.25s ease; }
+    .main-content.blurred { filter: blur(8px); opacity: 0.55; pointer-events: none; }
 
-    /* 1. Top Clean White Header (Title Left, Search Right) */
-    .hdr {
-      padding: 18px 20px 10px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: #ffffff; flex-shrink: 0;
-    }
+    /* Top Header */
+    .hdr { padding: 18px 20px 10px; display: flex; align-items: center; justify-content: space-between; background: #ffffff; flex-shrink: 0; }
     .brand { font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; }
-    .srch-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: transparent; color: #0f172a;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
+    .srch-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; color: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
     /* Expandable Search Bar */
     .srch-bar { display: none; padding: 0 20px 10px; flex-shrink: 0; }
     .srch-bar.open { display: block; }
-    .srch-bar input {
-      width: 100%; height: 42px; border-radius: 14px; border: 1px solid #e2e8f0;
-      background: #f8fafc; padding: 0 14px; font-size: 14px; color: #0f172a; outline: none;
-    }
+    .srch-bar input { width: 100%; height: 42px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 0 14px; font-size: 14px; color: #0f172a; outline: none; }
 
-    /* 2. Horizontal Circle Status / Story Rail (+ Button + Round Avatars) */
-    .story-rail {
-      display: flex; gap: 16px; padding: 10px 20px 16px;
-      overflow-x: auto; flex-shrink: 0;
-    }
+    /* Horizontal Circle Status / Story Rail */
+    .story-rail { display: flex; gap: 16px; padding: 10px 20px 16px; overflow-x: auto; flex-shrink: 0; }
     .story-rail::-webkit-scrollbar { display: none; }
-    .st-node {
-      display: flex; flex-direction: column; align-items: center; gap: 7px;
-      width: 64px; flex-shrink: 0; cursor: pointer;
-    }
-    .st-circle {
-      width: 60px; height: 60px; border-radius: 50%;
-      border: 1.5px solid #e2e8f0; background: #ffffff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; font-weight: 600; color: #0f172a;
-      overflow: hidden; position: relative;
-    }
+    .st-node { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 64px; flex-shrink: 0; cursor: pointer; }
+    .st-circle { width: 60px; height: 60px; border-radius: 50%; border: 1.5px solid #e2e8f0; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; color: #0f172a; overflow: hidden; position: relative; }
     .st-circle.has-new { border: 2px solid #0284c7; padding: 2px; }
     .st-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-    .st-nm {
-      font-size: 12px; font-weight: 500; color: #334155;
-      max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
-    }
+    .st-nm { font-size: 12px; font-weight: 500; color: #334155; max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 
-    /* 3. Chats Section Header ("Chats" + "...") */
-    .sec-hdr {
-      padding: 6px 20px 8px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-shrink: 0;
-    }
+    /* Chats Section Header */
+    .sec-hdr { padding: 6px 20px 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .sec-title { font-size: 17px; font-weight: 800; color: #0f172a; }
-    .dots-btn {
-      width: 32px; height: 32px; border-radius: 50%; border: none;
-      background: transparent; color: #0f172a; font-size: 18px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
+    .dots-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #0f172a; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-    /* 4. Clean White Chat List */
-    .chat-list {
-      flex: 1; overflow-y: auto; padding: 2px 12px 110px;
-    }
-    .c-row {
-      display: flex; align-items: center; gap: 13px;
-      padding: 11px 10px; border-radius: 18px; cursor: pointer;
-      transition: background 0.15s;
-    }
+    /* Chat List */
+    .chat-list { flex: 1; overflow-y: auto; padding: 2px 12px 110px; }
+    .c-row { display: flex; align-items: center; gap: 13px; padding: 11px 10px; border-radius: 18px; cursor: pointer; transition: background 0.15s; }
     .c-row:active { background: #f8fafc; }
-    .c-av {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: #f1f5f9; color: #0f172a;
-      font-size: 18px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; flex-shrink: 0;
-    }
+    .c-av { width: 50px; height: 50px; border-radius: 50%; background: #f1f5f9; color: #0f172a; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .c-av img { width: 100%; height: 100%; object-fit: cover; }
     .c-mid { flex: 1; min-width: 0; }
     .c-nm { font-size: 15.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .c-msg {
-      font-size: 13px; color: #64748b; margin-top: 3px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .c-msg { font-size: 13px; color: #64748b; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-msg.unread { color: #0f172a; font-weight: 600; }
     .c-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
     .c-tm { font-size: 11.5px; color: #94a3b8; font-weight: 500; }
-    .c-badge {
-      min-width: 21px; height: 21px; border-radius: 50%; padding: 0 6px;
-      background: #38bdf8; color: #ffffff;
-      font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .c-badge { min-width: 21px; height: 21px; border-radius: 50%; padding: 0 6px; background: #38bdf8; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 
-    /* 5. Floating Action Popup Card above "+ New Chat" Pill */
-    .action-card {
-      display: none; position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
-      width: calc(100% - 40px); max-width: 420px; z-index: 300;
-      background: #ffffff; border-radius: 24px; padding: 10px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
-      border: 1px solid #f1f5f9;
-      flex-direction: column; gap: 4px;
-    }
+    /* Floating Action Sheet Card above + New Chat Pill */
+    .action-card { display: none; position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); width: calc(100% - 40px); max-width: 420px; z-index: 300; background: #ffffff; border-radius: 24px; padding: 10px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16); border: 1px solid #f1f5f9; flex-direction: column; gap: 4px; }
     .action-card.open { display: flex; }
-    .ac-item {
-      display: flex; align-items: center; gap: 14px;
-      padding: 13px 14px; border-radius: 16px; border: none;
-      background: transparent; text-align: left; cursor: pointer;
-    }
+    .ac-item { display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 16px; border: none; background: transparent; text-align: left; cursor: pointer; }
     .ac-item:active { background: #f8fafc; }
-    .ac-ic {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .ac-ic { width: 38px; height: 38px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .ac-title { font-size: 14.5px; font-weight: 700; color: #0f172a; }
     .ac-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
-    /* 6. Exact Bottom Bar (Home Icon | Black "+ New Chat" / "Cancel" Pill | Profile Icon) */
-    .bottom-dock {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 480px; height: 82px; z-index: 310;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
-      padding: 0 28px 10px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .dock-ic {
-      width: 44px; height: 44px; border-radius: 50%; border: none;
-      background: transparent; color: #0f172a;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .pill-cta {
-      height: 48px; padding: 0 34px; border-radius: 26px; border: none;
-      background: #18181b; color: #ffffff;
-      font-size: 15px; font-weight: 700; letter-spacing: -0.2px;
-      box-shadow: 0 10px 24px rgba(24, 24, 27, 0.22);
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer; transition: transform 0.15s;
-    }
+    /* Bottom Dock (Home | Charcoal Black + New Chat / Cancel Pill | Profile) */
+    .bottom-dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 82px; z-index: 310; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); padding: 0 28px 10px; display: flex; align-items: center; justify-content: space-between; }
+    .dock-ic { width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pill-cta { height: 48px; padding: 0 34px; border-radius: 26px; border: none; background: #18181b; color: #ffffff; font-size: 15px; font-weight: 700; letter-spacing: -0.2px; box-shadow: 0 10px 24px rgba(24, 24, 27, 0.22); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.15s; }
     .pill-cta:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
   <div class="app-wrap">
     <div id="mainContent" class="main-content">
-      <!-- Top Header -->
       <div class="hdr">
         <div class="brand">ChatBox</div>
         <button class="srch-btn" onclick="toggleSearch()" title="Search">
@@ -179,65 +78,40 @@
         </button>
       </div>
 
-      <!-- Search Input -->
       <div id="srchBar" class="srch-bar">
         <input id="chatSearch" placeholder="Search chats or contacts..." oninput="renderList()" />
       </div>
 
-      <!-- Story / Status Circles (+ Button + Contacts) -->
       <div id="storyRail" class="story-rail"></div>
 
-      <!-- Chats Heading + 3 Dots -->
       <div class="sec-hdr">
         <div class="sec-title">Chats</div>
         <button class="dots-btn" onclick="location.href='starred.html'" title="Starred &amp; Options">•••</button>
       </div>
 
-      <!-- Chat List -->
       <div id="chatList" class="chat-list"></div>
     </div>
 
-    <!-- Floating Action Sheet Card (Matches Right Phone Screen in Reference) -->
     <div id="actionCard" class="action-card">
       <button class="ac-item" onclick="location.href='new_chat.html'">
-        <div class="ac-ic">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </div>
-        <div>
-          <div class="ac-title">New Chat</div>
-          <div class="ac-sub">Send a message to your contact</div>
-        </div>
+        <div class="ac-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div><div class="ac-title">New Chat</div><div class="ac-sub">Send a message to your contact</div></div>
       </button>
-
       <button class="ac-item" onclick="location.href='new_chat.html'">
-        <div class="ac-ic">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-        </div>
-        <div>
-          <div class="ac-title">New Contact</div>
-          <div class="ac-sub">Connect privately via 6-digit CB- passcode</div>
-        </div>
+        <div class="ac-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+        <div><div class="ac-title">New Contact</div><div class="ac-sub">Connect privately via 6-digit CB- passcode</div></div>
       </button>
-
       <button class="ac-item" onclick="location.href='status.html'">
-        <div class="ac-ic">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        </div>
-        <div>
-          <div class="ac-title">New Status Story</div>
-          <div class="ac-sub">Share a 24h photo or note with your circle</div>
-        </div>
+        <div class="ac-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+        <div><div class="ac-title">New Status Story</div><div class="ac-sub">Share a 24h photo or note with your circle</div></div>
       </button>
     </div>
 
-    <!-- Bottom Dock (Home | Black + New Chat / Cancel Pill | Profile) -->
     <div class="bottom-dock">
       <button class="dock-ic" onclick="closeActionMenu()" title="Home">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       </button>
-
       <button id="pillCta" class="pill-cta" onclick="toggleActionMenu()">+ New Chat</button>
-
       <button class="dock-ic" onclick="location.href='settings.html'" title="Profile &amp; Settings">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </button>
@@ -309,22 +183,14 @@
 
     function renderStories(contacts) {
       const rail = document.getElementById("storyRail");
-      let html = `
-        <div class="st-node" onclick="location.href='status.html'">
-          <div class="st-circle">+</div>
-          <div class="st-nm">Your Note</div>
-        </div>`;
+      let html = `<div class="st-node" onclick="location.href='status.html'"><div class="st-circle">+</div><div class="st-nm">Your Note</div></div>`;
       contacts.forEach(c => {
         const u = String(c.username || c.user || "").toLowerCase();
         const live = liveDirectory.find(x => String(x.username || x.user || "").toLowerCase() === u);
         const nm = (live && live.name) || c.name || u;
         const dp = (live && live.dp) || c.dp || "";
         const inner = dp ? `<img src="${dp}" />` : escapeHtml((nm[0] || "U").toUpperCase());
-        html += `
-          <div class="st-node" onclick="location.href='status.html'">
-            <div class="st-circle has-new">${inner}</div>
-            <div class="st-nm">${escapeHtml(nm)}</div>
-          </div>`;
+        html += `<div class="st-node" onclick="location.href='status.html'"><div class="st-circle has-new">${inner}</div><div class="st-nm">${escapeHtml(nm)}</div></div>`;
       });
       rail.innerHTML = html;
     }
@@ -349,7 +215,7 @@
         if (last) {
           const isOut = String(last.from || last.sender || "").toLowerCase() === myUser;
           const body = last.type === "image" ? "Photo" : (last.type === "video" ? "Video" : (last.type === "audio" ? "Voice note" : (last.text || last.msg || "")));
-          lastText = (isOut ? (last.seen ? "✓✓ " : "✓ ") : "") + (body || "Message");
+          lastText = (isOut ? (last.seen ? "Read • " : "Unread • ") : "") + (body || "Message");
           ts = Number(last.ts || 0);
           timeStr = ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
           unread = msgs.filter(m => String(m.from || m.sender || "").toLowerCase() === u && !m.seen).length;
@@ -366,18 +232,7 @@
 
       box.innerHTML = threads.map(t => {
         const avHtml = t.dp ? `<img src="${t.dp}" />` : escapeHtml((t.nm[0] || "U").toUpperCase());
-        return `
-          <div class="c-row" onclick="openChat('${escapeHtml(t.u)}','${escapeHtml(t.nm)}','${escapeHtml(t.dp)}')">
-            <div class="c-av">${avHtml}</div>
-            <div class="c-mid">
-              <div class="c-nm">${escapeHtml(t.nm)}</div>
-              <div class="c-msg ${t.unread ? 'unread' : ''}">${escapeHtml(t.lastText)}</div>
-            </div>
-            <div class="c-end">
-              <span class="c-tm">${escapeHtml(t.timeStr)}</span>
-              ${t.unread ? `<span class="c-badge">${t.unread}</span>` : ""}
-            </div>
-          </div>`;
+        return `<div class="c-row" onclick="openChat('${escapeHtml(t.u)}','${escapeHtml(t.nm)}','${escapeHtml(t.dp)}')"><div class="c-av">${avHtml}</div><div class="c-mid"><div class="c-nm">${escapeHtml(t.nm)}</div><div class="c-msg ${t.unread ? 'unread' : ''}">${escapeHtml(t.lastText)}</div></div><div class="c-end"><span class="c-tm">${escapeHtml(t.timeStr)}</span>${t.unread ? `<span class="c-badge">${t.unread}</span>` : ""}</div></div>`;
       }).join("");
     }
 
